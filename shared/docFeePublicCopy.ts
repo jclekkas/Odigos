@@ -151,7 +151,7 @@ function verifiedCapDetail(state: FeeStateRecord, money: string): string {
     case "MN":
       return "Minn. Stat. § 168.27, subd. 31 says that on or after July 1, 2025, the maximum documentary fee or document administration fee is the lesser of $350 or ten percent of the value of the sale or lease. When that value is on the quote, Odigos applies the lesser amount. When it is not, Odigos applies the $350 ceiling and says the 10% limb was not applied.";
     case "IN":
-      return "An Indiana Secretary of State memo says the office will not take enforcement action on documentation preparation fees at or below $251.05, citing IC 9-32-13-7(b). Odigos treats a higher documentation fee as above that verified ceiling.";
+      return "An Indiana Secretary of State memo dated July 1, 2026 says the office will not take enforcement action on documentation preparation fees at or below $261.72, citing IC 9-32-13-7(b). Odigos treats a higher documentation fee as above that verified ceiling.";
     case "NY":
       return "15 NYCRR § 78.19(c)(2) says the fee a New York dealer charges for assisting with registration and/or title may not exceed $175. The fetched DMV pages do not state an effective date. Odigos can flag a documentation fee above that verified ceiling.";
     case "AR":

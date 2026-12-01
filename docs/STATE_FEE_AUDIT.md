@@ -59,3 +59,24 @@ Typical doc-fee ranges, title fees, and combined local tax rates were not re-ver
 | DC | No hard cap | No hard cap | 0.06000 | 0.06000 | No |  |
 
 Changed numbers: Alabama vehicle tax 4% to 2%; Georgia vehicle tax 4% sales tax to 7% TAVT; Iowa sales tax 5% to 6%; Indiana cap $251 to $251.05; Louisiana cap $425 to $436; Missouri cap $500 to $620.79; Nevada base sales tax 4.6% to 6.85%; Ohio cap $387 to $398; Texas hard cap removed.
+
+## December 1, 2026 re-check
+
+Pages below were fetched on December 1, 2026. A row is listed only when that fetch changed a stored rule or newly confirmed a rate that had been `needs_source`. Caps that were re-fetched and still matched the file are not repeated here.
+
+| State | What changed | Source |
+| --- | --- | --- |
+| IN | Documentation-fee enforcement figure $251.05 to $261.72 as of July 1, 2026. Sales tax confirmed at 7%, so the row is verified. | https://www.in.gov/sos/dealer/files/Doc-Fees-in-2026.pdf and https://www.in.gov/dor/business-tax/sales-tax/ |
+| AZ | State transaction privilege tax confirmed at 5.6%. Doc-fee cap still unverified. Status partial. | https://azdor.gov/sites/default/files/document/TPT_RATETABLE_08012026.pdf |
+| CO | State sales tax confirmed at 2.9%. Doc-fee cap still unverified. Status partial. | https://tax.colorado.gov/sites/default/files/documents/Sales_Tax_Guide_May_2026.pdf |
+| ID | Sales and use tax confirmed at 6%. Doc-fee cap still unverified. Status partial. | https://tax.idaho.gov/taxes/sales-use/online-guide/ |
+| KY | Sales and use tax confirmed at 6%, with no local sales and use tax. Doc-fee cap still unverified. Status partial. | https://revenue.ky.gov/Business/Sales-Use-Tax/pages/default.aspx |
+| ME | Sales tax confirmed at 5.5%, including motor vehicles, with a same-kind trade-in allowance. Doc-fee cap still unverified. Status partial. | https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/Business%20Guide%20for%20December%202025%20FINAL.pdf |
+| MA | Motor-vehicle sales and use tax confirmed at 6.25%. Doc-fee cap still unverified. Status partial. | https://www.mass.gov/guides/motor-vehicle-and-trailer-sales-and-use-tax |
+| MS | Automobile and light-truck rate confirmed at 5%. Doc-fee cap still unverified. Status partial. | https://www.dor.ms.gov/business/sales-use-tax/sales-tax-rates |
+| NM | Motor vehicle excise tax confirmed at 4% less trade-in. Doc-fee cap still unverified. Status partial. | https://www.tax.newmexico.gov/governments/2020/10/22/motor-vehicle-excise-tax/ |
+| NC | Highway use tax on retail motor-vehicle sales confirmed at 3%. Doc-fee cap still unverified. Status partial. | https://www.ncdor.gov/taxes-forms/sales-and-use-tax/marketplace-facilitators-and-marketplace-sellers/marketplace-facilitators-and-marketplace-sellers-frequently-asked-questions |
+| DE | No state or local sales tax. The separate DMV title document fee is 5.25% as of October 1, 2025. The combined sales-tax field had been 5.25% and is now 0, because that percentage is the title fee, not a sales tax. Dealer doc-fee cap still unverified. Status partial. | https://revenue.delaware.gov/business-tax-forms/doing-business-in-delaware/ and https://news.delaware.gov/2025/09/30/dmv-fees-increase-in-october-2025/ |
+| NJ | Motor-vehicle sales tax confirmed at 6.625%. Doc-fee cap still unverified. Status partial. | https://www.nj.gov/treasury/taxation/emailfaqs.shtml?os=svergi |
+
+Illinois statute 815 ILCS 375/11.1 was fetched again. It still states a $300 base as of January 1, 2020 plus a CPI adjustment, and it still does not state the stored $378 figure, so Illinois stays `needs_source`. West Virginia's code site did not load. No other stored cap dollar was changed.
