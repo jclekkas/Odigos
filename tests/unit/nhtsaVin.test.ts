@@ -3,6 +3,7 @@ import {
   NHTSA_VPIC_ORIGIN,
   checkVin,
   compareDecodedVin,
+  compareVinIdentity,
   findVin,
   isPlausibleVin,
   vinCheckDigitIsValid,
@@ -203,7 +204,7 @@ describe("NHTSA vPIC VIN check", () => {
     expect(vinCheckDigitIsValid("1G4AH59H45G118341")).toBe(true);
     expect(vinCheckDigitIsValid("1G4AH59H55G118341")).toBe(false);
     expect(vinCheckDigitIsValid(VIN)).toBe(false);
-    const ambiguous = compareDecodedVin(
+    const ambiguous = compareVinIdentity(
       {
         year: 2023,
         make: "TOYOTA",
@@ -217,8 +218,22 @@ describe("NHTSA vPIC VIN check", () => {
       },
       { year: 2023, make: "Toyota", model: "Camry" },
     );
-    expect(ambiguous.map((item) => item.field)).toEqual(["trim", "powertrain"]);
-    expect(ambiguous).toEqual([
+    expect(ambiguous.mismatches).toEqual([]);
+    expect(compareDecodedVin(
+      {
+        year: 2023,
+        make: "TOYOTA",
+        model: "Camry Hybrid",
+        trim: "LE",
+        trim2: null,
+        series: null,
+        basePrice: null,
+        errorCode: "0",
+        errorText: "0 - VIN decoded clean. Check Digit (9th position) is correct",
+      },
+      { year: 2023, make: "Toyota", model: "Camry" },
+    )).toEqual([]);
+    expect(ambiguous.unconfirmed).toEqual([
       { field: "trim", quoteValue: "not stated", decodedValue: "LE" },
       { field: "powertrain", quoteValue: "not stated", decodedValue: "hybrid" },
     ]);
@@ -332,12 +347,11 @@ describe("model, trim, engine, and powertrain are separate dimensions", () => {
       identity: { year: 2003, make: "Honda", model: "Accord EX" },
       fetchImpl: fetchOk(nhtsaBody(ACCORD_VIN, ACCORD_ROW)),
     });
-    expect(result.mismatches).toEqual([
-      { field: "engine", quoteValue: "not stated", decodedValue: "V6" },
-    ]);
+    expect(result.mismatches).toEqual([]);
     expect(result.summary).toBe(
-      "The quote says 2003 Honda Accord EX, but the VIN decodes to a 2003 Honda Accord EX-V6. The mismatch is on engine. This is a vehicle identity check from NHTSA, not a market value.",
+      "The quote says 2003 Honda Accord EX, and the VIN decodes to a 2003 Honda Accord EX-V6. engine (quote not stated, VIN V6) was not stated, so this is unknown and not a confirmed match. This is a vehicle identity check from NHTSA, not a market value.",
     );
+    expect(result.summary).not.toMatch(/mismatch/i);
     expect(vinPositivelyAgrees(result, { year: 2003, make: "Honda", model: "Accord EX" }).affirmative).toBe(false);
   });
 
@@ -356,12 +370,11 @@ describe("model, trim, engine, and powertrain are separate dimensions", () => {
       trim: "Hybrid",
       electrificationLevel: "Strong HEV (Hybrid Electric Vehicle)",
     });
-    expect(result.mismatches).toEqual([
-      { field: "powertrain", quoteValue: "not stated", decodedValue: "hybrid" },
-    ]);
+    expect(result.mismatches).toEqual([]);
     expect(result.summary).toBe(
-      "The quote says 2013 Toyota Camry, but the VIN decodes to a 2013 Toyota Camry Hybrid. The mismatch is on powertrain. This is a vehicle identity check from NHTSA, not a market value.",
+      "The quote says 2013 Toyota Camry, and the VIN decodes to a 2013 Toyota Camry Hybrid. powertrain (quote not stated, VIN hybrid) was not stated, so this is unknown and not a confirmed match. This is a vehicle identity check from NHTSA, not a market value.",
     );
+    expect(result.summary).not.toMatch(/mismatch/i);
     expect(vinPositivelyAgrees(result, identity)).toEqual({
       affirmative: false,
       reason: "The VIN does not affirmatively match the quote on powertrain (quote not stated, VIN hybrid). A partial, ambiguous, or conflicting vehicle name is not a confirmed match.",
@@ -386,12 +399,11 @@ describe("model, trim, engine, and powertrain are separate dimensions", () => {
       identity: { year: 2023, make: "Toyota", model: "Camry" },
       fetchImpl: fetchOk(payload({})),
     });
-    expect(missingTrim.mismatches).toEqual([
-      { field: "trim", quoteValue: "not stated", decodedValue: "LE" },
-    ]);
+    expect(missingTrim.mismatches).toEqual([]);
     expect(missingTrim.summary).toBe(
-      "The quote says 2023 Toyota Camry, but the VIN decodes to a 2023 Toyota Camry LE. The mismatch is on trim. This is a vehicle identity check from NHTSA, not a market value.",
+      "The quote says 2023 Toyota Camry, and the VIN decodes to a 2023 Toyota Camry LE. trim (quote not stated, VIN LE) was not stated, so this is unknown and not a confirmed match. This is a vehicle identity check from NHTSA, not a market value.",
     );
+    expect(missingTrim.summary).not.toMatch(/mismatch/i);
     expect(vinPositivelyAgrees(missingTrim, { year: 2023, make: "Toyota", model: "Camry" }).affirmative).toBe(false);
 
     const unstatedHybrid = await checkVin({
@@ -399,12 +411,11 @@ describe("model, trim, engine, and powertrain are separate dimensions", () => {
       identity: { year: 2013, make: "Toyota", model: "Camry LE" },
       fetchImpl: fetchOk(nhtsaBody(CAMRY_HYBRID_VIN, { ...CAMRY_HYBRID_ROW, Trim: "LE" })),
     });
-    expect(unstatedHybrid.mismatches).toEqual([
-      { field: "powertrain", quoteValue: "not stated", decodedValue: "hybrid" },
-    ]);
+    expect(unstatedHybrid.mismatches).toEqual([]);
     expect(unstatedHybrid.summary).toBe(
-      "The quote says 2013 Toyota Camry LE, but the VIN decodes to a 2013 Toyota Camry LE hybrid. The mismatch is on powertrain. This is a vehicle identity check from NHTSA, not a market value.",
+      "The quote says 2013 Toyota Camry LE, and the VIN decodes to a 2013 Toyota Camry LE hybrid. powertrain (quote not stated, VIN hybrid) was not stated, so this is unknown and not a confirmed match. This is a vehicle identity check from NHTSA, not a market value.",
     );
+    expect(unstatedHybrid.summary).not.toMatch(/mismatch/i);
     expect(vinPositivelyAgrees(unstatedHybrid, { year: 2013, make: "Toyota", model: "Camry LE" }).affirmative).toBe(false);
   });
 
@@ -422,5 +433,32 @@ describe("model, trim, engine, and powertrain are separate dimensions", () => {
       { field: "powertrain", quoteValue: "hybrid", decodedValue: "plug-in hybrid" },
     ]);
     expect(vinPositivelyAgrees(result, { year: 2013, make: "Toyota", model: "Camry Hybrid" }).affirmative).toBe(false);
+  });
+
+  it("reads Accord EX-V6 from the printed line when the model field says not stated", async () => {
+    const printed = `2003 Honda Accord EX-V6\nvin ${ACCORD_VIN.toLowerCase()}`;
+    const identity = { year: 2003, make: "Honda", model: "not stated", vehicleText: printed };
+    const result = await checkVin({
+      explicitVin: ACCORD_VIN.toLowerCase(),
+      dealerText: printed,
+      identity,
+      fetchImpl: fetchOk(nhtsaBody(ACCORD_VIN, ACCORD_ROW)),
+    });
+    expect(result.mismatches).toEqual([]);
+    expect(result.summary).toBe(
+      "The VIN matches the quote (2003 Honda Accord EX-V6). NHTSA decoded this VIN. This is a vehicle identity check, not a market value.",
+    );
+    expect(result.summary).not.toMatch(/DOES NOT MATCH|mismatch/i);
+    expect(vinPositivelyAgrees(result, identity).affirmative).toBe(true);
+
+    const dropped = await checkVin({
+      explicitVin: ACCORD_VIN.toLowerCase(),
+      dealerText: printed,
+      identity: { year: 2003, make: "Honda", model: "Accord", vehicleText: printed },
+      fetchImpl: fetchOk(nhtsaBody(ACCORD_VIN, ACCORD_ROW)),
+    });
+    expect(dropped.mismatches).toEqual([]);
+    expect(dropped.summary).toMatch(/matches the quote \(2003 Honda Accord EX-V6\)/);
+    expect(vinPositivelyAgrees(dropped, { year: 2003, make: "Honda", model: "Accord", vehicleText: printed }).affirmative).toBe(true);
   });
 });

@@ -397,7 +397,24 @@ export interface LeaseWorksheetPublic {
   tradeEquity: number | null;
   dealerQuestions: string[];
   taxTreatment: { method: string; sourceStatus: string; statement: string };
-  dueAtSigning: { stated: number | null; computed: number | null; reconciles: boolean | null };
+  dueAtSigning: {
+    stated: number | null;
+    computed: number | null;
+    reconciles: boolean | null;
+    discrepancy?: number | null;
+  };
+  aprConflict?: {
+    statedApr: number;
+    moneyFactor: number;
+    moneyFactorApr: number;
+  } | null;
+  disclosures?: {
+    classification: string;
+    title: string;
+    present: boolean;
+    sourceStatus?: string;
+    dealerQuestion?: string;
+  }[];
   securityDeposits: {
     count: number | null;
     total: number | null;

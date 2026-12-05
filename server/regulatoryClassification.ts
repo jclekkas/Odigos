@@ -18,6 +18,7 @@ import { thresholdDateLine } from "../shared/docFeeSurfaceCopy.js";
  */
 
 import { parseDealerQuoteFacts } from "./dealerQuoteText.js";
+import { splitLeaseOffers } from "./leaseQuoteParse.js";
 import {
   docFeeAliasTier,
   separateFilingKind,
@@ -248,6 +249,7 @@ function contractAmountExcludingGovernment(salePrice: number, fees: FeeLine[]): 
     const name = fee.name.toLowerCase();
     if (SEPARATE_GOVERNMENT_FEE.test(name) && !matchesExactDocFee(name)) continue;
     if (/\bnegative equity\b/.test(name)) continue;
+    if (/\bdisposition\b/.test(name) || /\bend[-\s]of[-\s]lease\b/.test(name)) continue;
     base += fee.amount;
   }
   return roundMoney(base);
@@ -482,6 +484,26 @@ function finishDocFeeAssessment(
   };
 }
 
+const DOC_FEE_CLASS_RANK: Record<ChargeClassification, number> = {
+  illegal: 0,
+  potentially_noncompliant: 1,
+  needs_source: 2,
+  negotiable: 3,
+  not_checked: 4,
+  permissible: 5,
+  government: 6,
+};
+
+function pickOfferDocFee(assessments: DocFeeAssessment[]): DocFeeAssessment {
+  const charged = assessments.filter((item) => item.chargedAmount != null);
+  const pool = charged.length > 0 ? charged : assessments;
+  return pool.slice().sort((left, right) => {
+    const rank = DOC_FEE_CLASS_RANK[left.classification] - DOC_FEE_CLASS_RANK[right.classification];
+    if (rank !== 0) return rank;
+    return (right.chargedAmount ?? -1) - (left.chargedAmount ?? -1);
+  })[0];
+}
+
 export function classifyDocFee(
   fees: FeeLine[],
   state: RegulatoryStateInput | null | undefined,
@@ -489,6 +511,16 @@ export function classifyDocFee(
   electronicIntegrator: boolean | null = null,
   quote: DocFeeQuoteContext | null = null,
 ): DocFeeAssessment {
+  const offers = quote?.dealerText ? splitLeaseOffers(quote.dealerText) : [];
+  if (offers.length >= 2) {
+    return pickOfferDocFee(offers.map((offer) => classifyDocFee(
+      fees,
+      state,
+      privateIndustryPartner,
+      electronicIntegrator,
+      { ...quote, dealerText: offer.text },
+    )));
+  }
   return finishDocFeeAssessment(
     classifyDocFeeCore(fees, state, privateIndustryPartner, electronicIntegrator, quote),
     fees,
