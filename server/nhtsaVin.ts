@@ -26,6 +26,7 @@
  */
 
 import type { VinCheck, VinMismatch } from "../shared/buyerReported.js";
+import { lineIsInstruction } from "./leaseQuoteParse.js";
 
 export const NHTSA_VPIC_DECODE_PATH = "/api/vehicles/DecodeVinValues/";
 export const NHTSA_VPIC_ORIGIN = "https://vpic.nhtsa.dot.gov";
@@ -277,6 +278,76 @@ type Powertrain = "hybrid" | "plug-in hybrid" | "electric" | "fuel cell";
 
 const NOT_STATED = "not stated";
 
+const UNKNOWN_LABEL = /^(?:not stated|not provided|unknown|n\/a|na|none|unspecified|null|-)$/i;
+
+function unknownLabel(value: string | null | undefined): boolean {
+  const trimmed = value?.trim() ?? "";
+  return trimmed.length === 0 || UNKNOWN_LABEL.test(trimmed);
+}
+
+function vehicleYearLines(text: string): string[] {
+  const lines: string[] = [];
+  for (const line of text.split(/\n/)) {
+    const trimmed = line.trim();
+    if (!trimmed || lineIsInstruction(trimmed)) continue;
+    if (!/\b(?:19|20)\d{2}\b/.test(trimmed)) continue;
+    if (/\$\s*\d/.test(trimmed)) continue;
+    lines.push(trimmed);
+  }
+  return lines;
+}
+
+function lineHasModel(line: string, model: string): boolean {
+  const core = modelCore(model);
+  return core.length > 0 && lettersOnly(line).includes(core);
+}
+
+function modelFamilyFromLine(line: string, make: string | null): string | null {
+  let rest = padded(line);
+  rest = rest.replace(/\b(?:19|20)\d{2}\b/g, " ");
+  rest = ` ${collapseEngine(space(rest))} `;
+  if (make) {
+    const mk = collapseEngine(space(make));
+    if (mk) rest = rest.split(` ${mk} `).join(" ");
+  }
+  for (const rule of POWERTRAIN_RULES) {
+    rest = rest.split(` ${rule.phrase} `).join(" ");
+  }
+  rest = stripEngineTokens(rest);
+  const ordered = [...TRIM_TOKENS].sort((a, b) => b.length - a.length);
+  for (const token of ordered) {
+    rest = rest.split(` ${token.replace(/-/g, " ")} `).join(" ");
+  }
+  const words = rest.replace(/\s+/g, " ").trim();
+  if (!words || unknownLabel(words)) return null;
+  return words.replace(/\b[a-z0-9]/g, (letter) => letter.toUpperCase());
+}
+
+/**
+ * Trim and engine words printed on the quote replace a model field that
+ * dropped them. The words "not stated" are an unknown, not a vehicle name.
+ */
+export function quoteIdentityForComparison(identity: QuoteVehicleIdentity): QuoteVehicleIdentity {
+  const make = unknownLabel(identity.make) ? null : identity.make?.trim() ?? null;
+  const statedModel = unknownLabel(identity.model) ? null : identity.model?.trim() ?? null;
+  const rawText = unknownLabel(identity.vehicleText) ? "" : identity.vehicleText ?? "";
+  const yearLines = vehicleYearLines(rawText);
+  const focused = statedModel
+    ? yearLines.filter((line) => lineHasModel(line, statedModel))
+    : yearLines.filter((line) => make == null || line.toLowerCase().includes(make.toLowerCase()));
+  const chosen = focused.length > 0 ? focused : (!statedModel ? yearLines : []);
+  const printed = chosen.join("\n");
+  const shortOriginal = rawText && !rawText.includes("\n") ? rawText : "";
+  const vehicleText = printed || shortOriginal || null;
+  const model = statedModel ?? (printed ? modelFamilyFromLine(chosen[0], make) : null);
+  return {
+    ...identity,
+    make,
+    model,
+    vehicleText,
+  };
+}
+
 /** Longest phrase first so "plug-in hybrid" is not also counted as "hybrid" plus "electric". */
 const POWERTRAIN_RULES: { phrase: string; value: Powertrain }[] = [
   { phrase: "plug in hybrid electric vehicle", value: "plug-in hybrid" },
@@ -442,22 +513,31 @@ function decodedDescriptor(decoded: DecodedIdentity): string {
   return [decoded.model, decoded.trim, decoded.trim2].filter(Boolean).join(" ");
 }
 
+export interface VinIdentityComparison {
+  /** Both sides named the field and they disagree. */
+  mismatches: VinMismatch[];
+  /** One side did not state the field. Unknown is not a mismatch and not a match. */
+  unconfirmed: VinMismatch[];
+}
+
 /**
  * Model family, trim, engine, and powertrain are compared separately.
  * "Accord EX-V6" is model Accord, trim EX, engine V6 — not a different model
  * from NHTSA's Model "Accord" and Trim "EX-V6".
- * "Camry" does not match "Camry Hybrid". A missing trim, or a powertrain the
- * quote does not state when the decode names one, is not agreement.
+ * "Camry" does not match "Camry Hybrid". A field the quote does not state is
+ * unknown, not a mismatch, and not agreement.
  */
-export function compareDecodedVin(decoded: DecodedIdentity, identity: QuoteVehicleIdentity): VinMismatch[] {
+export function compareVinIdentity(decoded: DecodedIdentity, identity: QuoteVehicleIdentity): VinIdentityComparison {
+  const prepared = quoteIdentityForComparison(identity);
   const mismatches: VinMismatch[] = [];
-  const quoteText = [identity.vehicleText, identity.make, identity.model].filter(Boolean).join(" ");
-  const quoteYear = identity.year ?? yearInText(identity.vehicleText);
+  const unconfirmed: VinMismatch[] = [];
+  const quoteText = [prepared.vehicleText, prepared.make, prepared.model].filter(Boolean).join(" ");
+  const quoteYear = prepared.year ?? yearInText(prepared.vehicleText);
   if (quoteYear != null && decoded.year != null && quoteYear !== decoded.year) {
     mismatches.push({ field: "year", quoteValue: String(quoteYear), decodedValue: String(decoded.year) });
   }
 
-  const quoteMake = identity.make?.trim() || makeInText(quoteText, decoded.make);
+  const quoteMake = prepared.make?.trim() || makeInText(quoteText, decoded.make);
   if (quoteMake && decoded.make) {
     const left = normalizeMake(quoteMake);
     const right = normalizeMake(decoded.make);
@@ -466,7 +546,7 @@ export function compareDecodedVin(decoded: DecodedIdentity, identity: QuoteVehic
     }
   }
 
-  const quoteModel = identity.model?.trim() || "";
+  const quoteModel = prepared.model?.trim() || "";
   if (quoteModel && decoded.model) {
     const quoteCore = modelCore(quoteModel);
     const decodedCore = modelCore(decoded.model);
@@ -479,24 +559,32 @@ export function compareDecodedVin(decoded: DecodedIdentity, identity: QuoteVehic
     }
   }
 
-  const quoteTrims = trimTokensIn(quoteDescriptor(identity));
+  const quoteTrims = trimTokensIn(quoteDescriptor(prepared));
   const decodedTrims = trimTokensIn(decodedDescriptor(decoded));
-  // One side naming a trim the other does not is ambiguity, not a match.
-  // "XLE" does not count as "LE". "EX" does not count as "EX-L".
-  if (!sameStringSet(quoteTrims, decodedTrims)) {
-    mismatches.push({
+  // Both sides naming different trims is a mismatch. "XLE" is not "LE".
+  // One side leaving the trim unstated is unknown, not a mismatch.
+  if (quoteTrims.length > 0 || decodedTrims.length > 0) {
+    const trimItem: VinMismatch = {
       field: "trim",
       quoteValue: quoteTrims.join(", ").toUpperCase() || NOT_STATED,
       decodedValue: decodedTrims.join(", ").toUpperCase() || NOT_STATED,
-    });
+    };
+    if (quoteTrims.length === 0 || decodedTrims.length === 0) unconfirmed.push(trimItem);
+    else if (!sameStringSet(quoteTrims, decodedTrims)) mismatches.push(trimItem);
   }
 
-  const engineMismatch = compareEngines(decoded, identity);
-  if (engineMismatch) mismatches.push(engineMismatch);
+  const engineResult = compareEngines(decoded, prepared);
+  if (engineResult?.kind === "unknown") unconfirmed.push(engineResult.item);
+  else if (engineResult) mismatches.push(engineResult.item);
 
-  const powertrainMismatch = comparePowertrains(decoded, identity);
-  if (powertrainMismatch) mismatches.push(powertrainMismatch);
-  return mismatches;
+  const powertrainResult = comparePowertrains(decoded, prepared);
+  if (powertrainResult?.kind === "unknown") unconfirmed.push(powertrainResult.item);
+  else if (powertrainResult) mismatches.push(powertrainResult.item);
+  return { mismatches, unconfirmed };
+}
+
+export function compareDecodedVin(decoded: DecodedIdentity, identity: QuoteVehicleIdentity): VinMismatch[] {
+  return compareVinIdentity(decoded, identity).mismatches;
 }
 
 function displayModelFamily(value: string): string {
@@ -514,14 +602,20 @@ function displayModelFamily(value: string): string {
   return words.replace(/\b[a-z0-9]/g, (letter) => letter.toUpperCase());
 }
 
-function compareEngines(decoded: DecodedIdentity, identity: QuoteVehicleIdentity): VinMismatch | null {
+function compareEngines(
+  decoded: DecodedIdentity,
+  identity: QuoteVehicleIdentity,
+): { kind: "mismatch" | "unknown"; item: VinMismatch } | null {
   const quoteEngine = singleEngine(quoteDescriptor(identity));
   const decodedName = singleEngine(decodedDescriptor(decoded));
   if (quoteEngine.ambiguous || decodedName.ambiguous) {
     return {
-      field: "engine",
-      quoteValue: displayEngine(quoteEngine.value, quoteEngine.ambiguous),
-      decodedValue: displayEngine(decodedName.value, decodedName.ambiguous),
+      kind: "mismatch",
+      item: {
+        field: "engine",
+        quoteValue: displayEngine(quoteEngine.value, quoteEngine.ambiguous),
+        decodedValue: displayEngine(decodedName.value, decodedName.ambiguous),
+      },
     };
   }
 
@@ -534,9 +628,12 @@ function compareEngines(decoded: DecodedIdentity, identity: QuoteVehicleIdentity
     const configDisagrees = specLetter != null && namedLetter !== specLetter;
     if (cylindersDisagree || configDisagrees) {
       return {
-        field: "engine",
-        quoteValue: displayEngine(quoteEngine.value, false),
-        decodedValue: "ambiguous",
+        kind: "mismatch",
+        item: {
+          field: "engine",
+          quoteValue: displayEngine(quoteEngine.value, false),
+          decodedValue: "ambiguous",
+        },
       };
     }
   }
@@ -553,11 +650,13 @@ function compareEngines(decoded: DecodedIdentity, identity: QuoteVehicleIdentity
 
   if (quoteEngine.value === decodedValue) return null;
   if (!quoteEngine.value && !decodedValue) return null;
-  return {
+  const item: VinMismatch = {
     field: "engine",
     quoteValue: displayEngine(quoteEngine.value, false),
     decodedValue: displayEngine(decodedValue, false),
   };
+  if (!quoteEngine.value || !decodedValue) return { kind: "unknown", item };
+  return { kind: "mismatch", item };
 }
 
 function decodePowertrain(decoded: DecodedIdentity): { value: Powertrain | null; ambiguous: boolean; unspecified: boolean } {
@@ -579,23 +678,31 @@ function decodePowertrain(decoded: DecodedIdentity): { value: Powertrain | null;
   return { value: null, ambiguous: false, unspecified: false };
 }
 
-function comparePowertrains(decoded: DecodedIdentity, identity: QuoteVehicleIdentity): VinMismatch | null {
+function comparePowertrains(
+  decoded: DecodedIdentity,
+  identity: QuoteVehicleIdentity,
+): { kind: "mismatch" | "unknown"; item: VinMismatch } | null {
   const quote = classifyPowertrain(quoteDescriptor(identity));
   const decodedPower = decodePowertrain(decoded);
   if (quote.ambiguous || decodedPower.ambiguous || decodedPower.unspecified) {
     return {
-      field: "powertrain",
-      quoteValue: displayPowertrain(quote.value, quote.ambiguous),
-      decodedValue: decodedPower.unspecified ? "electrified" : displayPowertrain(decodedPower.value, decodedPower.ambiguous),
+      kind: "mismatch",
+      item: {
+        field: "powertrain",
+        quoteValue: displayPowertrain(quote.value, quote.ambiguous),
+        decodedValue: decodedPower.unspecified ? "electrified" : displayPowertrain(decodedPower.value, decodedPower.ambiguous),
+      },
     };
   }
   if (quote.value === decodedPower.value) return null;
   if (!quote.value && !decodedPower.value) return null;
-  return {
+  const item: VinMismatch = {
     field: "powertrain",
     quoteValue: displayPowertrain(quote.value, false),
     decodedValue: displayPowertrain(decodedPower.value, false),
   };
+  if (!quote.value || !decodedPower.value) return { kind: "unknown", item };
+  return { kind: "mismatch", item };
 }
 
 function yearInText(text: string | null | undefined): number | null {
@@ -685,8 +792,11 @@ function checkFromDecoded(
   provenance: VinCheck["provenance"],
   vin: string,
 ): VinCheck {
-  const mismatches = compareDecodedVin(decoded, identity);
-  const quote = quoteLabel(identity);
+  const prepared = quoteIdentityForComparison(identity);
+  const comparison = compareVinIdentity(decoded, prepared);
+  const mismatches = comparison.mismatches;
+  const unconfirmed = comparison.unconfirmed;
+  const quote = quoteLabel(prepared);
   const vehicle = decodedLabel(decoded);
   const warning =
     decoded.errorText && decoded.errorCode && decoded.errorCode !== "0" && !decoded.errorText.startsWith("0 ")
@@ -696,7 +806,7 @@ function checkFromDecoded(
     decoded.basePrice != null
       ? ` NHTSA lists a base price of ${dollars(decoded.basePrice)} for standard equipment and the factory warranty, without optional packages. That is not the MSRP with options and it is not a market value.`
       : "";
-  const compared = identity.year != null || !!identity.make?.trim() || !!identity.model?.trim();
+  const compared = prepared.year != null || !!prepared.make?.trim() || !!prepared.model?.trim();
   const partial = decoded.year == null || !decoded.make || !decoded.model;
   const checkDigitNote = vinCheckDigitIsValid(vin)
     ? ""
@@ -708,6 +818,12 @@ function checkFromDecoded(
   if (mismatches.length > 0) {
     const fields = mismatches.map((item) => item.field).join(", ");
     summary = `The quote says ${quote}, but the VIN decodes to a ${vehicle}. The mismatch is on ${fields}. This is a vehicle identity check from NHTSA, not a market value.${warning}${partialNote}${checkDigitNote}${priceNote}`;
+  } else if (unconfirmed.length > 0) {
+    const fields = unconfirmed
+      .map((item) => `${item.field} (quote ${item.quoteValue}, VIN ${item.decodedValue})`)
+      .join(", ");
+    const verb = unconfirmed.length === 1 ? "was" : "were";
+    summary = `The quote says ${quote}, and the VIN decodes to a ${vehicle}. ${fields} ${verb} not stated, so this is unknown and not a confirmed match. This is a vehicle identity check from NHTSA, not a market value.${warning}${partialNote}${checkDigitNote}${priceNote}`;
   } else if (compared) {
     summary = `The VIN matches the quote (${vehicle}). NHTSA decoded this VIN. This is a vehicle identity check, not a market value.${warning}${partialNote}${checkDigitNote}${priceNote}`;
   } else {
@@ -895,7 +1011,11 @@ export async function checkVin(input: {
         errorText,
       );
     }
-    return checkFromDecoded(decoded, input.identity, located.provenance, located.vin);
+    const identity = quoteIdentityForComparison({
+      ...input.identity,
+      vehicleText: [input.identity.vehicleText, input.dealerText].filter((part) => part && part.trim()).join("\n"),
+    });
+    return checkFromDecoded(decoded, identity, located.provenance, located.vin);
   } catch (error) {
     const aborted = error instanceof Error && (error.name === "AbortError" || /abort|timeout/i.test(error.message));
     return emptyCheck(
@@ -957,13 +1077,14 @@ export function vinPositivelyAgrees(
       reason: "NHTSA did not return a year, make, and model for this VIN. A partial decode is not a confirmed vehicle match.",
     };
   }
-  if (identity.year == null || !identity.make?.trim() || !identity.model?.trim()) {
+  const prepared = quoteIdentityForComparison(identity);
+  if (prepared.year == null || !prepared.make?.trim() || !prepared.model?.trim()) {
     return {
       affirmative: false,
       reason: "The quote does not name a year, make, and model to compare with the VIN, so the decode is not a confirmed match.",
     };
   }
-  const mismatches = compareDecodedVin(
+  const comparison = compareVinIdentity(
     {
       year: check.decoded.year,
       make: check.decoded.make,
@@ -976,10 +1097,11 @@ export function vinPositivelyAgrees(
       errorText: check.errorText ?? "",
       ...specFromDecoded(check.decoded),
     },
-    identity,
+    prepared,
   );
-  if (mismatches.length > 0) {
-    const fields = mismatches
+  const open = [...comparison.mismatches, ...comparison.unconfirmed];
+  if (open.length > 0) {
+    const fields = open
       .map((item) => `${item.field} (quote ${item.quoteValue}, VIN ${item.decodedValue})`)
       .join("; ");
     return {

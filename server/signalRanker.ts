@@ -17,6 +17,7 @@ import type { RuleEngineResult } from "./ruleEngine.js";
 import type { DocFeeAssessment } from "./regulatoryClassification.js";
 import { docFeeSurfaceCopy } from "../shared/docFeeSurfaceCopy.js";
 import type { LeaseMathResult } from "./leaseMathEngine.js";
+import { formatUsd } from "./marketValuation.js";
 
 export interface RankedSignal {
   priority: number;
@@ -265,14 +266,62 @@ function buildLeaseSignals(leaseMath: LeaseMathResult, fields: DetectedFields): 
   }
 
   if (sheet?.advertisedPaymentIsNotFullCost) {
-    const effective = sheet.effectiveMonthlyCost != null ? ` Effective monthly cost is $${sheet.effectiveMonthlyCost.toFixed(2)}.` : "";
+    const effective = sheet.effectiveMonthlyCost != null ? ` Effective monthly cost is ${formatUsd(sheet.effectiveMonthlyCost)}.` : "";
+    const due = sheet.dueAtSigning.stated == null ? "unitemized" : formatUsd(sheet.dueAtSigning.stated);
     signals.push({
       priority: 4,
       category: "line_item",
       label: "Advertised payment is not the full cost",
-      detail: `Due at signing is $${sheet.dueAtSigning.stated ?? "unitemized"}.${effective}`,
+      detail: `Due at signing is ${due}.${effective}`,
       action: `Ask the dealer: "Please itemize the amount due at signing next to the monthly payment."`,
       severity: "warning",
+    });
+  }
+
+  if (sheet?.aprConflict) {
+    const conflict = sheet.aprConflict;
+    signals.push({
+      priority: 4,
+      category: "line_item",
+      label: "Lease rate conflicts with the money factor",
+      detail: `The quote states ${conflict.statedApr.toFixed(2)}% APR and a money factor of ${conflict.moneyFactor} (${conflict.moneyFactorApr.toFixed(2)}% APR). Those rates conflict.`,
+      action: `Ask the dealer: "Which rate is in the contract, the ${conflict.statedApr.toFixed(2)}% APR or the money factor?"`,
+      severity: "warning",
+    });
+  }
+
+  if (sheet?.dueAtSigning.reconciles === false && sheet.dueAtSigning.discrepancy != null && sheet.dueAtSigning.stated != null && sheet.dueAtSigning.computed != null) {
+    const gap = Math.abs(sheet.dueAtSigning.discrepancy);
+    signals.push({
+      priority: 4,
+      category: "line_item",
+      label: "Due at signing does not match",
+      detail: `The amount due at signing is ${formatUsd(sheet.dueAtSigning.stated)}. The itemized parts total ${formatUsd(sheet.dueAtSigning.computed)}, a gap of ${formatUsd(gap)}.`,
+      action: `Ask the dealer: "Please explain the ${formatUsd(gap)} difference in the amount due at signing."`,
+      severity: "warning",
+    });
+  }
+
+  const missingDisclosures = (sheet?.disclosures ?? []).filter((row) => row.classification === "statutory" && !row.present);
+  if (missingDisclosures.length > 0) {
+    signals.push({
+      priority: 4,
+      category: "info_gap",
+      label: "Regulation M disclosures missing",
+      detail: `Required Regulation M disclosures are missing: ${missingDisclosures.map((row) => row.title).join("; ")}. The regulatory check is unresolved.`,
+      action: `Ask the dealer: "Please provide the missing Regulation M lease disclosures."`,
+      severity: "warning",
+    });
+  }
+
+  if (sheet?.taxTreatment.sourceStatus === "needs_source") {
+    signals.push({
+      priority: 5,
+      category: "info_gap",
+      label: "State lease tax not applied",
+      detail: sheet.taxTreatment.statement,
+      action: `Ask the dealer: "How does this state tax the lease? No fetched official source is on file (needs_source)."`,
+      severity: "info",
     });
   }
 

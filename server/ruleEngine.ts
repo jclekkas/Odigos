@@ -265,39 +265,51 @@ function isLeaseQuote(fields: DetectedFields, purchaseType?: string): boolean {
   );
 }
 
+function leasePriceKnown(fields: DetectedFields): boolean {
+  // MSRP is not the capitalized cost. A lease can print a sticker price and still omit the cap cost.
+  return (
+    (fields.salePrice !== null && fields.salePrice !== undefined) ||
+    (fields.outTheDoorPrice !== null && fields.outTheDoorPrice !== undefined) ||
+    (fields.adjustedCapCost !== null && fields.adjustedCapCost !== undefined) ||
+    (fields.grossCapCost !== null && fields.grossCapCost !== undefined)
+  );
+}
+
 function isMissingLeaseTerms(fields: DetectedFields): boolean {
   const hasMoneyFactor = fields.moneyFactor !== null && fields.moneyFactor !== undefined;
   const hasResidual = (fields.residualValue !== null && fields.residualValue !== undefined) ||
     (fields.residualPercent !== null && fields.residualPercent !== undefined);
   const hasMileage = fields.mileageAllowance !== null && fields.mileageAllowance !== undefined;
-  const hasPrice =
-    (fields.salePrice !== null && fields.salePrice !== undefined) ||
-    (fields.msrp !== null && fields.msrp !== undefined) ||
-    (fields.outTheDoorPrice !== null && fields.outTheDoorPrice !== undefined) ||
-    (fields.adjustedCapCost !== null && fields.adjustedCapCost !== undefined) ||
-    (fields.grossCapCost !== null && fields.grossCapCost !== undefined);
   const hasTerm = fields.termMonths !== null && fields.termMonths !== undefined && fields.termMonths > 0;
   // A missing term is not filled with 36 months. A money factor of 0 still counts.
-  return !hasMoneyFactor || !hasResidual || !hasMileage || !hasPrice || !hasTerm;
+  return !hasMoneyFactor || !hasResidual || !hasMileage || !leasePriceKnown(fields) || !hasTerm;
 }
 
-function leaseGapSentence(fields: DetectedFields): string {
+function leaseTermGaps(fields: DetectedFields): string[] {
   const gaps: string[] = [];
   if (fields.moneyFactor == null) gaps.push("money factor");
   if (fields.residualValue == null && fields.residualPercent == null) gaps.push("residual");
   if (fields.mileageAllowance == null) gaps.push("annual mileage allowance");
-  if (
-    fields.salePrice == null &&
-    fields.msrp == null &&
-    fields.outTheDoorPrice == null &&
-    fields.adjustedCapCost == null &&
-    fields.grossCapCost == null
-  ) {
-    gaps.push("selling price or capitalized cost");
-  }
+  if (!leasePriceKnown(fields)) gaps.push("capitalized cost");
   if (fields.termMonths == null || fields.termMonths <= 0) gaps.push("lease term");
+  return gaps;
+}
+
+function leaseMsrpNote(fields: DetectedFields, gaps: string[]): string {
+  if (fields.msrp == null || !gaps.includes("capitalized cost")) return "";
+  return ` MSRP of ${formatUsd(fields.msrp)} is not the capitalized cost.`;
+}
+
+function leaseGapSentence(fields: DetectedFields): string {
+  const gaps = leaseTermGaps(fields);
   const list = gaps.length > 0 ? gaps.join(", ") : "a required lease term";
-  return `The quote is missing the ${list}. Ask the dealer to put each missing figure on the lease worksheet`;
+  return `The quote is missing the ${list}.${leaseMsrpNote(fields, gaps)} Ask the dealer to put each missing figure on the lease worksheet`;
+}
+
+function leaseGapAsk(fields: DetectedFields): string {
+  const gaps = leaseTermGaps(fields);
+  const list = gaps.length > 0 ? gaps.join(", ") : "capitalized cost";
+  return `Please send the ${list}.${leaseMsrpNote(fields, gaps)}`;
 }
 
 function isPaymentOnlyQuote(fields: DetectedFields): boolean {
@@ -443,6 +455,7 @@ export function regulatoryGoDecision(
   docFee: DocFeeAssessment | null,
   stateKnown: boolean,
   filings: SeparateFilingAssessment[] = [],
+  leaseDisclosuresUnresolved = false,
 ): { status: RegulatoryGoStatus; reason: string } {
   const blocking = unresolvedFilings(filings);
   const filingReason = blocking.map((item) => item.summary).join(" ");
@@ -486,6 +499,12 @@ export function regulatoryGoDecision(
     };
   }
   if (docFee.classification === "permissible") {
+    if (leaseDisclosuresUnresolved) {
+      return {
+        status: "unknown",
+        reason: "Required Regulation M lease disclosures are missing, so the regulatory check is unresolved.",
+      };
+    }
     return { status: "validated", reason: docFee.summary };
   }
   if (
@@ -494,6 +513,12 @@ export function regulatoryGoDecision(
     docFee.officialSource.startsWith("http") &&
     docFee.statutoryReference !== "needs_source"
   ) {
+    if (leaseDisclosuresUnresolved) {
+      return {
+        status: "unknown",
+        reason: "Required Regulation M lease disclosures are missing, so the regulatory check is unresolved.",
+      };
+    }
     return {
       status: "validated",
       reason: "No documentation fee was charged, and the state rule was identified.",
@@ -587,6 +612,7 @@ function vehicleIdentityForGo(
   fields: DetectedFields,
   vinCheck: RuleEngineOptions["vinCheck"],
   trim: string | null | undefined,
+  dealerText: string | null | undefined,
 ): { ok: boolean; vinProblem: boolean; reason: string } {
   if (!yearMakeModelPresent(fields)) {
     return {
@@ -610,6 +636,7 @@ function vehicleIdentityForGo(
     year: fields.vehicle_year,
     make: fields.vehicle_make,
     model: quoteModelForVin(fields, trim),
+    vehicleText: dealerText ?? null,
   });
   if (agreement.affirmative) return { ok: true, vinProblem: false, reason: "" };
   return {
@@ -693,6 +720,8 @@ export function applyRuleEngine(
   });
 
   const leaseQuote = isLeaseQuote(fields, purchaseType);
+  let leaseDisclosuresUnresolved = false;
+  const leaseSurfaceAsks: string[] = [];
   const lines = resolvePurchaseLines(fields, isDocFeeName, options?.dealerText);
   const taxKnown = lines.statedTax != null;
   let worksheet: PurchaseMath | null = null;
@@ -1126,6 +1155,38 @@ export function applyRuleEngine(
         "Ask the dealer why the contract money factor is higher than the buy rate printed on this quote.",
       );
     }
+    if (sheet?.aprConflict) {
+      const conflict = sheet.aprConflict;
+      const issue = `The quote states a lease rate of ${conflict.statedApr.toFixed(2)}% APR and a money factor of ${conflict.moneyFactor} (${conflict.moneyFactorApr.toFixed(2)}% APR). Those rates conflict.`;
+      leaseCaution(
+        FINDING_RANK.leaseAprConflict,
+        "lease-apr",
+        "PROCEED WITH CAUTION — LEASE RATE CONFLICTS WITH THE MONEY FACTOR",
+        issue,
+        `${issue} Ask the dealer which rate is in the contract.`,
+      );
+      engineMissingInfo.push({
+        field: "Lease rate",
+        question: `${issue} Which rate is in the contract?`,
+      });
+    }
+    if (sheet?.dueAtSigning.reconciles === false && sheet.dueAtSigning.stated != null && sheet.dueAtSigning.computed != null && sheet.dueAtSigning.discrepancy != null) {
+      const stated = sheet.dueAtSigning.stated;
+      const computed = sheet.dueAtSigning.computed;
+      const gap = Math.abs(sheet.dueAtSigning.discrepancy);
+      const issue = `The amount due at signing is ${formatUsd(stated)}. The itemized parts total ${formatUsd(computed)}, a gap of ${formatUsd(gap)}.`;
+      leaseCaution(
+        FINDING_RANK.leaseDueAtSigning,
+        "lease-due",
+        "PROCEED WITH CAUTION — DUE AT SIGNING DOES NOT MATCH",
+        issue,
+        `${issue} Please explain that difference in writing, including any refundable security deposit.`,
+      );
+      engineMissingInfo.push({
+        field: "Amount due at signing",
+        question: issue,
+      });
+    }
     const sameBasisPayment = leaseMath?.paymentValidation;
     if (sameBasisPayment && Math.abs(sameBasisPayment.discrepancy) > 50) {
       const basis = sameBasisPayment.basis === "after_tax" ? "tax-inclusive" : "pre-tax";
@@ -1150,9 +1211,11 @@ export function applyRuleEngine(
       const advertised = fields.monthlyPayment;
       const due = sheet.dueAtSigning.stated;
       const effective = sheet.effectiveMonthlyCost;
+      const advertisedLabel = advertised == null ? "unstated" : formatUsd(advertised);
+      const dueLabel = due == null ? "an unitemized amount" : formatUsd(due);
       const detail = effective != null
-        ? `The advertised payment is $${advertised} and the effective monthly cost is $${effective.toFixed(2)} with $${due} due at signing`
-        : `The advertised payment is $${advertised} with $${due} due at signing, and the drive-off is not itemized so an effective monthly cost was not invented`;
+        ? `The advertised payment is ${advertisedLabel} and the effective monthly cost is ${formatUsd(effective)} with ${dueLabel} due at signing`
+        : `The advertised payment is ${advertisedLabel} with ${dueLabel} due at signing, and the drive-off is not itemized so an effective monthly cost was not invented`;
       leaseCaution(
         FINDING_RANK.leaseAdvertisedPayment,
         "lease-advertised",
@@ -1171,13 +1234,53 @@ export function applyRuleEngine(
       );
     }
     if (isMissingLeaseTerms(fields) && (leaseMath?.comparison?.offers.length ?? 0) < 2) {
+      const ask = leaseGapAsk(fields);
       findingsPush(insufficientFinding(
         FINDING_RANK.leaseMissingTerms,
         "lease-terms",
         "INSUFFICIENT INFORMATION — GET LEASE TERMS",
         leaseGapSentence(fields),
-        "Please send the money factor, residual, term, mileage allowance, and capitalized cost.",
+        ask,
       ));
+      for (const gap of leaseTermGaps(fields)) {
+        engineMissingInfo.push({
+          field: gap === "capitalized cost" ? "Capitalized cost" : gap,
+          question: gap === "capitalized cost"
+            ? `What is the gross capitalized cost and the adjusted capitalized cost?${leaseMsrpNote(fields, ["capitalized cost"])}`
+            : `What is the ${gap}?`,
+        });
+      }
+    }
+    const missingStatutory = (sheet?.disclosures ?? []).filter((row) => row.classification === "statutory" && !row.present);
+    if (missingStatutory.length > 0) {
+      leaseDisclosuresUnresolved = true;
+      const sentence = `Required Regulation M disclosures are missing: ${missingStatutory.map((row) => row.title).join("; ")}. The regulatory check is unresolved.`;
+      if (dimensions.regulatoryCompliance.status === "clear" || dimensions.regulatoryCompliance.status === "not_checked") {
+        dimensions.regulatoryCompliance = {
+          status: "concern",
+          summary: `${dimensions.regulatoryCompliance.summary} ${sentence}`,
+        };
+      } else if (!dimensions.regulatoryCompliance.summary.includes("Regulation M")) {
+        dimensions.regulatoryCompliance = {
+          ...dimensions.regulatoryCompliance,
+          summary: `${dimensions.regulatoryCompliance.summary} ${sentence}`,
+        };
+      }
+      notes.push(sentence);
+      leaseSurfaceAsks.push("Please provide the missing Regulation M lease disclosures.");
+      for (const row of missingStatutory) {
+        engineMissingInfo.push({ field: row.title, question: row.dealerQuestion });
+      }
+    }
+    if (sheet?.taxTreatment.sourceStatus === "needs_source") {
+      notes.push(sheet.taxTreatment.statement);
+      leaseSurfaceAsks.push(sheet.taxTreatment.statement);
+      engineMissingInfo.push({ field: "State lease tax", question: sheet.taxTreatment.statement });
+    }
+    for (const question of sheet?.dealerQuestions ?? []) {
+      notes.push(question);
+      leaseSurfaceAsks.push(question);
+      engineMissingInfo.push({ field: "Lease worksheet", question });
     }
   }
 
@@ -1394,7 +1497,7 @@ export function applyRuleEngine(
       ));
     }
   }
-  const identity = vehicleIdentityForGo(fields, options?.vinCheck, options?.trim);
+  const identity = vehicleIdentityForGo(fields, options?.vinCheck, options?.trim, options?.dealerText);
   if (!identity.ok && !mismatchText) {
     findingsPush(insufficientFinding(
       identity.vinProblem ? FINDING_RANK.vinNotConfirmed : FINDING_RANK.vehicleNotIdentified,
@@ -1435,7 +1538,12 @@ export function applyRuleEngine(
       "The asking price is above the listings that were typed in. Those listings are not a verified market value.",
     ));
   }
-  const regulatory = regulatoryGoDecision(docFee, !!options?.stateData, separateFilingAssessments);
+  const regulatory = regulatoryGoDecision(
+    docFee,
+    !!options?.stateData,
+    separateFilingAssessments,
+    leaseDisclosuresUnresolved,
+  );
   if (regulatory.status === "unknown") {
     findingsPush(insufficientFinding(
       FINDING_RANK.regulatoryUnknown,
@@ -1572,6 +1680,9 @@ export function applyRuleEngine(
     .map((finding) => finding.dealerAsk.trim())
     .filter((ask) => ask !== "" && !winner.primaryIssue.includes(ask));
   if (lowercaseAsk) extraAsks.push(lowercaseAsk);
+  for (const ask of leaseSurfaceAsks) {
+    if (ask && !extraAsks.includes(ask) && !winner.primaryIssue.includes(ask)) extraAsks.push(ask);
+  }
   return finishVerdict(
     {
       dealScore: winner.dealScore,

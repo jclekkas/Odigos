@@ -1,6 +1,6 @@
 import { AlertTriangle, DollarSign, TrendingUp, Target, Info } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
-import type { LeaseMathResult } from "@shared/schema";
+import type { LeaseMathResult, LeaseWorksheetPublic } from "@shared/schema";
 
 function fmt(n: number): string {
   return new Intl.NumberFormat("en-US", {
@@ -9,6 +9,16 @@ function fmt(n: number): string {
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,
   }).format(n);
+}
+
+function fmtMoney(amount: number): string {
+  const negative = amount < 0;
+  const cents = Math.round(Math.abs(amount) * 100);
+  const whole = Math.floor(cents / 100);
+  const fraction = cents % 100;
+  const grouped = whole.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  const digits = fraction === 0 ? grouped : `${grouped}.${fraction.toString().padStart(2, "0")}`;
+  return `${negative ? "-" : ""}$${digits}`;
 }
 
 function fmtPct(n: number, decimals = 2): string {
@@ -176,7 +186,72 @@ function getActionItems(lm: LeaseMathResult): string[] {
   if (lm.worksheet?.advertisedPaymentIsNotFullCost) {
     items.push("Ask for the amount due at signing itemized next to the monthly payment");
   }
-  return items.slice(0, 4);
+  if (lm.worksheet?.aprConflict) {
+    items.push("Ask which lease rate is in the contract. The printed APR and the money factor do not match");
+  }
+  if (lm.worksheet?.dueAtSigning?.reconciles === false) {
+    items.push("Ask the dealer to explain the amount due at signing gap");
+  }
+  if (lm.worksheet?.undisclosedCapCost) {
+    items.push("Ask for the gross capitalized cost and the adjusted capitalized cost. MSRP is not the cap cost");
+  }
+  const questions = lm.worksheet?.dealerQuestions ?? [];
+  for (const question of questions) {
+    if (items.length >= 6) break;
+    items.push(question);
+  }
+  return items.slice(0, 6);
+}
+
+function LeaseWorksheetNotes({ worksheet }: { worksheet: LeaseWorksheetPublic }) {
+  const missing = (worksheet.disclosures ?? []).filter((row) => row.classification === "statutory" && !row.present);
+  const taxAbstains = worksheet.taxTreatment?.sourceStatus === "needs_source";
+  const dueGap = worksheet.dueAtSigning?.reconciles === false
+    && worksheet.dueAtSigning.stated != null
+    && worksheet.dueAtSigning.computed != null
+    && worksheet.dueAtSigning.discrepancy != null;
+  const questions = worksheet.dealerQuestions ?? [];
+  if (!taxAbstains && missing.length === 0 && questions.length === 0 && !dueGap && !worksheet.aprConflict && !worksheet.undisclosedCapCost) {
+    return null;
+  }
+  return (
+    <div className="space-y-2 border-t border-border/50 pt-3" data-testid="lease-worksheet-notes">
+      {worksheet.undisclosedCapCost && (
+        <p className="text-sm text-muted-foreground" data-testid="lease-cap-cost-missing">
+          MSRP does not state the capitalized cost. Ask for the gross capitalized cost and the adjusted capitalized cost.
+        </p>
+      )}
+      {worksheet.aprConflict && (
+        <p className="text-sm text-muted-foreground" data-testid="lease-apr-conflict">
+          The quote states {worksheet.aprConflict.statedApr.toFixed(2)}% APR and a money factor of {worksheet.aprConflict.moneyFactor} ({worksheet.aprConflict.moneyFactorApr.toFixed(2)}% APR). Those rates conflict.
+        </p>
+      )}
+      {dueGap && worksheet.dueAtSigning.stated != null && worksheet.dueAtSigning.computed != null && worksheet.dueAtSigning.discrepancy != null && (
+        <p className="text-sm text-muted-foreground" data-testid="lease-due-gap">
+          The amount due at signing is {fmtMoney(worksheet.dueAtSigning.stated)}. The itemized parts total {fmtMoney(worksheet.dueAtSigning.computed)}, a gap of {fmtMoney(Math.abs(worksheet.dueAtSigning.discrepancy))}.
+        </p>
+      )}
+      {taxAbstains && (
+        <p className="text-sm text-muted-foreground" data-testid="lease-tax-abstention">
+          {worksheet.taxTreatment.statement}
+        </p>
+      )}
+      {missing.length > 0 && (
+        <div data-testid="lease-missing-disclosures">
+          <p className="text-sm text-muted-foreground">
+            Required Regulation M disclosures are missing: {missing.map((row) => row.title).join("; ")}. The regulatory check is unresolved.
+          </p>
+        </div>
+      )}
+      {questions.length > 0 && (
+        <ul className="space-y-1" data-testid="lease-dealer-questions">
+          {questions.map((question) => (
+            <li key={question} className="text-sm text-muted-foreground">{question}</li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -235,6 +310,10 @@ export default function LeaseMathBlock({ leaseMath }: { leaseMath: LeaseMathResu
             {leaseMath.residualCheck != null && <ResidualCard rc={leaseMath.residualCheck} />}
             {leaseMath.acquisitionFeeBenchmark != null && <AcqFeeCard af={leaseMath.acquisitionFeeBenchmark} />}
           </div>
+        )}
+
+        {leaseMath.worksheet && (
+          <LeaseWorksheetNotes worksheet={leaseMath.worksheet} />
         )}
 
         {/* Action items */}

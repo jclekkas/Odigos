@@ -74,6 +74,8 @@ export interface LeaseWorksheetInput {
   saysLease: boolean;
   percentageRateStated: boolean;
   rateLimitationNotice: boolean;
+  /** Percentage rate printed next to the money factor. Null when the quote did not state one. */
+  statedApr: number | null;
 }
 
 export interface LeaseMoneyLine {
@@ -98,6 +100,15 @@ export interface LeaseWorksheet {
   negativeEquity: number | null;
   moneyFactor: number | null;
   aprEquivalent: number | null;
+  /**
+   * Set when the quote prints both a percentage lease rate and a money factor
+   * and those two rates are not the same APR. A money factor of 0.00100 is 2.40%.
+   */
+  aprConflict: {
+    statedApr: number;
+    moneyFactor: number;
+    moneyFactorApr: number;
+  } | null;
   statedBuyRateMoneyFactor: number | null;
   /** Set only when the quote itself prints both a buy rate and a higher money factor. */
   disclosedMarkup: {
@@ -282,6 +293,16 @@ export function computeLeaseWorksheet(input: LeaseWorksheetInput): LeaseWorkshee
     derivation.push("Money factor is 0, so the rent charge is $0.00.");
   }
   const aprEquivalent = moneyFactor == null ? null : moneyFactorApr(moneyFactor);
+  const statedApr = input.statedApr == null || !isNum(input.statedApr) || input.statedApr < 0
+    ? null
+    : Math.round(input.statedApr * 100) / 100;
+  let aprConflict: LeaseWorksheet["aprConflict"] = null;
+  if (statedApr != null && moneyFactor != null && aprEquivalent != null && Math.abs(statedApr - aprEquivalent) > 0.05) {
+    aprConflict = { statedApr, moneyFactor, moneyFactorApr: aprEquivalent };
+    dealerQuestions.push(
+      `The quote states a lease rate of ${statedApr.toFixed(2)}% APR and a money factor of ${moneyFactor} (${aprEquivalent.toFixed(2)}% APR). Those rates conflict. Ask the dealer which rate is in the contract.`,
+    );
+  }
 
   let residualContradiction = false;
   let residualDollars = input.residualDollars == null ? null : money(input.residualDollars, "Residual dollars", abstentions);
@@ -542,6 +563,7 @@ export function computeLeaseWorksheet(input: LeaseWorksheetInput): LeaseWorkshee
     negativeEquity,
     moneyFactor,
     aprEquivalent,
+    aprConflict,
     statedBuyRateMoneyFactor: input.statedBuyRateMoneyFactor,
     disclosedMarkup,
     residualPercent,
@@ -617,25 +639,61 @@ function feeAmount(fee: Fee): number | null {
   return isNum(fee.amount) ? fee.amount : null;
 }
 
+/** End-of-lease charges are not drive-off and are not capitalized. */
+export function isEndOfLeaseFeeName(name: string): boolean {
+  return /\bdisposition\b/i.test(name) || /\bend[-\s]of[-\s]lease\b/i.test(name);
+}
+
+function isUpfrontTaxLine(name: string): boolean {
+  const normalized = name.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  if (/\b(?:title|registration|license|tag|plate)\b/.test(normalized)) return false;
+  return /\b(?:sales|use|excise|upfront)\s+tax\b/.test(normalized) || normalized === "tax";
+}
+
+function isSecurityDepositLine(name: string): boolean {
+  return /\bsecurity\s+deposit\b/i.test(name);
+}
+
+/**
+ * A fee that is already stored on its own worksheet field must not also be
+ * added to the drive-off. An untagged end-of-lease charge is not a reason to
+ * treat every other fee as unknown.
+ */
+function excludedFromDriveOff(fee: Fee, fields: DetectedFields): boolean {
+  if (/acquisition/i.test(fee.name)) return true;
+  if (isEndOfLeaseFeeName(fee.name)) return true;
+  if (isUpfrontTaxLine(fee.name) && fields.upfrontTax != null) return true;
+  if (isSecurityDepositLine(fee.name) && (fields.securityDepositAmount != null || fields.securityDepositCount != null)) return true;
+  return false;
+}
+
+function dispositionFromFields(fields: DetectedFields): number | null {
+  if (fields.dispositionFee != null) return fields.dispositionFee;
+  const line = (fields.fees ?? []).find((fee) => isEndOfLeaseFeeName(fee.name) && isNum(fee.amount) && fee.amount >= 0);
+  return line && isNum(line.amount) ? line.amount : null;
+}
+
 /**
  * Build worksheet inputs from extracted fields.
  * A null field stays null. Zero is kept. Fees without an explicit
- * capitalized/upfront flag make the fee totals unknown.
+ * capitalized/upfront flag make the drive-off totals unknown, except an
+ * end-of-lease charge, a tax line already stored as upfront tax, and a
+ * security deposit already stored as a security deposit.
  */
 export function worksheetInputFromFields(
   fields: DetectedFields,
   options?: { stateCode?: string | null; saysLease?: boolean },
 ): LeaseWorksheetInput {
-  const fees = (fields.fees ?? []).filter((fee) => !/acquisition/i.test(fee.name));
-  const tagged = fees.every((fee) => fee.capitalized === true || fee.capitalized === false);
+  const driveOffFees = (fields.fees ?? []).filter((fee) => !excludedFromDriveOff(fee, fields));
+  const tagged = driveOffFees.every((fee) => fee.capitalized === true || fee.capitalized === false);
   const acquisitionKnown = fields.acquisitionFee != null && (fields.acquisitionFeeCapitalized === true || fields.acquisitionFeeCapitalized === false);
-  const feesKnown = tagged && (acquisitionKnown || (fields.feesItemized === true && fields.acquisitionFee == null && fees.length === 0));
+  const feesKnown = tagged && (acquisitionKnown || (fields.feesItemized === true && fields.acquisitionFee == null && driveOffFees.length === 0));
   let capitalizedFees: number | null = null;
   let upfrontFees: number | null = null;
   if (feesKnown) {
     let capitalized = 0;
     let upfront = 0;
-    for (const fee of fees) {
+    for (const fee of driveOffFees) {
       const amount = feeAmount(fee) ?? 0;
       if (fee.capitalized === true) capitalized += amount;
       else upfront += amount;
@@ -667,7 +725,7 @@ export function worksheetInputFromFields(
     residualDollars: fields.residualValue ?? null,
     termMonths: fields.termMonths ?? null,
     annualMileage: fields.mileageAllowance ?? null,
-    dispositionFee: fields.dispositionFee ?? null,
+    dispositionFee: dispositionFromFields(fields),
     excessMileageRate: fields.excessMileageRate ?? null,
     quotedPayment: fields.monthlyPayment ?? null,
     paymentIncludesTax: fields.paymentIncludesTax ?? null,
@@ -683,5 +741,6 @@ export function worksheetInputFromFields(
     saysLease: options?.saysLease === true,
     percentageRateStated: fields.apr != null,
     rateLimitationNotice: fields.rateLimitationNotice === true,
+    statedApr: fields.apr ?? null,
   };
 }

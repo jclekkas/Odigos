@@ -1092,7 +1092,7 @@ Respond entirely in Spanish. All text fields in your JSON response — including
     year: llmResult.detectedFields.vehicle_year ?? null,
     make: llmResult.detectedFields.vehicle_make ?? null,
     model: llmResult.detectedFields.vehicle_model ?? null,
-    vehicleText: data.vehicle ?? null,
+    vehicleText: [data.vehicle, data.dealerText].filter((part) => part && part.trim()).join("\n"),
   });
   const buyerReported = buildBuyerReported({
     salePrice: llmResult.detectedFields.salePrice,

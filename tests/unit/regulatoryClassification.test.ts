@@ -470,6 +470,53 @@ describe("Pennsylvania, Rhode Island, Minnesota, and Ohio conditional rules", ()
     expect(unknown.summary).toMatch(/not applied/i);
     expect(classifyDocFee([{ name: "doc fee", amount: 399 }], oh, null, null, { asOf: "2026-11-27" }).classification).toBe("illegal");
   });
+
+  it("keeps an end-of-lease disposition fee out of Ohio's contract amount", () => {
+    const withDisposition = classifyDocFee(
+      [
+        { name: "documentary service charge", amount: 350 },
+        { name: "sales tax", amount: 200 },
+        { name: "title fee", amount: 18 },
+        { name: "disposition fee", amount: 395 },
+        { name: "negative equity", amount: 1000 },
+      ],
+      oh,
+      null,
+      null,
+      { vehicleCashPrice: 3000, asOf: "2026-11-27" },
+    );
+    expect(withDisposition.classification).toBe("illegal");
+    expect(withDisposition.hardCeiling).toBe(335);
+    expect(withDisposition.chargedAmount).toBe(350);
+  });
+});
+
+describe("competing offers are capped one doc fee at a time", () => {
+  const ca = getStateFeeData("CA")!;
+
+  it("does not add two $100 doc fees from two offers into a $200 charge", () => {
+    const dealerText = [
+      "Offer A",
+      "Selling price: $20,000",
+      "Doc fee: $100",
+      "Offer B",
+      "Selling price: $21,000",
+      "Doc fee: $100",
+    ].join("\n");
+    const result = classifyDocFee(
+      [
+        { name: "Doc fee", amount: 100 },
+        { name: "Doc fee", amount: 100 },
+      ],
+      ca,
+      true,
+      null,
+      { dealerText },
+    );
+    expect(result.chargedAmount).toBe(100);
+    expect(result.summary).toBe("The $100 document processing charge exceeds $85, the maximum in Vehicle Code § 4456.5(a)(1)(A).");
+    expect(result.classification).toBe("illegal");
+  });
 });
 
 describe("a documentation fee plus a differently named administrative charge", () => {
