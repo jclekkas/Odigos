@@ -1,11 +1,11 @@
 {
   "schema_version": "1.1.0",
-  "last_reviewed": "2026-11-27",
+  "last_reviewed": "2026-12-01",
   "dataset_version": "1.3.0",
-  "description": "U.S. state vehicle purchase fee rules used by the Odigos quote analyzer. schema_version 1.1.0 is the November 20, 2026 primary-source audit. A citation is included only when a fetched statute, DMV, revenue, or attorney-general page states the value. source_status verified means both the doc-fee rule and the state sales or vehicle tax rate were confirmed. partial means only one of those was confirmed. needs_source means neither was confirmed in this audit.",
+  "description": "U.S. state vehicle purchase fee rules used by the Odigos quote analyzer. schema_version 1.1.0 is the November 20, 2026 primary-source audit, with a December 1, 2026 re-check of the pages cited on that date. A citation is included only when a fetched statute, DMV, revenue, or attorney-general page states the value. source_status verified means both the doc-fee rule and the state sales or vehicle tax rate were confirmed. partial means only one of those was confirmed. needs_source means neither was confirmed in this audit.",
   "_metadata": {
     "version": "1.3.0",
-    "lastUpdated": "2026-04-05",
+    "lastUpdated": "2026-12-01",
     "description": "Verified U.S. state-by-state vehicle purchase fee reference data for Odigos analyzer and content pages. All data sourced from state DMVs, departments of revenue, legislative records, and authoritative automotive sites.",
     "notes": [
       "docFeeCap: null means no state-imposed cap",
@@ -141,23 +141,29 @@
       ],
       "lastVerified": "2026-03",
       "confidence": "medium",
-      "verificationMethod": "Secondary: CarEdge + AZ DOR Transaction Privilege Tax table",
+      "verificationMethod": "Fetched 2026-12-01: Arizona Department of Revenue transaction privilege tax rate tables, August 1, 2026. The page states the stored tax rate and does not state a dealer documentation-fee cap.",
       "statuteCitation": null,
-      "source_status": "needs_source",
-      "citations": [],
+      "source_status": "partial",
+      "citations": [
+        {
+          "url": "https://azdor.gov/sites/default/files/document/TPT_RATETABLE_08012026.pdf",
+          "title": "Arizona Department of Revenue transaction privilege tax rate tables, August 1, 2026",
+          "retrieved": "2026-12-01",
+          "supports": "Fetched tables: the state's transaction privilege tax rate is 5.6%, and Table 1 combines that state rate with county excise tax. The tables do not state a dealer documentation-fee cap."
+        }
+      ],
       "unverified_fields": [
         "docFeeCap",
         "docFeeCapAmount",
         "docFeeTypicalRange",
         "docFeeAverage",
-        "stateSalesTaxRate",
         "maxCombinedTaxRate",
         "tradeInTaxCredit",
         "titleFee",
         "registrationFee"
       ],
       "legacy_references_note": "The sources array was carried forward from the previous internal file and was not re-fetched for this export. It is not a citation. Use citations only.",
-      "last_reviewed": "2026-11-20"
+      "last_reviewed": "2026-12-01"
     },
     "AR": {
       "name": "Arkansas",
@@ -189,8 +195,8 @@
         {
           "url": "https://codeofarrules.arkansas.gov/Rules/Rule?chapterID=202&levelType=section&partID=908&sectionID=41369&subChapterID=248&subPartID=6343&titleID=23",
           "title": "23 CAR \u00a7 410-801, Fees and disclosures",
-          "retrieved": "2026-11-27",
-          "supports": "Fetched rule: pursuant to Arkansas Code \u00a7 23-112-317, a dealer service and handling fee shall be no more than $129. The page does not state an effective date or a sales-tax rate."
+          "retrieved": "2026-12-01",
+          "supports": "Re-fetched 2026-12-01. 23 CAR section 410-801 still says the dealer service or handling fee shall be no more than $129. Fetched rule: pursuant to Arkansas Code \u00a7 23-112-317, a dealer service and handling fee shall be no more than $129. The page does not state an effective date or a sales-tax rate."
         }
       ],
       "unverified_fields": [
@@ -203,7 +209,7 @@
         "registrationFee"
       ],
       "legacy_references_note": "The sources array was carried forward from the previous internal file and was not re-fetched for this export. It is not a citation. Use citations only.",
-      "last_reviewed": "2026-11-27"
+      "last_reviewed": "2026-12-01"
     },
     "CA": {
       "name": "California",
@@ -315,23 +321,29 @@
       ],
       "lastVerified": "2026-03",
       "confidence": "medium",
-      "verificationMethod": "Secondary: CarEdge + CO tax.colorado.gov. No cap claim needs verification.",
+      "verificationMethod": "Fetched 2026-12-01: Colorado Department of Revenue sales tax guide, May 2026. The page states the stored tax rate and does not state a dealer documentation-fee cap.",
       "statuteCitation": null,
-      "source_status": "needs_source",
-      "citations": [],
+      "source_status": "partial",
+      "citations": [
+        {
+          "url": "https://tax.colorado.gov/sites/default/files/documents/Sales_Tax_Guide_May_2026.pdf",
+          "title": "Colorado Department of Revenue sales tax guide, May 2026",
+          "retrieved": "2026-12-01",
+          "supports": "Fetched guide: Colorado state sales tax is imposed at a rate of 2.9%. Local taxes may also apply. The guide does not state a dealer documentation-fee cap."
+        }
+      ],
       "unverified_fields": [
         "docFeeCap",
         "docFeeCapAmount",
         "docFeeTypicalRange",
         "docFeeAverage",
-        "stateSalesTaxRate",
         "maxCombinedTaxRate",
         "tradeInTaxCredit",
         "titleFee",
         "registrationFee"
       ],
       "legacy_references_note": "The sources array was carried forward from the previous internal file and was not re-fetched for this export. It is not a citation. Use citations only.",
-      "last_reviewed": "2026-11-20"
+      "last_reviewed": "2026-12-01"
     },
     "CT": {
       "name": "Connecticut",
@@ -390,36 +402,47 @@
       ],
       "docFeeAverage": null,
       "stateSalesTaxRate": 0,
-      "maxCombinedTaxRate": 0.0525,
-      "vehicleTaxNotes": "0% sales tax. 5.25% Document Fee applies instead (increased from 4.25% effective Oct 1, 2025). HB 295 proposes $475 dealer doc fee cap (pending).",
+      "maxCombinedTaxRate": 0,
+      "vehicleTaxNotes": "No state or local sales tax. A separate DMV document fee charged when titling a vehicle is 5.25% as of October 1, 2025, up from 4.25%. That title fee is not a dealer documentation-fee cap.",
       "tradeInTaxCredit": true,
       "tradeInTaxCreditNotes": "Trade-in reduces taxable amount for dealer purchases only",
       "titleFee": 35,
       "registrationFee": "$40/year",
-      "specialNotes": "No sales tax but 5.25% state 'document fee' on vehicle purchases (increased Oct 2025 from 4.25%).",
+      "specialNotes": "Division of Revenue: Delaware does not have a state or local sales tax. DMV news, September 30, 2025: the document fee charged when titling a vehicle increased from 4.25% to 5.25% on October 1, 2025. A dealer documentation-fee cap was not on either page.",
       "sources": [
         "https://news.delaware.gov/2025/09/30/dmv-fees-increase-in-october-2025/",
         "https://delawarelive.com/bill-capping-car-dealership-processing-fees-head-to-house/"
       ],
       "lastVerified": "2026-03",
       "confidence": "medium",
-      "verificationMethod": "Secondary: Delaware DMV news release (Oct 2025 fee increase). HB 295 cap pending.",
+      "verificationMethod": "Fetched Delaware Division of Revenue and the September 30, 2025 DMV fee notice on 2026-12-01. Sales tax is zero. The 5.25% figure is the title document fee, not a dealer cap.",
       "statuteCitation": null,
-      "source_status": "needs_source",
-      "citations": [],
+      "source_status": "partial",
+      "citations": [
+        {
+          "url": "https://revenue.delaware.gov/business-tax-forms/doing-business-in-delaware/",
+          "title": "Delaware Division of Revenue, doing business in Delaware",
+          "retrieved": "2026-12-01",
+          "supports": "Fetched page: Delaware does not have a state or local sales tax. It does impose a gross receipts tax on the seller. The page does not state a dealer documentation-fee cap or the vehicle title document-fee percentage."
+        },
+        {
+          "url": "https://news.delaware.gov/2025/09/30/dmv-fees-increase-in-october-2025/",
+          "title": "Delaware DMV fee notice, September 30, 2025",
+          "retrieved": "2026-12-01",
+          "supports": "Fetched notice: effective October 1, 2025, the document fee charged when titling a vehicle in Delaware increased from 4.25% to 5.25%. The notice does not state a dealer documentation-fee cap."
+        }
+      ],
       "unverified_fields": [
         "docFeeCap",
         "docFeeCapAmount",
         "docFeeTypicalRange",
         "docFeeAverage",
-        "stateSalesTaxRate",
-        "maxCombinedTaxRate",
         "tradeInTaxCredit",
         "titleFee",
         "registrationFee"
       ],
       "legacy_references_note": "The sources array was carried forward from the previous internal file and was not re-fetched for this export. It is not a citation. Use citations only.",
-      "last_reviewed": "2026-11-20"
+      "last_reviewed": "2026-12-01"
     },
     "FL": {
       "name": "Florida",
@@ -586,23 +609,29 @@
       ],
       "lastVerified": "2026-03",
       "confidence": "medium",
-      "verificationMethod": "Secondary: CarEdge + Idaho tax guide. Trade-in credit status corrected to true per IDAPA.",
+      "verificationMethod": "Fetched 2026-12-01: Idaho State Tax Commission sales and use tax guide. The page states the stored tax rate and does not state a dealer documentation-fee cap.",
       "statuteCitation": null,
-      "source_status": "needs_source",
-      "citations": [],
+      "source_status": "partial",
+      "citations": [
+        {
+          "url": "https://tax.idaho.gov/taxes/sales-use/online-guide/",
+          "title": "Idaho State Tax Commission sales and use tax guide",
+          "retrieved": "2026-12-01",
+          "supports": "Fetched guide: Idaho's sales tax rate is 6% and the use tax rate is 6%. Sales tax applies to the sale of tangible personal property. The page does not state a dealer documentation-fee cap."
+        }
+      ],
       "unverified_fields": [
         "docFeeCap",
         "docFeeCapAmount",
         "docFeeTypicalRange",
         "docFeeAverage",
-        "stateSalesTaxRate",
         "maxCombinedTaxRate",
         "tradeInTaxCredit",
         "titleFee",
         "registrationFee"
       ],
       "legacy_references_note": "The sources array was carried forward from the previous internal file and was not re-fetched for this export. It is not a citation. Use citations only.",
-      "last_reviewed": "2026-11-20"
+      "last_reviewed": "2026-12-01"
     },
     "IL": {
       "name": "Illinois",
@@ -621,7 +650,7 @@
       "tradeInTaxCreditNotes": "UNLIMITED as of Jan 1, 2022 (Public Act 102-0353 removed $10K cap).",
       "titleFee": 165,
       "registrationFee": "$151/year; +$100 annual EV fee",
-      "specialNotes": "Fetched 815 ILCS 375/11.1 on 2026-11-27: the base documentary fee beginning January 1, 2020 is $300, adjusted annually by the CPI. That page does not state the stored current dollar amount. The stored figure stays unverified and is not treated as a legal ceiling.",
+      "specialNotes": "Re-fetched 815 ILCS 375/11.1 on 2026-12-01. Subsection (b) states a base documentary fee of $300 beginning January 1, 2020, adjusted annually by the Consumer Price Index. That page does not state the current dollar amount. The stored $378 figure stays unverified and is not treated as a legal ceiling.",
       "cpiIndexing": {
         "isIndexed": true,
         "baseAmount": 300,
@@ -638,7 +667,7 @@
       ],
       "lastVerified": "2026-03",
       "confidence": "high",
-      "verificationMethod": "Fetched 815 ILCS 375/11.1 on 2026-11-27. The statute states a $300 base as of January 1, 2020 plus annual CPI adjustment. It does not state the stored current dollar amount, so the cap stays unverified.",
+      "verificationMethod": "Fetched 815 ILCS 375/11.1 on 2026-12-01. The statute states a $300 base as of January 1, 2020 plus annual CPI adjustment. It does not state the stored current dollar amount, so the cap stays unverified.",
       "statuteCitation": "815 ILCS 375/11.1",
       "source_status": "needs_source",
       "citations": [],
@@ -654,13 +683,13 @@
         "registrationFee"
       ],
       "legacy_references_note": "The sources array was carried forward from the previous internal file and was not re-fetched for this export. It is not a citation. Use citations only.",
-      "last_reviewed": "2026-11-27"
+      "last_reviewed": "2026-12-01"
     },
     "IN": {
       "name": "Indiana",
       "abbreviation": "IN",
       "docFeeCap": true,
-      "docFeeCapAmount": 251.05,
+      "docFeeCapAmount": 261.72,
       "docFeeTypicalRange": [
         251,
         251
@@ -672,16 +701,16 @@
       "tradeInTaxCredit": true,
       "titleFee": 15,
       "registrationFee": "$21.35 + $15 infrastructure fee",
-      "specialNotes": "Indiana Secretary of State Auto Dealer Services Division memo dated July 1, 2025: no enforcement action on documentation preparation fees at or below $251.05. The memo cites IC 9-32-13-7(b), not IC 9-23-3-7.",
+      "specialNotes": "Indiana Secretary of State Auto Dealer Services Division memo dated July 1, 2026: no enforcement action on documentation preparation fees at or below $261.72 as of that date. The memo cites IC 9-32-13-7(b), not IC 9-23-3-7. The July 1, 2025 memo stated $251.05. Indiana Department of Revenue: a seller of goods collects a seven percent sales tax.",
       "cpiIndexing": {
         "isIndexed": true,
         "baseAmount": null,
         "baseYear": null,
-        "currentAmount": 251.05,
-        "effectiveDate": "2025-07-01",
+        "currentAmount": 261.72,
+        "effectiveDate": "2026-07-01",
         "frequency": "annual",
         "indexType": "CPI",
-        "nextExpectedDate": "2026-07-01"
+        "nextExpectedDate": "2027-07-01"
       },
       "sources": [
         "https://www.in.gov/sos/dealer/files/Doc-Fees-in-2025.pdf",
@@ -689,28 +718,33 @@
       ],
       "lastVerified": "2026-03",
       "confidence": "high",
-      "verificationMethod": "Primary: Indiana SOS Auto Dealer Services Division guidance PDF",
+      "verificationMethod": "Primary: Indiana Secretary of State Auto Dealer Services Division memo dated July 1, 2026, and the Indiana Department of Revenue sales-tax page, both fetched 2026-12-01.",
       "statuteCitation": "IC 9-32-13-7(b), as applied by the Secretary of State",
-      "source_status": "partial",
+      "source_status": "verified",
       "citations": [
         {
-          "url": "https://www.in.gov/sos/dealer/files/Doc-Fees-in-2025.pdf",
-          "title": "Indiana Secretary of State memo, July 1, 2025",
-          "retrieved": "2026-11-20",
-          "supports": "Fetched memo: no enforcement action on documentation preparation fees at or below $251.05. The state sales-tax rate was not on this page."
+          "url": "https://www.in.gov/sos/dealer/files/Doc-Fees-in-2026.pdf",
+          "title": "Indiana Secretary of State memo, July 1, 2026",
+          "retrieved": "2026-12-01",
+          "supports": "Fetched memo: the Division will not take enforcement action on documentation preparation fees at or below $261.72 as of July 1, 2026. The memo cites IC 9-32-13-7(b). It does not state the sales-tax rate."
+        },
+        {
+          "url": "https://www.in.gov/dor/business-tax/sales-tax/",
+          "title": "Indiana Department of Revenue sales tax",
+          "retrieved": "2026-12-01",
+          "supports": "Fetched page: a business that sells goods or tangible personal property registers to collect a seven percent sales tax. The page does not state a documentation-fee dollar cap."
         }
       ],
       "unverified_fields": [
         "docFeeTypicalRange",
         "docFeeAverage",
-        "stateSalesTaxRate",
         "maxCombinedTaxRate",
         "tradeInTaxCredit",
         "titleFee",
         "registrationFee"
       ],
       "legacy_references_note": "The sources array was carried forward from the previous internal file and was not re-fetched for this export. It is not a citation. Use citations only.",
-      "last_reviewed": "2026-11-20"
+      "last_reviewed": "2026-12-01"
     },
     "IA": {
       "name": "Iowa",
@@ -743,8 +777,8 @@
         {
           "url": "https://www.legis.iowa.gov/docs/code/322.19A.pdf",
           "title": "Iowa Code \u00a7 322.19A (2026 PDF)",
-          "retrieved": "2026-11-20",
-          "supports": "Fetched PDF: a documentary fee may not exceed one hundred eighty dollars."
+          "retrieved": "2026-12-01",
+          "supports": "Re-fetched 2026-12-01. Iowa Code 2026 section 322.19A still says a documentary fee may not exceed $180. Fetched PDF: a documentary fee may not exceed one hundred eighty dollars."
         },
         {
           "url": "https://revenue.iowa.gov/taxes/tax-guidance/sales-use-excise-tax/sales-use-tax-guide",
@@ -762,7 +796,7 @@
         "registrationFee"
       ],
       "legacy_references_note": "The sources array was carried forward from the previous internal file and was not re-fetched for this export. It is not a citation. Use citations only.",
-      "last_reviewed": "2026-11-20"
+      "last_reviewed": "2026-12-01"
     },
     "KS": {
       "name": "Kansas",
@@ -830,23 +864,28 @@
       ],
       "lastVerified": "2026-03",
       "confidence": "medium",
-      "verificationMethod": "Secondary: CarEdge + KY Revenue Motor Vehicle Usage Tax page",
+      "verificationMethod": "Fetched 2026-12-01: Kentucky Department of Revenue sales and use tax. The page states the stored tax rate and does not state a dealer documentation-fee cap.",
       "statuteCitation": null,
-      "source_status": "needs_source",
-      "citations": [],
+      "source_status": "partial",
+      "citations": [
+        {
+          "url": "https://revenue.ky.gov/Business/Sales-Use-Tax/pages/default.aspx",
+          "title": "Kentucky Department of Revenue sales and use tax",
+          "retrieved": "2026-12-01",
+          "supports": "Fetched page: Kentucky sales and use tax is imposed at the rate of 6 percent of gross receipts or purchase price, and there are no local sales and use taxes. The page does not state a dealer documentation-fee cap."
+        }
+      ],
       "unverified_fields": [
         "docFeeCap",
         "docFeeCapAmount",
         "docFeeTypicalRange",
         "docFeeAverage",
-        "stateSalesTaxRate",
-        "maxCombinedTaxRate",
         "tradeInTaxCredit",
         "titleFee",
         "registrationFee"
       ],
       "legacy_references_note": "The sources array was carried forward from the previous internal file and was not re-fetched for this export. It is not a citation. Use citations only.",
-      "last_reviewed": "2026-11-20"
+      "last_reviewed": "2026-12-01"
     },
     "LA": {
       "name": "Louisiana",
@@ -887,8 +926,8 @@
         {
           "url": "https://www.lmvc.la.gov/wp-content/uploads/2026/01/Bulletin-2026-001-Maximum-Documentary-Fee-for-2026-Calendar-Year.pdf",
           "title": "LMVC Bulletin 2026-001",
-          "retrieved": "2026-11-20",
-          "supports": "Fetched bulletin: the adjusted maximum documentary fee for calendar year 2026 is $436."
+          "retrieved": "2026-12-01",
+          "supports": "Re-fetched 2026-12-01. Bulletin B-2026-001, January 16, 2026, still sets the 2026 maximum documentary fee at $436. Fetched bulletin: the adjusted maximum documentary fee for calendar year 2026 is $436."
         },
         {
           "url": "https://www.revenue.la.gov/tax-education-and-faqs/faqs/sales-tax-reform/what-is-the-state-sales-tax-rate",
@@ -906,7 +945,7 @@
         "registrationFee"
       ],
       "legacy_references_note": "The sources array was carried forward from the previous internal file and was not re-fetched for this export. It is not a citation. Use citations only.",
-      "last_reviewed": "2026-11-20"
+      "last_reviewed": "2026-12-01"
     },
     "ME": {
       "name": "Maine",
@@ -932,23 +971,28 @@
       ],
       "lastVerified": "2026-03",
       "confidence": "medium",
-      "verificationMethod": "Secondary: Maine statute \u00a7953-A + Revenue tax rate page",
+      "verificationMethod": "Fetched 2026-12-01: Maine Revenue Services business guide, revised December 22, 2025. The page states the stored tax rate and does not state a dealer documentation-fee cap.",
       "statuteCitation": null,
-      "source_status": "needs_source",
-      "citations": [],
+      "source_status": "partial",
+      "citations": [
+        {
+          "url": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/Business%20Guide%20for%20December%202025%20FINAL.pdf",
+          "title": "Maine Revenue Services business guide, revised December 22, 2025",
+          "retrieved": "2026-12-01",
+          "supports": "Fetched guide, current as of December 22, 2025: sales tax is 5.5% on retail sales of tangible personal property, and tax on a motor vehicle traded toward another motor vehicle is charged at the same 5.5% rate on the difference after the trade-in allowance. The guide does not state a dealer documentation-fee cap."
+        }
+      ],
       "unverified_fields": [
         "docFeeCap",
         "docFeeCapAmount",
         "docFeeTypicalRange",
         "docFeeAverage",
-        "stateSalesTaxRate",
         "maxCombinedTaxRate",
-        "tradeInTaxCredit",
         "titleFee",
         "registrationFee"
       ],
       "legacy_references_note": "The sources array was carried forward from the previous internal file and was not re-fetched for this export. It is not a citation. Use citations only.",
-      "last_reviewed": "2026-11-20"
+      "last_reviewed": "2026-12-01"
     },
     "MD": {
       "name": "Maryland",
@@ -979,8 +1023,8 @@
         {
           "url": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtr&section=15-311.1&enactments=false",
           "title": "Md. Code, Transportation \u00a7 15-311.1",
-          "retrieved": "2026-11-20",
-          "supports": "Fetched statute text sets the dealer processing-charge ceiling at $800 on and after July 1, 2024. That matches docFeeCap true and docFeeCapAmount 800."
+          "retrieved": "2026-12-01",
+          "supports": "Re-fetched 2026-12-01. Transportation section 15-311.1 still says the dealer processing charge may not exceed $800 on and after July 1, 2024. Fetched statute text sets the dealer processing-charge ceiling at $800 on and after July 1, 2024. That matches docFeeCap true and docFeeCapAmount 800."
         }
       ],
       "unverified_fields": [
@@ -993,7 +1037,7 @@
         "registrationFee"
       ],
       "legacy_references_note": "The sources array was carried forward from the previous internal file and was not re-fetched for this export. It is not a citation. Use citations only.",
-      "last_reviewed": "2026-11-20"
+      "last_reviewed": "2026-12-01"
     },
     "MA": {
       "name": "Massachusetts",
@@ -1018,23 +1062,29 @@
       ],
       "lastVerified": "2026-03",
       "confidence": "medium",
-      "verificationMethod": "Secondary: Mass Directive 14-1 (title prep only). General doc fee no-cap claim needs verification.",
+      "verificationMethod": "Fetched 2026-12-01: Massachusetts Department of Revenue motor vehicle sales and use tax. The page states the stored tax rate and does not state a dealer documentation-fee cap.",
       "statuteCitation": null,
-      "source_status": "needs_source",
-      "citations": [],
+      "source_status": "partial",
+      "citations": [
+        {
+          "url": "https://www.mass.gov/guides/motor-vehicle-and-trailer-sales-and-use-tax",
+          "title": "Massachusetts Department of Revenue motor vehicle sales and use tax",
+          "retrieved": "2026-12-01",
+          "supports": "Fetched guide: if the sale is made by a registered motor vehicle dealer, the sales tax rate is 6.25%, and the use tax rate is 6.25%. The page does not state a dealer documentation-fee cap."
+        }
+      ],
       "unverified_fields": [
         "docFeeCap",
         "docFeeCapAmount",
         "docFeeTypicalRange",
         "docFeeAverage",
-        "stateSalesTaxRate",
         "maxCombinedTaxRate",
         "tradeInTaxCredit",
         "titleFee",
         "registrationFee"
       ],
       "legacy_references_note": "The sources array was carried forward from the previous internal file and was not re-fetched for this export. It is not a citation. Use citations only.",
-      "last_reviewed": "2026-11-20"
+      "last_reviewed": "2026-12-01"
     },
     "MI": {
       "name": "Michigan",
@@ -1076,14 +1126,20 @@
         {
           "url": "https://www.michigan.gov/difs/-/media/Project/Websites/difs/Bulletins/2025/Bulletin_2025-03-CF.pdf",
           "title": "DIFS Bulletin 2025-03-CF",
-          "retrieved": "2026-11-27",
-          "supports": "Fetched bulletin, issued and entered January 28, 2025: the documentary preparation fee shall not exceed 5% of the cash price or $280, whichever is less. The page does not state a sales-tax rate."
+          "retrieved": "2026-12-01",
+          "supports": "Re-fetched 2026-12-01. The January 28, 2025 bulletin still sets the maximum at the lesser of 5% of cash price or $280. The fetched 2026 DIFS bulletin index lists no documentary-preparation-fee bulletin. Fetched bulletin, issued and entered January 28, 2025: the documentary preparation fee shall not exceed 5% of the cash price or $280, whichever is less. The page does not state a sales-tax rate."
         },
         {
           "url": "https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-492-113",
           "title": "MCL 492.113",
           "retrieved": "2026-11-27",
           "supports": "Fetched statute: the documentary preparation fee must not exceed 5% of the cash price of the motor vehicle or $160, whichever is less, and the administrator adjusts that dollar amount every two years for CPI. The current $280 adjustment is the DIFS bulletin, not this statutory base amount."
+        },
+        {
+          "url": "https://www.michigan.gov/difs/legal/bulletins/2026-bulletins",
+          "title": "Michigan DIFS 2026 bulletins index",
+          "retrieved": "2026-12-01",
+          "supports": "Fetched index of 2026 bulletins. None of the listed bulletins is a documentary preparation fee adjustment under the Motor Vehicle Sales Finance Act. It does not replace Bulletin 2025-03-CF."
         }
       ],
       "unverified_fields": [
@@ -1096,7 +1152,7 @@
         "registrationFee"
       ],
       "legacy_references_note": "The sources array was carried forward from the previous internal file and was not re-fetched for this export. It is not a citation. Use citations only.",
-      "last_reviewed": "2026-11-27"
+      "last_reviewed": "2026-12-01"
     },
     "MN": {
       "name": "Minnesota",
@@ -1127,8 +1183,8 @@
         {
           "url": "https://www.revisor.mn.gov/statutes/cite/168.27",
           "title": "Minn. Stat. \u00a7 168.27, subd. 31",
-          "retrieved": "2026-11-27",
-          "supports": "Re-fetched 2026-11-27. Subdivision 31(b) says that for sales or leases made on or after July 1, 2025, the maximum documentary fee is the lesser of $350 or ten percent of the value of the sale or lease. The same subdivision names both a documentary fee and a document administration fee."
+          "retrieved": "2026-12-01",
+          "supports": "Re-fetched 2026-12-01. Subdivision 31 still says that on or after July 1, 2025 the maximum fee is the lesser of $350 or ten percent of the value of the sale or lease. Re-fetched 2026-11-27. Subdivision 31(b) says that for sales or leases made on or after July 1, 2025, the maximum documentary fee is the lesser of $350 or ten percent of the value of the sale or lease. The same subdivision names both a documentary fee and a document administration fee."
         }
       ],
       "unverified_fields": [
@@ -1141,7 +1197,7 @@
         "registrationFee"
       ],
       "legacy_references_note": "The sources array was carried forward from the previous internal file and was not re-fetched for this export. It is not a citation. Use citations only.",
-      "last_reviewed": "2026-11-27"
+      "last_reviewed": "2026-12-01"
     },
     "MS": {
       "name": "Mississippi",
@@ -1165,23 +1221,29 @@
       ],
       "lastVerified": "2026-03",
       "confidence": "medium",
-      "verificationMethod": "Secondary: MMVC Regulation 8. District-based cap system is unusual \u2014 needs human review.",
+      "verificationMethod": "Fetched 2026-12-01: Mississippi Department of Revenue sales tax rates. The page states the stored tax rate and does not state a dealer documentation-fee cap.",
       "statuteCitation": null,
-      "source_status": "needs_source",
-      "citations": [],
+      "source_status": "partial",
+      "citations": [
+        {
+          "url": "https://www.dor.ms.gov/business/sales-use-tax/sales-tax-rates",
+          "title": "Mississippi Department of Revenue sales tax rates",
+          "retrieved": "2026-12-01",
+          "supports": "Fetched rate table: automobiles and light trucks of 10,000 pounds or less are taxed at 5%. The same table lists general retail tangible personal property at 7%. The page does not state a dealer documentation-fee cap."
+        }
+      ],
       "unverified_fields": [
         "docFeeCap",
         "docFeeCapAmount",
         "docFeeTypicalRange",
         "docFeeAverage",
-        "stateSalesTaxRate",
         "maxCombinedTaxRate",
         "tradeInTaxCredit",
         "titleFee",
         "registrationFee"
       ],
       "legacy_references_note": "The sources array was carried forward from the previous internal file and was not re-fetched for this export. It is not a citation. Use citations only.",
-      "last_reviewed": "2026-11-20"
+      "last_reviewed": "2026-12-01"
     },
     "MO": {
       "name": "Missouri",
@@ -1433,23 +1495,29 @@
       ],
       "lastVerified": "2026-03",
       "confidence": "medium",
-      "verificationMethod": "Secondary: NJ MVC fee schedule. No-cap claim needs verification.",
+      "verificationMethod": "Fetched New Jersey Division of Taxation FAQ on 2026-12-01. The motor-vehicle sales-tax rate is 6.625% effective January 1, 2018. The page does not state a dealer documentation-fee cap.",
       "statuteCitation": null,
-      "source_status": "needs_source",
-      "citations": [],
+      "source_status": "partial",
+      "citations": [
+        {
+          "url": "https://www.nj.gov/treasury/taxation/emailfaqs.shtml?os=svergi",
+          "title": "New Jersey Division of Taxation sales-tax FAQ",
+          "retrieved": "2026-12-01",
+          "supports": "Fetched FAQ: effective January 1, 2018, the sales tax rate is 6.625% on the purchase price of a new or used vehicle. The page also says some locations may charge a lower rate on certain items. It does not state a dealer documentation-fee cap."
+        }
+      ],
       "unverified_fields": [
         "docFeeCap",
         "docFeeCapAmount",
         "docFeeTypicalRange",
         "docFeeAverage",
-        "stateSalesTaxRate",
         "maxCombinedTaxRate",
         "tradeInTaxCredit",
         "titleFee",
         "registrationFee"
       ],
       "legacy_references_note": "The sources array was carried forward from the previous internal file and was not re-fetched for this export. It is not a citation. Use citations only.",
-      "last_reviewed": "2026-11-20"
+      "last_reviewed": "2026-12-01"
     },
     "NM": {
       "name": "New Mexico",
@@ -1473,23 +1541,28 @@
       ],
       "lastVerified": "2026-03",
       "confidence": "medium",
-      "verificationMethod": "Secondary: NM MVD + dual tax structure (excise + GRT) is complex.",
+      "verificationMethod": "Fetched 2026-12-01: New Mexico Taxation and Revenue Department motor vehicle excise tax. The page states the stored tax rate and does not state a dealer documentation-fee cap.",
       "statuteCitation": null,
-      "source_status": "needs_source",
-      "citations": [],
+      "source_status": "partial",
+      "citations": [
+        {
+          "url": "https://www.tax.newmexico.gov/governments/2020/10/22/motor-vehicle-excise-tax/",
+          "title": "New Mexico Taxation and Revenue Department motor vehicle excise tax",
+          "retrieved": "2026-12-01",
+          "supports": "Fetched page: the motor vehicle excise tax is 4% of the price paid for the vehicle less any trade-in credit. The page does not state a dealer documentation-fee cap."
+        }
+      ],
       "unverified_fields": [
         "docFeeCap",
         "docFeeCapAmount",
         "docFeeTypicalRange",
         "docFeeAverage",
-        "stateSalesTaxRate",
         "maxCombinedTaxRate",
-        "tradeInTaxCredit",
         "titleFee",
         "registrationFee"
       ],
       "legacy_references_note": "The sources array was carried forward from the previous internal file and was not re-fetched for this export. It is not a citation. Use citations only.",
-      "last_reviewed": "2026-11-20"
+      "last_reviewed": "2026-12-01"
     },
     "NY": {
       "name": "New York",
@@ -1565,23 +1638,29 @@
       ],
       "lastVerified": "2026-03",
       "confidence": "high",
-      "verificationMethod": "Primary: NCDOT Highway Use Tax page",
+      "verificationMethod": "Fetched 2026-12-01: North Carolina Department of Revenue marketplace seller FAQ. The page states the stored tax rate and does not state a dealer documentation-fee cap.",
       "statuteCitation": null,
-      "source_status": "needs_source",
-      "citations": [],
+      "source_status": "partial",
+      "citations": [
+        {
+          "url": "https://www.ncdor.gov/taxes-forms/sales-and-use-tax/marketplace-facilitators-and-marketplace-sellers/marketplace-facilitators-and-marketplace-sellers-frequently-asked-questions",
+          "title": "North Carolina Department of Revenue marketplace seller FAQ",
+          "retrieved": "2026-12-01",
+          "supports": "Fetched FAQ: retail sales of motor vehicles are exempt from sales and use tax and subject to the 3% highway use tax imposed under Article 5A of Chapter 105 of the North Carolina General Statutes. The page does not state a dealer documentation-fee cap."
+        }
+      ],
       "unverified_fields": [
         "docFeeCap",
         "docFeeCapAmount",
         "docFeeTypicalRange",
         "docFeeAverage",
-        "stateSalesTaxRate",
         "maxCombinedTaxRate",
         "tradeInTaxCredit",
         "titleFee",
         "registrationFee"
       ],
       "legacy_references_note": "The sources array was carried forward from the previous internal file and was not re-fetched for this export. It is not a citation. Use citations only.",
-      "last_reviewed": "2026-11-20"
+      "last_reviewed": "2026-12-01"
     },
     "ND": {
       "name": "North Dakota",
@@ -1698,8 +1777,8 @@
         {
           "url": "https://autodealers.ohio.gov/resources-for-dealers/resources/documentary-service-charge",
           "title": "Ohio Dealer Board, documentary service charge",
-          "retrieved": "2026-11-27",
-          "supports": "Fetched 2026-11-27: the maximum documentary service charge is $398 effective from 1/1/2026 to 12/31/2026, and $412 effective from 1/1/2027 to 12/31/2027. The page also states a dealer may not charge more than the lesser of that registrar amount and ten percent of the bill-of-sale amount excluding tax, title, registration fees, and any negative equity adjustment. The state sales-tax rate was not on this page."
+          "retrieved": "2026-12-01",
+          "supports": "Re-fetched 2026-12-01. The page still states a maximum of $398 from 1/1/2026 through 12/31/2026 and $412 from 1/1/2027 through 12/31/2027, and the lesser of that amount and ten percent of the bill of sale excluding tax, title, registration, and negative equity. Fetched 2026-11-27: the maximum documentary service charge is $398 effective from 1/1/2026 to 12/31/2026, and $412 effective from 1/1/2027 to 12/31/2027. The page also states a dealer may not charge more than the lesser of that registrar amount and ten percent of the bill-of-sale amount excluding tax, title, registration fees, and any negative equity adjustment. The state sales-tax rate was not on this page."
         },
         {
           "url": "https://codes.ohio.gov/ohio-revised-code/section-4517.261",
@@ -1718,7 +1797,7 @@
         "registrationFee"
       ],
       "legacy_references_note": "The sources array was carried forward from the previous internal file and was not re-fetched for this export. It is not a citation. Use citations only.",
-      "last_reviewed": "2026-11-27"
+      "last_reviewed": "2026-12-01"
     },
     "OK": {
       "name": "Oklahoma",
@@ -1821,8 +1900,8 @@
         {
           "url": "https://www.oregonlegislature.gov/bills_laws/ors/ors822.html",
           "title": "ORS 822.043",
-          "retrieved": "2026-11-27",
-          "supports": "Re-fetched 2026-11-27. Subsection (4) caps the document processing fee at $250 with an integrator and $200 without one, and says the purchaser may negotiate the fee other than the integrator portion. Subsection (5) requires $35 of an integrator-tier fee to be paid to the integrator. Subsection (6) requires disclosure of the integrator option and lets the purchaser elect whether or not the dealer uses an integrator. The history line lists amendments through 2025 c.415 \u00a720."
+          "retrieved": "2026-12-01",
+          "supports": "Re-fetched 2026-12-01. ORS 822.043(4) still caps the document processing fee at $250 with an integrator and $200 without one. The history line still lists amendments through 2025 c.415 section 20. Re-fetched 2026-11-27. Subsection (4) caps the document processing fee at $250 with an integrator and $200 without one, and says the purchaser may negotiate the fee other than the integrator portion. Subsection (5) requires $35 of an integrator-tier fee to be paid to the integrator. Subsection (6) requires disclosure of the integrator option and lets the purchaser elect whether or not the dealer uses an integrator. The history line lists amendments through 2025 c.415 \u00a720."
         },
         {
           "url": "https://www.oregon.gov/odot/dmv/pages/vehicle/evr.aspx",
@@ -1846,7 +1925,7 @@
         "registrationFee"
       ],
       "legacy_references_note": "The sources array was carried forward from the previous internal file and was not re-fetched for this export. It is not a citation. Use citations only.",
-      "last_reviewed": "2026-11-27"
+      "last_reviewed": "2026-12-01"
     },
     "PA": {
       "name": "Pennsylvania",
@@ -1961,8 +2040,8 @@
         {
           "url": "https://www.pa.gov/content/dam/copapwp-pagov/en/dos/department-and-offices/bpoa/vehicle/Annual%20Fee.pdf",
           "title": "Pennsylvania dealer board documentary fee notice, January 13, 2026",
-          "retrieved": "2026-11-27",
-          "supports": "Re-fetched 2026-11-27. The January 13, 2026 notice table lists calendar-year documentary preparation fees: 2024 electronic $464 and non-electronic $387, 2025 electronic $477 and non-electronic $398, and 2026 electronic $490 under 63 P.S. \u00a7 818.327(c)(1) and non-electronic $409 under \u00a7 818.327(c)(2). The notice says the fee is adjusted annually and does not state a 2027 amount. The state sales-tax rate was not on this page."
+          "retrieved": "2026-12-01",
+          "supports": "Re-fetched 2026-12-01. The January 13, 2026 notice still lists 2026 electronic $490 and non-electronic $409. It does not state a 2027 amount. Re-fetched 2026-11-27. The January 13, 2026 notice table lists calendar-year documentary preparation fees: 2024 electronic $464 and non-electronic $387, 2025 electronic $477 and non-electronic $398, and 2026 electronic $490 under 63 P.S. \u00a7 818.327(c)(1) and non-electronic $409 under \u00a7 818.327(c)(2). The notice says the fee is adjusted annually and does not state a 2027 amount. The state sales-tax rate was not on this page."
         }
       ],
       "unverified_fields": [
@@ -1975,7 +2054,7 @@
         "registrationFee"
       ],
       "legacy_references_note": "The sources array was carried forward from the previous internal file and was not re-fetched for this export. It is not a citation. Use citations only.",
-      "last_reviewed": "2026-11-27"
+      "last_reviewed": "2026-12-01"
     },
     "RI": {
       "name": "Rhode Island",
@@ -2007,8 +2086,8 @@
         {
           "url": "https://rules.sos.ri.gov/regulations/part/280-30-20-1",
           "title": "280-RICR-30-20-1.6(N)",
-          "retrieved": "2026-11-27",
-          "supports": "Re-fetched 2026-11-27. Subsection (N) allows a documentary preparation fee of up to $400 only on transactions in excess of $10,000 and prohibits any such fee on a sale for less than $10,000. Subsection (M) caps a separate title preparation fee at $20. The state sales-tax rate was not on this page."
+          "retrieved": "2026-12-01",
+          "supports": "Re-fetched 2026-12-01. Subsection (N) still allows a documentary preparation fee of up to $400 only on a transaction in excess of $10,000. Re-fetched 2026-11-27. Subsection (N) allows a documentary preparation fee of up to $400 only on transactions in excess of $10,000 and prohibits any such fee on a sale for less than $10,000. Subsection (M) caps a separate title preparation fee at $20. The state sales-tax rate was not on this page."
         }
       ],
       "unverified_fields": [
@@ -2021,7 +2100,7 @@
         "registrationFee"
       ],
       "legacy_references_note": "The sources array was carried forward from the previous internal file and was not re-fetched for this export. It is not a citation. Use citations only.",
-      "last_reviewed": "2026-11-27"
+      "last_reviewed": "2026-12-01"
     },
     "SC": {
       "name": "South Carolina",
@@ -2185,8 +2264,8 @@
         {
           "url": "https://statutes.capitol.texas.gov/Docs/FI/htm/FI.348.htm",
           "title": "Tex. Fin. Code \u00a7 348.006",
-          "retrieved": "2026-11-20",
-          "supports": "Fetched statute: a documentary fee may not exceed a reasonable amount agreed by the parties. It does not set a $225 ceiling."
+          "retrieved": "2026-12-01",
+          "supports": "Re-fetched 2026-12-01. Section 348.006 still says a documentary fee may not exceed a reasonable amount agreed by the parties. It does not set a single statewide dollar cap. Fetched statute: a documentary fee may not exceed a reasonable amount agreed by the parties. It does not set a $225 ceiling."
         },
         {
           "url": "https://occc.texas.gov/wp-content/uploads/2025/11/b16-5-mvsf-doc-fee-filing-instructions-7-2-24_0.pdf",
@@ -2205,7 +2284,7 @@
         "registrationFee"
       ],
       "legacy_references_note": "The sources array was carried forward from the previous internal file and was not re-fetched for this export. It is not a citation. Use citations only.",
-      "last_reviewed": "2026-11-20"
+      "last_reviewed": "2026-12-01"
     },
     "UT": {
       "name": "Utah",
@@ -2369,8 +2448,8 @@
         {
           "url": "https://app.leg.wa.gov/RCW/default.aspx?cite=46.70.180",
           "title": "RCW 46.70.180",
-          "retrieved": "2026-11-20",
-          "supports": "Fetched text says a dealer must disclose that a documentary service fee in an amount up to $200 may be added. That matches docFeeCap true and docFeeCapAmount 200."
+          "retrieved": "2026-12-01",
+          "supports": "Re-fetched 2026-12-01. RCW 46.70.180 still says a documentary service fee may not exceed $200. Fetched text says a dealer must disclose that a documentary service fee in an amount up to $200 may be added. That matches docFeeCap true and docFeeCapAmount 200."
         }
       ],
       "unverified_fields": [
@@ -2383,7 +2462,7 @@
         "registrationFee"
       ],
       "legacy_references_note": "The sources array was carried forward from the previous internal file and was not re-fetched for this export. It is not a citation. Use citations only.",
-      "last_reviewed": "2026-11-20"
+      "last_reviewed": "2026-12-01"
     },
     "WV": {
       "name": "West Virginia",

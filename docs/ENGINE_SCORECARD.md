@@ -1,6 +1,6 @@
 # Engine scorecard
 
-Date: November 20, 2026. The deterministic checks do not call a model.
+Date: November 20, 2026. The deterministic checks do not call a model. On December 1, 2026 the Indiana enforcement figure in the dataset moved from $251.05 to $261.72. The other November findings below are unchanged.
 
 ## Score
 

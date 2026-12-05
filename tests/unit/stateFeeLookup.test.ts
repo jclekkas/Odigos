@@ -23,10 +23,10 @@ describe("getStateFeeData", () => {
     expect(data!.docFeeCapAmount).toBe(378);
   });
 
-  it("IN has a doc fee cap of $251.05", () => {
+  it("IN has a doc fee cap of $261.72", () => {
     const data = getStateFeeData("IN");
     expect(data!.docFeeCap).toBe(true);
-    expect(data!.docFeeCapAmount).toBe(251.05);
+    expect(data!.docFeeCapAmount).toBe(261.72);
   });
 
   it("AR has a doc fee cap of $129", () => {

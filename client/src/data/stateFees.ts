@@ -418,7 +418,7 @@ export const STATE_FEES: Record<string, StateFeeData> = {
     internalLinks: STANDARD_LINKS,
     sources: [
       "https://news.delaware.gov/2025/09/30/dmv-fees-increase-in-october-2025/",
-      "https://delawarelive.com/bill-capping-car-dealership-processing-fees-head-to-house/",
+      "https://revenue.delaware.gov/business-tax-forms/doing-business-in-delaware/",
     ],
     specialNotes:
       "No sales tax but 5.25% state 'document fee' on vehicle purchases (increased Oct 2025 from 4.25%).",
@@ -748,17 +748,17 @@ export const STATE_FEES: Record<string, StateFeeData> = {
     docFeeRange: "Reported $251 (not verified)",
     hasCap: true,
     metaDescription:
-      "Indiana documentation fee: verified ceiling $251.05. Reported $251 (not verified). Compare the itemized out-the-door price before you sign.",
+      "Indiana documentation fee: verified ceiling $261.72. Reported $251 (not verified). Compare the itemized out-the-door price before you sign.",
     capNote:
-      "An Indiana Secretary of State memo says the office will not take enforcement action on documentation preparation fees at or below $251.05, citing IC 9-32-13-7(b). Odigos treats a higher documentation fee as above that verified ceiling. Unverified reports mention documentation fees around $251. That range is not a market standard. Compare the itemized out-the-door price. A lower documentation fee with a higher vehicle price is not automatically a better deal.",
+      "An Indiana Secretary of State memo dated July 1, 2026 says the office will not take enforcement action on documentation preparation fees at or below $261.72, citing IC 9-32-13-7(b). Odigos treats a higher documentation fee as above that verified ceiling. Unverified reports mention documentation fees around $251. That range is not a market standard. Compare the itemized out-the-door price. A lower documentation fee with a higher vehicle price is not automatically a better deal.",
     salesTaxNote:
       "Indiana charges a flat 7% sales tax statewide on vehicle purchases. There are no local additions — the rate is uniform across all Indiana counties, making the tax calculation predictable.",
     registrationNote:
       "Indiana base registration is $21.35 per year plus a $15 infrastructure fee. The title fee is $15.",
     introAngle:
-      "Indiana offers clear, predictable fee structure for car buyers: a capped doc fee (currently $251), a flat 7% statewide tax with no local variation, and a requirement that the doc fee appear in advertised prices. This makes comparing OTD quotes across Indiana dealers more straightforward than in most other states.",
+      "Indiana offers a clear fee structure for car buyers: a documentation-fee ceiling of $261.72 as of July 1, 2026, a flat 7% statewide tax, and a requirement that the doc fee appear in advertised prices. This makes comparing OTD quotes across Indiana dealers more straightforward than in most other states.",
     snippetAnswer:
-      "An Indiana Secretary of State memo says the office will not take enforcement action on documentation preparation fees at or below $251.05, citing IC 9-32-13-7(b). Odigos treats a higher documentation fee as above that verified ceiling. Unverified reports mention documentation fees around $251. That range is not a market standard. The state sales tax is a flat 7% with no local additions.",
+      "An Indiana Secretary of State memo dated July 1, 2026 says the office will not take enforcement action on documentation preparation fees at or below $261.72, citing IC 9-32-13-7(b). Odigos treats a higher documentation fee as above that verified ceiling. Unverified reports mention documentation fees around $251. That range is not a market standard. The Indiana Department of Revenue states a seven percent sales tax on sales of goods.",
     watchFor: [
       "Doc fee at or near the cap: in Indiana, fees often cluster at the maximum allowed amount. Confirm the exact figure and whether it's been disclosed in the advertised price.",
       "Add-on packages: with the doc fee and tax predictable, dealers may push more aggressively on add-on products. Protection packages and extended warranties are almost always optional.",
@@ -771,13 +771,14 @@ export const STATE_FEES: Record<string, StateFeeData> = {
       "Paste the quote and Odigos checks whether the charges are itemized, whether the totals reconcile, and whether a fee exceeds a verified state cap. Factory MSRP comparison and independent market valuation are different. An optional factory window sticker MSRP compares the selling price with that sticker and does not verify market value. Independent market valuation stays unverified unless a separate third-party source is configured. That sticker is not a live market price, and an unverified fee range is not a legal limit.",
     internalLinks: STANDARD_LINKS,
     sources: [
-      "https://www.in.gov/sos/dealer/files/Doc-Fees-in-2025.pdf",
+      "https://www.in.gov/sos/dealer/files/Doc-Fees-in-2026.pdf",
+      "https://www.in.gov/dor/business-tax/sales-tax/",
       "https://www.in.gov/bmv/fees-taxes/vehicle-registration-fees-and-taxes/",
     ],
     specialNotes:
-      "Cap adjusted annually by CPI. Must be included in advertised price and disclosed separately on bill of sale. Effective July 1, 2025: $251.05.",
+      "The July 1, 2026 Secretary of State memo says the Division will not take enforcement action on documentation preparation fees at or below $261.72. The fee must be included in the advertised price and disclosed as its own line on the bill of sale.",
     dealerMessage:
-      "Hi — I'm interested in a vehicle at your dealership and would like to confirm the full out-the-door price before visiting. Could you please send me an itemized breakdown showing the vehicle sale price, documentation fee (Indiana's current cap is $251 per July 2025), all additional dealer fees, Indiana sales tax (7% flat), title fee, and registration costs? I'd like to see the complete total. Thank you.",
+      "Hi — I'm interested in a vehicle at your dealership and would like to confirm the full out-the-door price before visiting. Could you please send me an itemized breakdown showing the vehicle sale price, documentation fee (Indiana's Secretary of State memo dated July 1, 2026 uses $261.72), all additional dealer fees, Indiana sales tax (7%), title fee, and registration costs? I'd like to see the complete total. Thank you.",
     lastVerified: "2026-03",
     buyerTip: "Indiana requires dealers to include the documentation fee in their advertised price, which means any price you see on a dealer's website or ad should already have the doc fee baked in. When comparing two Indiana dealers, if one shows a lower advertised price, confirm it already includes the doc fee — otherwise you may be comparing apples to oranges and the cheaper-advertised dealer may actually cost more all-in.",
   },
