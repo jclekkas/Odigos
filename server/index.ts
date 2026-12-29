@@ -406,6 +406,25 @@ function hasValidAdminKey(req: Request): boolean {
   }
 }
 
+// Vercel does not keep the standalone process timers alive between requests.
+app.get("/api/maintenance", async (req, res) => {
+  const secret = process.env.CRON_SECRET;
+  if (!secret || req.headers.authorization !== `Bearer ${secret}`) {
+    return res.sendStatus(401);
+  }
+  res.setHeader("Cache-Control", "no-store");
+  try {
+    const { runPiiCleanup } = await import("./jobs/piiCleanup.js");
+    const result = await runPiiCleanup({ dryRun: process.env.ENABLE_RETENTION_CLEANUP !== "true", batchSize: 500 });
+    if (result.tables.some(table => table.error)) return res.sendStatus(500);
+    const { runDlqReplay } = await import("./warehouse/dlqReplay.js");
+    await runDlqReplay();
+    return res.json({ cleared: result.totalCleared });
+  } catch {
+    return res.sendStatus(500);
+  }
+});
+
 const healthLimiter = rateLimit({
   windowMs: 60 * 1000,
   max: 30,
@@ -498,7 +517,9 @@ async function ensureWarehouseSchema(): Promise<void> {
       SELECT EXISTS (
         SELECT 1 FROM pg_tables
         WHERE schemaname = 'raw' AND tablename = 'user_analyses'
-      ) AS exists
+      ) AND to_regclass('core.dealers') IS NOT NULL
+        AND to_regclass('core.analysis_line_items') IS NOT NULL
+        AND to_regclass('core.state_market_stats') IS NOT NULL AS exists
     `);
 
     const exists = (result.rows[0] as { exists: boolean }).exists;
@@ -569,7 +590,7 @@ async function ensureWarehouseSchema(): Promise<void> {
       return;
     }
 
-    console.log("[warehouse] raw.user_analyses not found — running warehouse bootstrap...");
+    console.log("[warehouse] Incomplete warehouse schema — running warehouse bootstrap...");
 
     const { setupWarehouseViews } = await import("./warehouse/setupViews.js");
     await setupWarehouseViews();

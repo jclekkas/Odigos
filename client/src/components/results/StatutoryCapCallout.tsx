@@ -52,14 +52,14 @@ export default function StatutoryCapCallout({ docFeeCapCheck, docFeeAssessment }
         <p className={unverified ? "text-base leading-relaxed text-foreground" : "text-lg sm:text-xl font-bold leading-snug text-red-700 dark:text-red-300"}>
           {callout.body}
         </p>
-        <div className="flex items-center gap-2 pt-1">
+        <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center">
           <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">What to do:</span>
           <p className="text-sm text-foreground/90 flex-1">{callout.action}</p>
           <Button
             variant="ghost"
             size="sm"
             className="shrink-0 h-7 px-2"
-            onClick={handleCopy}
+            aria-label="Copy document fee request" onClick={handleCopy}
             data-testid="statutory-cap-copy"
           >
             {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
@@ -110,7 +110,7 @@ export default function StatutoryCapCallout({ docFeeCapCheck, docFeeAssessment }
           <> {stateName} law limits documentation fees to ${capAmount}. Request the dealer lower this fee to comply.</>
         )}
       </p>
-      <div className="flex items-center gap-2 pt-1">
+      <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center">
         <span className="text-xs font-semibold uppercase tracking-wider text-red-700 dark:text-red-400">
           What to do:
         </span>
@@ -119,7 +119,7 @@ export default function StatutoryCapCallout({ docFeeCapCheck, docFeeAssessment }
           variant="ghost"
           size="sm"
           className="shrink-0 h-7 px-2 text-red-700 dark:text-red-400 hover:text-red-800 hover:bg-red-500/10"
-          onClick={handleCopy}
+          aria-label="Copy document fee request" onClick={handleCopy}
           data-testid="statutory-cap-copy"
         >
           {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}

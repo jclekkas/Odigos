@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 const STATUS_MESSAGES = [
   "Reading your dealer quote...",
   "Checking for hidden fees...",
-  "Comparing pricing against real deals...",
+  "Checking the numbers in your quote...",
   "Analyzing dealer tactics...",
   "Preparing your results...",
 ];

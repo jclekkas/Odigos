@@ -1110,8 +1110,17 @@ function NegotiationActionCard({
   const isProceedVerdict = verdictLabel.includes("PROCEED");
   const displayItems = isProceedVerdict ? missingInfo.slice(0, 3) : missingInfo;
 
-  const handleCopyReply = () => {
-    navigator.clipboard.writeText(suggestedReply);
+  const [draft, setDraft] = useState(suggestedReply);
+  const [copyError, setCopyError] = useState(false);
+  const handleCopyReply = async () => {
+    try {
+      await navigator.clipboard.writeText(draft);
+      setCopyError(false);
+      track("reply_copied");
+    } catch {
+      setCopyError(true);
+      return;
+    }
     setReplyCopied(true);
     setTimeout(() => setReplyCopied(false), 2000);
   };
@@ -1135,7 +1144,7 @@ function NegotiationActionCard({
           What to Say Back
         </CardTitle>
         <p className="text-sm text-muted-foreground">
-          A ready-to-send message based on the issues we found.
+          Review and edit before sending.
         </p>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -1196,7 +1205,8 @@ function NegotiationActionCard({
           <>
             {/* Full reply — paid tier */}
             <div className="rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-4">
-              <p className="text-sm whitespace-pre-wrap leading-relaxed">{suggestedReply}</p>
+              <Textarea aria-label="Edit dealer reply" value={draft} rows={6} onChange={e => { setDraft(e.target.value); setReplyCopied(false); }} />
+              {copyError && <p role="alert">Select the message above and copy it manually.</p>}
             </div>
             <Button
               variant="default"
@@ -1672,7 +1682,7 @@ export default function Home() {
   const [formStartTracked, setFormStartTracked] = useState(false);
   const [uploadLoading, setUploadLoading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
-  const [inputTab, setInputTab] = useState<"paste" | "upload" | "url" | "camera">("paste");
+  const [inputTab, setInputTab] = useState<"paste" | "upload" | "url" | "camera">(() => new URLSearchParams(typeof window === "undefined" ? "" : window.location.search).has("upload") ? "upload" : "paste");
   const [imageIntakeStatus, setImageIntakeStatus] = useState<ImageIntakeStatus>("idle");
   const [urlInput, setUrlInput] = useState("");
   const [urlLoading, setUrlLoading] = useState(false);
@@ -1972,7 +1982,7 @@ export default function Home() {
   useEffect(() => {
     setCheckoutLoading(false);
 
-    const params = new URLSearchParams(window.location.search);
+    const params = new URLSearchParams(typeof window === "undefined" ? "" : window.location.search);
     // Stripe Embedded Checkout returns to `return_url` with a `session_id`
     // query param. `product` is passed through as a hint; the authoritative
     // passProduct comes from the server via /api/verify-session, which
@@ -2062,6 +2072,7 @@ export default function Home() {
 
   useEffect(() => {
     if (result && resultsRef.current) {
+      resultsRef.current.focus({ preventScroll: true });
       resultsRef.current.scrollIntoView?.({ behavior: "smooth", block: "start" });
     }
   }, [result]);
@@ -2210,7 +2221,7 @@ export default function Home() {
     setResult(null);
     setShowDoneState(false);
     resultFiredRef.current = false;
-    const submission = holdSyntheticSubmission(null, data);
+    const submission = holdSyntheticSubmission(null, { ...data, synthetic: [SAMPLE_GOOD_DEAL, SAMPLE_BAD_DEAL].includes(data.dealerText.trim()) });
     syntheticRef.current = submission;
     trackSubmissionEvent(submission, "analyze_start");
     captureSubmissionEvent(submission, "analysis_submitted", {
@@ -2227,11 +2238,11 @@ export default function Home() {
         <script type="application/ld+json">{JSON.stringify(howToSchema())}</script>
       </Helmet>
 
-      <main className="max-w-4xl mx-auto px-6 py-10 space-y-8">
+      <main className="max-w-4xl mx-auto px-4 py-5 space-y-4">
         <div className="max-w-2xl mx-auto mb-2" data-testid="section-analyzer-context">
           <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground" data-testid="text-analyzer-heading">Analyze Your Car Dealer Quote</h1>
             <p className="text-sm text-muted-foreground mt-2 leading-relaxed" data-testid="text-analyzer-description">
-            Paste a dealer quote, email, or text message. Odigos checks whether charges are disclosed, whether the totals reconcile, and whether a fee exceeds a verified state cap. Factory MSRP comparison and independent market valuation are different. An optional factory window sticker MSRP is compared with the selling price and does not verify market value. That figure is not a live market transaction price.
+            Paste or upload your quote to check the totals, itemized charges and verified fee limits. Remove personal details first.
           </p>
           <a
             href="/how-odigos-works"
@@ -2261,13 +2272,13 @@ export default function Home() {
           )}
         </div>
         <div className="max-w-2xl mx-auto" data-testid="section-what-you-get">
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-2">Free preview includes:</p>
+          <details><summary className="cursor-pointer text-sm">What the free check includes</summary>
           <ul className="space-y-1 text-sm text-muted-foreground" data-testid="list-what-you-get">
             <li>Verdict: GO, PROCEED WITH CAUTION, INSUFFICIENT INFORMATION, or NO-GO</li>
             <li>Separate checks for disclosure, math, verified fee rules, and market value</li>
             <li>Pricing terms found in the quote</li>
             <li>A dealer reply limited to those findings</li>
-          </ul>
+          </ul></details>
         </div>
 
         <div className="border border-border/60 rounded-xl bg-card/50 p-4 md:p-6" data-testid="section-analyzer-module">
@@ -2573,6 +2584,32 @@ export default function Home() {
               </CardContent>
             </Card>
 
+            <details id="compare-quotes" className="rounded-lg border p-4" open={new URLSearchParams(typeof window === "undefined" ? "" : window.location.search).has("compare") || undefined}>
+              <summary className="cursor-pointer font-medium">Compare with another quote</summary>
+                <FormField
+                  control={form.control}
+                  name="competingQuoteText"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Original or competing quote (optional)</FormLabel>
+                      <FormControl>
+                        <Textarea
+                          {...field}
+                          className="min-h-28"
+                          placeholder="Paste a second quote. Include the selling price, doc fee, add-ons, tax, and out-the-door total if you have them."
+                          data-testid="input-competing-quote"
+                        />
+                      </FormControl>
+                      <FormDescription>
+                        We compare selling price, documentation fee, add-ons, tax and government fees, and the out-the-door total. This is a comparison of the two quotes you pasted, not a market valuation.
+                      </FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+            </details>
+            <details className="rounded-lg border p-4 space-y-4">
+              <summary className="cursor-pointer font-medium">Optional price checks · MSRP, VIN and listings</summary>
             <FormField
               control={form.control}
               name="factoryWindowStickerMsrp"
@@ -2745,30 +2782,10 @@ export default function Home() {
                   />
                 </div>
 
-                <FormField
-                  control={form.control}
-                  name="competingQuoteText"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Another dealer quote (optional)</FormLabel>
-                      <FormControl>
-                        <Textarea
-                          {...field}
-                          className="min-h-28"
-                          placeholder="Paste a second quote. Include the selling price, doc fee, add-ons, tax, and out-the-door total if you have them."
-                          data-testid="input-competing-quote"
-                        />
-                      </FormControl>
-                      <FormDescription>
-                        We compare selling price, documentation fee, add-ons, tax and government fees, and the out-the-door total. This is a comparison of the two quotes you pasted, not a market valuation.
-                      </FormDescription>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
               </CardContent>
             </Card>
 
+            </details>
             <Collapsible
               open={isOptionalOpen}
               onOpenChange={(open) => {
@@ -3033,7 +3050,7 @@ export default function Home() {
                     data-testid="checkbox-upload-consent"
                   />
                   <span className="text-xs text-muted-foreground leading-relaxed">
-                    By analyzing, I agree that anonymized pricing signals from my submission may be used to improve Odigos. No personal info is retained beyond 90 days.{" "}
+                    I agree to processing by OpenAI and to commercial use of anonymized, aggregated pricing signals.{" "}
                     <a href="/terms#data-license" className="underline hover:text-foreground transition-colors">Learn more</a>
                   </span>
                 </label>
@@ -3091,34 +3108,12 @@ export default function Home() {
         )}
 
         {result && (
-          <div ref={resultsRef} className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+          <div ref={resultsRef} tabIndex={-1} aria-label="Your deal analysis" role="region" className="scroll-mt-20 space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
             <p className="text-sm text-center text-muted-foreground" data-testid="banner-free-access">
               Full analysis is free. No pass or payment required.
             </p>
             <div className="border-t border-border/50 pt-8 space-y-6">
               <h2 className="text-sm font-medium text-muted-foreground text-center uppercase tracking-wider">Your deal analysis</h2>
-
-              {/* 1) Financial impact hero — dollars first, always visible */}
-              <FinancialImpactHeroComponent
-                overpaymentMin={result.estimatedOverpaymentMin}
-                overpaymentMax={result.estimatedOverpaymentMax}
-                confidence={result.financialImpactConfidence ?? null}
-                financialSummary={result.financialSummary}
-                marketValueStatus={result.marketValueStatus}
-                benchmarkKind={result.marketBenchmarkKind}
-                sourceReference={result.marketValueStatus === "verified" ? result.marketValuation?.reference ?? null : null}
-                fallbackSummary={
-                  result.marketValueStatus === "unverified"
-                    ? "Market value not verified. Savings are not estimated."
-                    : result.summary
-                }
-              />
-
-              {/* 1.5) Statutory cap violation — urgent legal callout with action */}
-              <StatutoryCapCalloutComponent
-                docFeeCapCheck={result.docFeeCapCheck}
-                docFeeAssessment={result.docFeeAssessment}
-              />
 
               {/* 2) Verdict — moved up for immediate clarity */}
               <DealScoreBadge
@@ -3126,6 +3121,38 @@ export default function Home() {
                 goNoGo={result.goNoGo}
                 confidenceLevel={result.confidenceLevel}
                 verdictLabel={result.verdictLabel}
+              />
+
+              <BiggestIssueCard primaryIssue={result.primaryIssue} />
+              {/* 5) What to say back — THE solution, not a side feature */}
+              <NegotiationActionCard
+                suggestedReply={result.suggestedReply}
+                missingInfo={result.missingInfo}
+                confidenceLevel={result.confidenceLevel}
+                verdictLabel={result.verdictLabel}
+                unlockTier={unlockTier}
+                onCopyQuestions={() => toast({ title: "Questions copied to clipboard" })}
+                onUnlock={(productKey) => handleUnlockPass(productKey)}
+                isLoading={checkoutLoading || isCheckingPayment}
+                loadingProduct={loadingProduct}
+                stripeConfigured={stripeConfigured}
+              />
+
+              <Button variant="outline" onClick={() => {
+                const original = form.getValues("dealerText");
+                form.setValue("competingQuoteText", original);
+                form.setValue("dealerText", "");
+                form.setValue("source","paste");
+                setInputTab("paste");
+                setResult(null);
+                const compare = document.getElementById("compare-quotes");
+                if (compare instanceof HTMLDetailsElement) compare.open = true;
+                requestAnimationFrame(() => form.setFocus("dealerText"));
+              }}>Compare a revised quote</Button>
+              {/* 1.5) Statutory cap violation — urgent legal callout with action */}
+              <StatutoryCapCalloutComponent
+                docFeeCapCheck={result.docFeeCapCheck}
+                docFeeAssessment={result.docFeeAssessment}
               />
 
               <BuyerReportedCard vinCheck={result.vinCheck} buyerReported={result.buyerReported} />
@@ -3160,9 +3187,19 @@ export default function Home() {
                 <SignalActionCard signals={result.rankedSignals} maxVisible={3} />
               )}
 
-              {/* 3) Biggest problem — the single primary issue */}
-              <BiggestIssueCard primaryIssue={result.primaryIssue} />
+              {result.marketValueStatus === "verified" && (
+              <FinancialImpactHeroComponent
+                overpaymentMin={result.estimatedOverpaymentMin}
+                overpaymentMax={result.estimatedOverpaymentMax}
+                confidence={result.financialImpactConfidence ?? null}
+                financialSummary={result.financialSummary}
+                marketValueStatus={result.marketValueStatus}
+                benchmarkKind={result.marketBenchmarkKind}
+                sourceReference={result.marketValuation?.reference ?? null}
+                fallbackSummary={result.summary}
+              />
 
+              )}
               {/* 4) Market Intelligence — moved up from position 12 */}
               {result.marketContext && (
                 <MarketIntelligenceCard
@@ -3173,20 +3210,6 @@ export default function Home() {
                   dealerPatternSummary={result.dealerPatternSummary}
                 />
               )}
-
-              {/* 5) What to say back — THE solution, not a side feature */}
-              <NegotiationActionCard
-                suggestedReply={result.suggestedReply}
-                missingInfo={result.missingInfo}
-                confidenceLevel={result.confidenceLevel}
-                verdictLabel={result.verdictLabel}
-                unlockTier={unlockTier}
-                onCopyQuestions={() => toast({ title: "Questions copied to clipboard" })}
-                onUnlock={(productKey) => handleUnlockPass(productKey)}
-                isLoading={checkoutLoading || isCheckingPayment}
-                loadingProduct={loadingProduct}
-                stripeConfigured={stripeConfigured}
-              />
 
               {/* 6) Share actions */}
               <div className="flex items-center justify-center gap-3" data-testid="section-share-actions">

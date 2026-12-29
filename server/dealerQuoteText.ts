@@ -377,14 +377,16 @@ export function parseDealerQuoteFacts(dealerText: string): DealerQuoteFacts {
     if (lineIsInstruction(line)) continue;
     const pieces = segments(line);
     for (const segment of pieces) {
-      const label = segment.label;
-      const scope = pieces.length === 1 ? line : label;
+      const label = segment.label.split(/[.;]\s+/).at(-1) ?? segment.label;
+      // A later sentence describing rebates cannot turn earlier fees into credits.
+      const suffix = line.slice(segment.end).split(/[.;\n]|\$|\d/)[0];
+      const scope = pieces.length === 1 ? label + line.slice(segment.offset, segment.end) + line.slice(segment.end).split(/[.;]\s+/)[0] : label;
       const name = cleanLabel(label) || cleanLabel(scope);
       const amount = segment.amount;
       const located: LocatedFee = { name, amount, sourceLine: lineIndex, sourceOffset: segment.offset };
       if (amount < 0) {
         if (!SALE_LABEL.test(scope) && !OTD_LABEL.test(scope) && !PAYMENT_LABEL.test(scope) && !MSRP_LABEL.test(scope)) {
-          const described = describeRebate(label, line.slice(segment.end));
+          const described = describeRebate(label, suffix);
           pushRebate(facts.rebateLines, {
             name: described.name,
             amount: Math.abs(amount),
@@ -411,8 +413,8 @@ export function parseDealerQuoteFacts(dealerText: string): DealerQuoteFacts {
         facts.msrpAmounts.push(amount);
       } else if (PAYMENT_LABEL.test(scope)) {
         facts.monthlyPayments.push(amount);
-      } else if (REBATE_LABEL.test(scope) || REBATE_LABEL.test(line.slice(segment.end))) {
-        const described = describeRebate(label, line.slice(segment.end));
+      } else if (REBATE_LABEL.test(scope) || /^\s*(?:(?:cash|factory|manufacturer|loyalty|customer|finance|dealer|military|college|graduate)\s+)*(?:rebates?|incentive)\b/i.test(suffix)) {
+        const described = describeRebate(label, suffix);
         pushRebate(facts.rebateLines, {
           name: described.name,
           amount,

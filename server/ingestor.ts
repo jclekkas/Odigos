@@ -23,7 +23,7 @@
  * cross-instance coordination when scaling beyond one process.
  */
 import { storage } from "./storage.js";
-import { redactPII } from "./piiRedact.js";
+
 import { zipToStateCode } from "./zipToState.js";
 import type { AnalysisResponse, AnalysisRequest } from "../shared/schema.js";
 import { dealerSubmissions } from "../shared/schema.js";
@@ -72,6 +72,7 @@ export interface SubmissionPayload {
   result: AnalysisResponse;
   // When the route pre-saves the dealer_submissions row (to get listingId before the response),
   // it passes the already-persisted id here so the ingestor skips the save step.
+  detectedState?: string | null;
   preSavedListingId?: string | null;
 }
 
@@ -95,7 +96,7 @@ export function enqueueSubmission(payload: SubmissionPayload): void {
     try {
       const { request: data, result: finalResult, preSavedListingId } = payload;
 
-      const stateCode = zipToStateCode(data.zipCode);
+      const stateCode = payload.detectedState ?? zipToStateCode(data.zipCode);
 
       // Compute content hash for deduplication
       const contentHash = sha256Hex(normalizeSubmissionText(data.dealerText));
@@ -179,10 +180,9 @@ export function enqueueSubmission(payload: SubmissionPayload): void {
           // Full structured payload
           detectedFields: finalResult.detectedFields,
 
-          // Tier 2: PII-redacted text + 90-day expiry
-          rawTextRedacted: redactPII(data.dealerText),
-          rawTextStoredAt: new Date(),
-          rawTextExpiresAt: new Date(Date.now() + 90 * 24 * 60 * 60 * 1000),
+          rawTextRedacted: null,
+          rawTextStoredAt: null,
+          rawTextExpiresAt: null,
         });
         submissionId = submission?.id ?? null;
       }

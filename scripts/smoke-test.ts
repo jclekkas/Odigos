@@ -319,9 +319,9 @@ async function run(): Promise<void> {
     }
   }
 
-  // POST /api/analyze — minimal payload; any non-5xx response is acceptable.
+  // POST /api/analyze — empty input must fail validation before any model call.
   {
-    const label = "POST /api/analyze → not 5xx";
+    const label = "POST /api/analyze → 400";
     const url = `${BASE_URL}/api/analyze`;
     try {
       const res = await fetchWithTimeout(url, {
@@ -331,10 +331,10 @@ async function run(): Promise<void> {
           "User-Agent": "OdigosAutoSmokeTest/1.0",
         },
         redirect: "follow",
-        body: JSON.stringify({ dealerText: "Monthly payment $499. APR 5.9% for 60 months." }),
+        body: JSON.stringify({ synthetic: true, dealerText: "" }),
       });
-      if (res.status >= 500) {
-        fail(label, `Expected non-5xx, got HTTP ${res.status}`);
+      if (res.status !== 400) {
+        fail(label, `Expected 400, got HTTP ${res.status}`);
       } else {
         pass(label);
       }

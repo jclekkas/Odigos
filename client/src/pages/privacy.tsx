@@ -30,33 +30,27 @@ export default function Privacy() {
             <section>
               <h2 className="text-xl font-semibold mb-3 text-foreground">What we collect</h2>
               <p className="text-muted-foreground mb-3">
-                When you submit a dealer quote or message for analysis, Odigos processes that text to generate a deal evaluation. We retain two categories of data from each submission:
+                When you submit a dealer quote or message for analysis, Odigos processes that text to generate a deal evaluation. We use the following data:
               </p>
               <ul className="space-y-2 text-muted-foreground ml-4">
                 <li className="flex gap-2">
                   <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-muted-foreground flex-shrink-0" />
-                  <span><strong className="text-foreground">Derived structured signals</strong> — fee names, detected prices (sale price, OTD price, monthly payment, APR, etc.), deal score, tactic flags, purchase type, and the 2-letter state code derived from your ZIP code prefix. These contain no personal information.</span>
+                  <span><strong className="text-foreground">Derived structured signals</strong> — fee names, detected prices (sale price, OTD price, monthly payment, APR, etc.), deal score, tactic flags, purchase type, and state detected from your quote or ZIP code.</span>
                 </li>
                 <li className="flex gap-2">
                   <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-muted-foreground flex-shrink-0" />
-                  <span><strong className="text-foreground">A PII-redacted version of your submitted text</strong> — retained temporarily for up to 90 days for data quality purposes, then permanently deleted. See "Redaction and temporary storage" below.</span>
+                  <span><strong className="text-foreground">Dealer message</strong> — processed for analysis without saving a separate message copy in new submission records.</span>
                 </li>
               </ul>
               <p className="text-muted-foreground mt-3">
-                We do not collect your name, email address, phone number, full ZIP code, IP address, or any account information. Odigos has no user accounts.
+                Please remove identifiers before upload. Usage events can include a hashed IP address. Odigos has no user accounts.
               </p>
             </section>
 
             <section>
-              <h2 className="text-xl font-semibold mb-3 text-foreground">Redaction and temporary storage</h2>
-              <p className="text-muted-foreground mb-3">
-                Before storing any submitted text, Odigos applies automated redaction to remove common personal identifiers: email addresses, phone numbers, SSN patterns, credit card numbers, and salutation first names (e.g., "Hi John" becomes "Hi [NAME]").
-              </p>
-              <p className="text-muted-foreground mb-3">
-                <strong className="text-foreground">Important:</strong> This redaction is best-effort and is not guaranteed to perfectly anonymize every submission. Unusual formatting or patterns not covered by our rules may remain in stored text. Redacted text is retained for up to 90 days to support data quality review, then permanently deleted. We do not use it in aggregate analysis.
-              </p>
+              <h2 className="text-xl font-semibold mb-3 text-foreground">Message handling</h2>
               <p className="text-muted-foreground">
-                Your full ZIP code is used only to derive a 2-letter state code and is never written to our database.
+                Older submissions may contain a redacted message. Our retention limit for those copies is 90 days. We identified overdue records and are working to remove them. Redaction is imperfect. Do not include personal details in a quote.
               </p>
             </section>
 
@@ -109,7 +103,7 @@ export default function Privacy() {
                 </li>
                 <li className="flex gap-2">
                   <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-muted-foreground flex-shrink-0" />
-                  <span><strong className="text-foreground">PII-redacted submitted text</strong> — deleted 90 days after submission.</span>
+                  <span><strong className="text-foreground">Legacy redacted messages</strong> — subject to the 90-day limit described above.</span>
                 </li>
               </ul>
             </section>

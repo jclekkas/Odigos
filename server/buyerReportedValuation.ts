@@ -134,14 +134,14 @@ export function quoteMoneyFromFields(fields: DetectedFields, dealerText?: string
     .map((fee) => fee.name);
   const sawDoc = (enriched.fees ?? []).some((fee) => fee.amount != null && isDocFeeName(fee.name.toLowerCase()));
   const sawAddOn = addOnNames.length > 0;
-  const sawGov = lines.sawTax || lines.sawTitle || lines.sawRegistration || lines.sawGov;
+  const sawGov = lines.sawTax && (lines.sawTitle || lines.sawRegistration || lines.sawGov);
   const taxAndFees = sawGov
     ? Math.round((((lines.statedTax ?? 0) + lines.titleFee + lines.registrationFee + lines.govFees) * 100)) / 100
     : null;
   return {
     sellingPrice: enriched.salePrice,
     docFee: sawDoc ? lines.docFee : null,
-    addOns: sawAddOn ? lines.addOns : null,
+    addOns: sawAddOn ? lines.addOns : /\bno (?:dealer )?add[- ]?ons\b/i.test(dealerText ?? "") ? 0 : null,
     addOnNames,
     taxAndFees,
     outTheDoor: enriched.outTheDoorPrice,
@@ -175,7 +175,7 @@ function compSummary(count: number, aboveCount: number, position: NonNullable<Bu
 }
 
 function bookSummary(amount: number, sourceLabel: string, relation: "above" | "at_or_below" | "unavailable"): string {
-  const lookedUp = `You entered a book value of ${formatUsd(amount)} from ${sourceLabel}. Odigos did not look that up. It is buyer-reported and needs_source. It is not a verified market value.`;
+  const lookedUp = `You entered a book value of ${formatUsd(amount)} from ${sourceLabel}. Odigos did not look that up. These buyer-reported figures are unverified. It is not a verified market value.`;
   if (relation === "above") return `${lookedUp} Your selling price is above that book value. The gap is not guaranteed savings.`;
   if (relation === "at_or_below") return `${lookedUp} Your selling price is at or below that book value. That is not a buy decision.`;
   return lookedUp;
@@ -195,7 +195,7 @@ function competingSummary(lines: NonNullable<BuyerReported["competingQuote"]>["l
     .map((line) => lineSentence(line.label, line.thisQuote, line.otherQuote))
     .filter((sentence): sentence is string => !!sentence);
   const body = sentences.length > 0 ? sentences.join(" ") : "The other quote did not have enough labeled prices to compare line by line.";
-  return `${body} This compares the two quotes you pasted. It is buyer-reported and needs_source. It is not a verified market value, and a lower line is not guaranteed savings.`;
+  return `${body} This compares the two quotes you pasted. These buyer-reported figures are unverified. It is not a verified market value, and a lower line is not guaranteed savings.`;
 }
 
 export function buildBuyerReported(input: BuyerReportedInput): BuyerReported {

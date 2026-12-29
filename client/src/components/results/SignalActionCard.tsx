@@ -72,14 +72,14 @@ function SignalRow({ signal }: { signal: RankedSignal }) {
           {signal.severity}
         </span>
       </div>
-      <div className="flex items-center gap-2 pl-6">
+      <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center">
         <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">What to do:</span>
         <p className="text-sm text-foreground flex-1">{signal.action}</p>
         <Button
           variant="ghost"
           size="sm"
           className="shrink-0 h-7 px-2"
-          onClick={handleCopy}
+          aria-label={`Copy request for ${signal.label}`} onClick={handleCopy}
           data-testid={`signal-copy-${signal.category}`}
         >
           {copied ? (

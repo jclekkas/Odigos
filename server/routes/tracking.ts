@@ -17,7 +17,7 @@ export function registerTrackingRoutes(app: Express): void {
       const validTypes = [
         "page_view", "cta_click", "form_start", "form_focus",
         "file_upload_failed", "analysis_failed", "checkout_failed",
-        "scorecard_downloaded", "copy_summary", "optional_details_expanded",
+        "scorecard_downloaded", "reply_copied", "copy_summary", "optional_details_expanded",
         "experiment_assigned", "experiment_converted",
         "analyze_start", "analysis_complete", "paywall_view", "checkout_initiated",
       ];
@@ -29,7 +29,7 @@ export function registerTrackingRoutes(app: Express): void {
       }
       await trackEvent(eventType, {
         ...metadata,
-        referrer: req.headers.referer || metadata?.referrer,
+        referrer: metadata?.referrer || undefined,
         ipHash: hashIp(req),
       });
       res.json({ success: true });

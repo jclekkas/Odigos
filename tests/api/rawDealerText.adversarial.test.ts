@@ -727,6 +727,6 @@ describe("ODIGOS_SYNTHETIC_QA persistence guard", () => {
     expect(storage.saveDealerSubmission).toHaveBeenCalledTimes(1);
     expect(enqueueSubmission).toHaveBeenCalledTimes(1);
     const saved = vi.mocked(storage.saveDealerSubmission).mock.calls[0][0];
-    expect(saved.rawTextRedacted).not.toContain(QA);
+    expect(saved.rawTextRedacted).toBeNull();
   });
 });

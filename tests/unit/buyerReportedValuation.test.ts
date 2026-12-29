@@ -134,13 +134,13 @@ describe("buyer-reported valuation", () => {
       citationStatus: "needs_source",
     });
     expect(report.bookValue?.summary).toMatch(/did not look that up/i);
-    expect(report.bookValue?.summary).toMatch(/needs_source/);
+    expect(report.bookValue?.summary).toMatch(/buyer-reported figures are unverified/i);
     expect(report.bookValue?.summary).toMatch(/not guaranteed savings/i);
     const result = analyze(quote, report);
     expect(result.goNoGo).not.toBe("GO");
     expect(result.marketValuation?.status).toBe("unverified");
     expect(result.summary).toMatch(/Edmunds/);
-    expect(result.summary).toMatch(/needs_source/);
+    expect(result.summary).toMatch(/buyer-reported figures are unverified/i);
   });
 
   it("compares a competing quote whose documentation fee is higher", () => {

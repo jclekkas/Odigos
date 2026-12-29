@@ -75,7 +75,7 @@ export default function BuyerReportedCard({
 
         {buyerReported?.comps && (
           <section className="space-y-2" data-testid="section-buyer-comps">
-            <h3 className="font-medium text-foreground">Listings you entered <span className="font-normal text-muted-foreground">(buyer-reported, needs_source)</span></h3>
+            <h3 className="font-medium text-foreground">Listings you entered <span className="font-normal text-muted-foreground">(provided by you, unverified)</span></h3>
             <p data-testid="buyer-comps-summary">{buyerReported.comps.summary}</p>
             <ul className="list-disc pl-5 space-y-1">
               {buyerReported.comps.listings.map((listing, index) => {
@@ -102,14 +102,14 @@ export default function BuyerReportedCard({
 
         {buyerReported?.bookValue && (
           <section className="space-y-1" data-testid="section-buyer-book">
-            <h3 className="font-medium text-foreground">Book value you entered <span className="font-normal text-muted-foreground">(buyer-reported, needs_source)</span></h3>
+            <h3 className="font-medium text-foreground">Book value you entered <span className="font-normal text-muted-foreground">(provided by you, unverified)</span></h3>
             <p data-testid="buyer-book-summary">{buyerReported.bookValue.summary}</p>
           </section>
         )}
 
         {buyerReported?.competingQuote && (
           <section className="space-y-2" data-testid="section-competing-quote">
-            <h3 className="font-medium text-foreground">Other dealer quote <span className="font-normal text-muted-foreground">(buyer-reported, needs_source)</span></h3>
+            <h3 className="font-medium text-foreground">Other dealer quote <span className="font-normal text-muted-foreground">(provided by you, unverified)</span></h3>
             <p data-testid="competing-quote-summary">{buyerReported.competingQuote.summary}</p>
             {buyerReported.competingQuote.lines.length > 0 && (
               <div className="overflow-x-auto">

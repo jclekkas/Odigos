@@ -223,6 +223,8 @@ async function performWarehouseWrite(payload: WarehouseWritePayload): Promise<vo
   // ══════════════════════════════════════════════════════════════════════════
 
   const txResult = await db.transaction(async (tx) => {
+    // Keep unqualified warehouse relations resolvable on pooled connections.
+    await tx.execute(sql`SET LOCAL search_path TO pg_catalog, core, raw, public`);
     // ── (a) raw.user_analyses — idempotent via dealer_submission_id ──────
     await tx.insert(rawUserAnalyses).values({
       dealerSubmissionId,

@@ -538,7 +538,8 @@ export function regulatoryGoDecision(
 
 function quoteShowsFinancingLanguage(text: string | null | undefined): boolean {
   if (!text) return false;
-  return FINANCING_LANGUAGE.some((pattern) => pattern.test(text));
+  const affirmative = text.replace(/\b(?:no|without)\s+(?:(?:trade[- ]?in|rebates?|incentives?|loans?)[,\s]+(?:or\s+|and\s+)?)*financing\b/gi, "");
+  return FINANCING_LANGUAGE.some((pattern) => pattern.test(affirmative));
 }
 
 function hasFinancingIntent(

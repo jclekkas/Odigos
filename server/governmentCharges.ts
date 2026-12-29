@@ -354,7 +354,8 @@ function parseLine(line: string): ParsedGovLine[] {
 /** Labeled government dollar lines. Percentages and unlabeled numbers are ignored. */
 export function parseGovernmentLines(text: string): ParsedGovLine[] {
   const normalized = prepareQuoteText(text);
-  const lines = normalized.split(/\r?\n/);
+  // Keep unrelated fee labels in other sentences from claiming a tax amount.
+  const lines = normalized.split(/\r?\n|(?<=\d)\.\s+(?=[A-Za-z])/);
   const found: ParsedGovLine[] = [];
   for (const line of lines) {
     found.push(...parseLine(line));

@@ -46,7 +46,7 @@ const faqsSchema = [
   },
   {
     q: "Is my data safe?",
-    a: "Yes. Submitted text is PII-redacted and deleted within 90 days. We don\u2019t sell or share your data. We\u2019re not affiliated with any dealership.",
+    a: "Yes. Remove personal details first. OpenAI processes your quote. See our privacy policy for retention details. We do not sell raw quotes. We\u2019re not affiliated with any dealership.",
   },
   {
     q: "How long does it take?",
@@ -128,7 +128,12 @@ function HeroSection({
 
         {/* Textarea card */}
         <div className="mt-8 rounded-xl border border-border bg-card shadow-lg sm:shadow-xl p-4 text-left">
-          <Textarea
+          <div className="flex justify-between flex-wrap gap-2 text-sm mb-2">
+            <label htmlFor="quote-entry" className="font-medium">Dealer quote</label>
+            <Link className="underline" href="/analyze?upload=1">Take a photo or upload</Link>
+            <Link className="underline" href="/analyze?compare=1">Compare quotes</Link>
+          </div>
+          <Textarea id="quote-entry"
             value={heroText}
             onChange={handleChange}
             onFocus={handleFocus}
@@ -142,7 +147,7 @@ function HeroSection({
           />
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mt-3 pt-3 border-t border-border/50">
             <span className="text-xs text-muted-foreground">
-              Free instant analysis &middot; No signup
+              Free analysis &middot; No signup
             </span>
             <Button
               variant="cta"

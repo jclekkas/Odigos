@@ -10,6 +10,7 @@ type EventType =
   | "analysis_failed"
   | "checkout_failed"
   | "scorecard_downloaded"
+  | "reply_copied"
   | "copy_summary"
   | "optional_details_expanded"
   | "analyze_start"

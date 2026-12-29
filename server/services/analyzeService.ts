@@ -1162,7 +1162,7 @@ Respond entirely in Spanish. All text fields in your JSON response — including
       alternateSalePrices: quoteFacts.salePrices,
       alternateOutTheDoorPrices: quoteFacts.outTheDoorPrices,
       buyerWindowStickerMsrp,
-      rebateContingentOnFinancing: /rebate/i.test(data.dealerText) && /financ|approved credit|with financing/i.test(data.dealerText),
+      rebateContingentOnFinancing: quoteFacts.rebateLines.length > 0 && /\brebate\b[^.\n;]{0,45}\b(?:requires?|with|if|only|must|conditional on)\b[^.\n;]{0,24}\b(?:financ\w*|approved credit)\b/i.test(data.dealerText),
       buyerReportedExplanation: buyerRule.buyerReportedExplanation,
       quoteAboveAllBuyerComps: buyerRule.quoteAboveAllBuyerComps,
       vinMismatchNote: vinCheck.mismatches.length > 0 ? vinCheck.summary : null,
@@ -1274,9 +1274,9 @@ Respond entirely in Spanish. All text fields in your JSON response — including
   }
   if (!synthetic) try {
     const { zipToStateCode } = await import("../zipToState.js");
-    const { redactPII } = await import("../piiRedact.js");
+
     const { normalizeSubmissionText, sha256Hex } = await import("../warehouse/warehouseUtils.js");
-    const stateCode = zipToStateCode(data.zipCode);
+    const stateCode = stateDetection.state ?? zipToStateCode(data.zipCode);
     const fees = finalResult.detectedFields.fees ?? [];
     const feeAmounts = fees.map((f) => f.amount).filter((a): a is number => a !== null);
     const toNum = (n: number | null | undefined): string | null => n != null ? String(n) : null;
@@ -1313,9 +1313,10 @@ Respond entirely in Spanish. All text fields in your JSON response — including
       highCostAddonCount: fees.filter((f) => (f.amount ?? 0) >= 500).length,
       missingInfoCount: finalResult.missingInfo?.length ?? 0,
       detectedFields: finalResult.detectedFields,
-      rawTextRedacted: redactPII(data.dealerText),
-      rawTextStoredAt: new Date(),
-      rawTextExpiresAt: new Date(Date.now() + 90 * 24 * 60 * 60 * 1000),
+      // Do not retain the buyer's message after analysis.
+      rawTextRedacted: null,
+      rawTextStoredAt: null,
+      rawTextExpiresAt: null,
     });
     listingId = submissionRow?.id ?? null;
   } catch (saveErr) {
@@ -1433,7 +1434,7 @@ Respond entirely in Spanish. All text fields in your JSON response — including
   });
 
   if (!synthetic) {
-    enqueueSubmission({ request: data, result: finalResult, preSavedListingId: listingId });
+    enqueueSubmission({ request: data, result: finalResult, preSavedListingId: listingId, detectedState: stateDetection.state });
   }
 
   return { payload, listingId, stateCode: stateDetection.state ?? null };
