@@ -75,9 +75,9 @@ async function bootstrapSearchConsole() {
       !process.env.GOOGLE_SERVICE_ACCOUNT_JSON || !process.env.DATABASE_URL) return;
   const {pool} = await import("../server/db.js");
   try {
-    if ((await pool.query("SELECT 1 FROM public.gsc_reports WHERE breakdowns->'indexSync' IS NOT NULL LIMIT 1")).rowCount) return;
+    if ((await pool.query("SELECT 1 FROM public.gsc_reports WHERE breakdowns IS NOT NULL AND EXISTS (SELECT 1 FROM public.gsc_index_checks) LIMIT 1")).rowCount) return;
     const {refreshSearchConsole} = await import("../server/jobs/searchConsole.js");
-    await refreshSearchConsole();
+    await refreshSearchConsole(45000);
     console.log("Search Console report initialized");
   } catch (err) {
     const status = (err as {response?:{status?:number}})?.response?.status;

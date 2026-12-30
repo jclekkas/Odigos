@@ -22,7 +22,7 @@ it("stores query to page data and keeps inspection errors separate from verdicts
   try{
     await refreshSearchConsole();
     const records = query.mock.calls;
-    expect(JSON.parse(records[0][1][7]).query_page.rows[0]).toMatchObject({query:"dealer fees",page:"/guide"});
+    expect(JSON.parse(records.find(r=>r[0].includes("INSERT INTO public.gsc_reports"))![1][7]).query_page.rows[0]).toMatchObject({query:"dealer fees",page:"/guide"});
     expect(records.find(r=>r[0].includes("INSERT INTO public.gsc_index_checks"))?.[1]).toEqual(["/","PASS","Indexed"]);
     expect(JSON.parse(records.at(-1)![1][0]).failures).toEqual({"/glossary":"HTTP 403 PERMISSION_DENIED"});
   } finally {vi.unstubAllGlobals();vi.unstubAllEnvs();}

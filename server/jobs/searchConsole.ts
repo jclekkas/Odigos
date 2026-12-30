@@ -26,7 +26,8 @@ export function compact(report: Report, keywords: boolean) {
   });
 }
 
-export async function refreshSearchConsole() {
+export async function refreshSearchConsole(inspectionBudgetMs=22000) {
+  const deadline=Date.now()+inspectionBudgetMs;
   const key = process.env.GOOGLE_SERVICE_ACCOUNT_JSON;
   if (!key) throw new Error("Missing credentials");
   const credentials = JSON.parse(key);
@@ -50,6 +51,7 @@ export async function refreshSearchConsole() {
     const totals = await read(["date"]);
     if ([403,404].includes(totals.status)) continue;
     if (!totals.ok) throw new Error("Search totals unavailable");
+    const inspections = inspectBatch(token,property,deadline).catch(()=>({error:"Inspection batch unavailable"}));
     const [terms, ...extras] = await Promise.all([
       read(["date","query"]), ...dimensions.map(d=>read(["date",...d]).catch(()=>null))
     ]);
@@ -81,7 +83,7 @@ export async function refreshSearchConsole() {
       limited=excluded.limited,breakdowns=excluded.breakdowns,fetched_at=now()`,
       [property,range.startDate,range.endDate,partial,JSON.stringify(compact(daily,false)),
        JSON.stringify(compact(keywords,true)),(keywords.rows?.length ?? 0)>=limit, JSON.stringify(breakdowns)]);
-    const inspection = await inspectBatch(token,property);
+    const inspection = await inspections;
     await pool.query("UPDATE public.gsc_reports SET breakdowns=jsonb_set(breakdowns,'{indexSync}',$1::jsonb) WHERE property=$2",
       [JSON.stringify(inspection),property]);
     return;
@@ -91,7 +93,7 @@ export async function refreshSearchConsole() {
 
 const dimensions = [["query","page"],["page"],["device"],["country"]];
 
-async function inspectBatch(token:string,property:string) {
+async function inspectBatch(token:string,property:string,deadline:number) {
   const xml=readFileSync("dist/public/sitemap.xml","utf8");
   const urls = Array.from(xml.matchAll(/<loc>https:\/\/odigosauto\.com(\/[^<]*)<\/loc>/g),m=>m[1]);
   const priority = ["/","/calculate-out-the-door-price","/car-dealer-fees-explained","/car-dealer-fees-texas","/buyers-order-checker","/used-car-dealer-fees","/car-dealer-fees-hawaii","/glossary"];
@@ -101,16 +103,13 @@ async function inspectBatch(token:string,property:string) {
   const batch = [...paths.filter(p=>!previous.includes(p)),...previous.filter(p=>paths.includes(p))].slice(0,8);
   if (!batch.length) throw new Error("No sitemap entries to inspect");
   const failures: Record<string,string> = {};
-  const start=Date.now();
-  // Use small batches to avoid bursts. Keep valid older checks if Google is unavailable.
-  for (let i=0;i<batch.length;i+=2) {
-    if (Date.now()-start>11000) break;
-    await Promise.all(batch.slice(i,i+2).map(async page=>{
+  // All eight reads share one time budget, independent of the analytics queries.
+  await Promise.all(batch.map(async page=>{
       try {
         const response = await fetch("https://searchconsole.googleapis.com/v1/urlInspection/index:inspect",{
           method:"POST",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},
           body:JSON.stringify({inspectionUrl:"https://odigosauto.com"+page,siteUrl:property}),
-          signal:AbortSignal.timeout(5000),
+          signal:AbortSignal.timeout(Math.max(1,deadline-Date.now())),
         });
         const data=await response.json().catch(()=>null);
         if (!response.ok) {
@@ -129,7 +128,6 @@ async function inspectBatch(token:string,property:string) {
       } catch (err) {
         failures[page]=err instanceof Error && err.name==="TimeoutError" ? "Timeout" : "Request or storage error";
       }
-    }));
-  }
+  }));
   return {failures,checkedAt:new Date().toISOString()};
 }
