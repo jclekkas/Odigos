@@ -81,7 +81,9 @@ export async function refreshSearchConsole() {
       limited=excluded.limited,breakdowns=excluded.breakdowns,fetched_at=now()`,
       [property,range.startDate,range.endDate,partial,JSON.stringify(compact(daily,false)),
        JSON.stringify(compact(keywords,true)),(keywords.rows?.length ?? 0)>=limit, JSON.stringify(breakdowns)]);
-    await inspectBatch(token,property);
+    const inspection = await inspectBatch(token,property);
+    await pool.query("UPDATE public.gsc_reports SET breakdowns=jsonb_set(breakdowns,'{indexSync}',$1::jsonb) WHERE property=$2",
+      [JSON.stringify(inspection),property]);
     return;
   }
   throw new Error("Property permission unavailable");
@@ -97,18 +99,37 @@ async function inspectBatch(token:string,property:string) {
   const last = await pool.query("SELECT page FROM public.gsc_index_checks ORDER BY inspected_at");
   const previous = last.rows.map(row=>row.page as string);
   const batch = [...paths.filter(p=>!previous.includes(p)),...previous.filter(p=>paths.includes(p))].slice(0,8);
-  // One failed inspection must not discard the other results.
-  await Promise.allSettled(batch.map(async page=>{
-    const response = await fetch("https://searchconsole.googleapis.com/v1/urlInspection/index:inspect",{
-      method:"POST",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},
-      body:JSON.stringify({siteUrl:property,inspectionUrl:"https://odigosauto.com"+page,languageCode:"en-US"}),
-      signal:AbortSignal.timeout(6000),
-    });
-    if (!response.ok) return;
-    const status=(await response.json()).inspectionResult?.indexStatusResult;
-    if (!status?.verdict) return;
-    await pool.query(`INSERT INTO public.gsc_index_checks(page,verdict,coverage) VALUES ($1,$2,$3)
-      ON CONFLICT(page) DO UPDATE SET verdict=excluded.verdict,coverage=excluded.coverage,inspected_at=now()`,
-      [page,status.verdict,status.coverageState ?? null]);
-  }));
+  if (!batch.length) throw new Error("No sitemap entries to inspect");
+  const failures: Record<string,string> = {};
+  const start=Date.now();
+  // Use small batches to avoid bursts. Keep valid older checks if Google is unavailable.
+  for (let i=0;i<batch.length;i+=2) {
+    if (Date.now()-start>11000) break;
+    await Promise.all(batch.slice(i,i+2).map(async page=>{
+      try {
+        const response = await fetch("https://searchconsole.googleapis.com/v1/urlInspection/index:inspect",{
+          method:"POST",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},
+          body:JSON.stringify({inspectionUrl:"https://odigosauto.com"+page,siteUrl:property}),
+          signal:AbortSignal.timeout(5000),
+        });
+        const data=await response.json().catch(()=>null);
+        if (!response.ok) {
+          const reason=data?.error?.details?.find((d:{reason?:string})=>d.reason)?.reason ?? data?.error?.status;
+          failures[page]="HTTP "+response.status+(/^[A-Z_]{2,60}$/.test(reason)?" "+reason:"");
+          return;
+        }
+        const status=data?.inspectionResult?.indexStatusResult;
+        if (!status?.verdict && !status?.coverageState) {
+          failures[page]="No index status";
+          return;
+        }
+        await pool.query(`INSERT INTO public.gsc_index_checks(page,verdict,coverage) VALUES ($1,$2,$3)
+          ON CONFLICT(page) DO UPDATE SET verdict=excluded.verdict,coverage=excluded.coverage,inspected_at=now()`,
+          [page,status.verdict ?? "UNKNOWN",status.coverageState ?? null]);
+      } catch (err) {
+        failures[page]=err instanceof Error && err.name==="TimeoutError" ? "Timeout" : "Request or storage error";
+      }
+    }));
+  }
+  return {failures,checkedAt:new Date().toISOString()};
 }
