@@ -6,6 +6,7 @@ export function preference() {
 }
 export const allowsMetrics = () => preference() === "accepted";
 export function savePreference(accept: boolean) {
+  if (preference() === (accept ? "accepted" : "declined")) return;
   fallback = accept ? "accepted" : "declined";
   try { localStorage.setItem(preferenceKey, fallback); } catch { /* Applies for this visit */ }
   if (!accept) {

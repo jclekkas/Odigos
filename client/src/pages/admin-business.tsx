@@ -1120,6 +1120,7 @@ function FalloutPanel({ adminKey, range }: { adminKey: string; range: DateRange 
 // Feedback Accuracy Panel
 // ============================================================================
 interface FeedbackAccuracyData {
+  search?: {engine:string; page:string; visits:number}[];
   buyer?: Record<string, number>;
   overallAgreementRate: number | null;
   byScoreColor: { GREEN: number | null; YELLOW: number | null; RED: number | null };
@@ -1179,7 +1180,15 @@ function FeedbackAccuracyPanel({ adminKey }: { adminKey: string }) {
             <div key={key} className="border rounded-lg p-3"><dt>{label}</dt><dd className="text-xl font-semibold tabular-nums">{data.buyer?.[key] ?? 0}</dd></div>)}
         </dl>
         <p className="text-sm">Completion {data.buyer.started ? Math.round(100*data.buyer.completed/data.buyer.started)+"%" : "—"} · Estimated abandonment {data.buyer.started ? Math.round(100*data.buyer.abandoned/data.buyer.started)+"%" : "—"}</p>
+        <p className="text-sm">Likely abandoned before submission {data.buyer.abandoned - data.buyer.abandoned_after} · After submission {data.buyer.abandoned_after}</p>
+        <p className="text-sm">Time from submission to result · {data.buyer.timed ? <>Median {data.buyer.median_seconds}s · 90th percentile {data.buyer.p90_seconds}s · {data.buyer.timed} timed results</> : "No timed results yet"}</p>
         <p className="text-sm text-muted-foreground">Opted-in attempts only. Starts require entered text. After 30 minutes without a result or error we infer abandonment. Later completion corrects it. Page views and actions below count individual events.</p>
+        {data.search && <details>
+          <summary className="font-medium cursor-pointer">Estimated organic search arrivals · {data.search.reduce((n,row)=>n+row.visits,0)}</summary>
+          <p className="text-sm text-muted-foreground">Opted-in arrivals with a recognized search referrer. Excludes known ad tags. Not unique users, impressions or rankings.</p>
+          <table className="w-full text-sm text-left"><thead><tr><th>Engine</th><th>Landing page</th><th>Arrivals</th></tr></thead>
+          <tbody>{data.search.map(row=><tr key={row.engine+row.page}><td>{row.engine}</td><td className="break-all">{row.page}</td><td>{row.visits}</td></tr>)}</tbody></table>
+        </details>}
         <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
           {Object.entries({ home: "Homepage views", analyzer: "Analyzer views", calculator: "Calculator views",
             paperwork: "Buyer’s order views", fees: "State fee guide views", guide: "Comparison guide views",

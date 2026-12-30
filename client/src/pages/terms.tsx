@@ -80,7 +80,7 @@ export default function Terms() {
             </section>
 
             <section>
-              <h2 className="text-xl font-semibold mb-3 text-foreground">Data license grant</h2>
+              <h2 id="data-license" className="scroll-mt-24 text-xl font-semibold mb-3 text-foreground">Data license grant</h2>
               <p className="text-muted-foreground mb-3">
                 By submitting any vehicle pricing information, dealer communications, or related content ("Submission") to Odigos, you grant Odigos a perpetual, irrevocable, worldwide, non-exclusive, royalty-free license to use, store, process, analyze, aggregate, and commercialize derived structured data generated from your Submission for any lawful purpose, including but not limited to analytics, benchmarking, research, and commercial products and services.
               </p>

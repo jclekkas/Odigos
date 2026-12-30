@@ -266,8 +266,19 @@ export function registerBIRoutes(app: Express): void {
         agreementRate: row.agreement_rate != null ? Number(row.agreement_rate) : null,
       }));
 
+      const search = await db.execute(sql`
+        SELECT engine, page, sum(hits)::int AS visits
+        FROM public.search_entries_daily
+        WHERE day >= (now() AT TIME ZONE 'UTC')::date - 29
+        GROUP BY engine,page ORDER BY visits DESC,engine,page
+      `);
       const journey = await db.execute(sql`
+
         SELECT count(*)::int AS started,
+          count(elapsed_ms)::int AS timed,
+          round((percentile_cont(0.5) within group (order by elapsed_ms) / 1000)::numeric,1) AS median_seconds,
+          round((percentile_cont(0.9) within group (order by elapsed_ms) / 1000)::numeric,1) AS p90_seconds,
+          count(*) FILTER (WHERE submitted AND NOT completed AND NOT failed AND started_at <= now()-interval '30 minutes')::int AS abandoned_after,
           count(*) FILTER (WHERE submitted)::int AS submitted,
           count(*) FILTER (WHERE completed)::int AS completed,
           count(*) FILTER (WHERE NOT completed AND NOT failed AND started_at <= now()-interval '30 minutes')::int AS abandoned,
@@ -300,7 +311,7 @@ export function registerBIRoutes(app: Express): void {
         FROM public.deal_feedback f JOIN public.dealer_submissions d ON d.id=f.listing_id
         WHERE NOT d.exclude_from_metrics AND f.follow_up_completed_at >= (date_trunc('day',now() AT TIME ZONE 'UTC') AT TIME ZONE 'UTC') - interval '29 days'
       `);
-      res.json({ overallAgreementRate, byScoreColor, topDealers, buyer: { ...journey.rows[0], ...activity.rows[0], ...outcomes.rows[0] } });
+      res.json({ overallAgreementRate, byScoreColor, topDealers, search: search.rows, buyer: { ...journey.rows[0], ...activity.rows[0], ...outcomes.rows[0] } });
     } catch (e: unknown) {
       console.error("[bi] feedback-accuracy error:", getErrorMessage(e));
       res.status(500).json({ error: "Internal server error" });

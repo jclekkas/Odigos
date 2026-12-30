@@ -206,7 +206,10 @@ export function ErrorFallback({ resetError }: ErrorFallbackProps) {
   );
 }
 
+import { monitorSearchEntry } from "./lib/searchEntry";
+
 function App() {
+  useEffect(monitorSearchEntry, []);
   return (
     <Sentry.ErrorBoundary fallback={({ resetError }) => <ErrorFallback resetError={resetError} />}>
       <ThemeProvider>

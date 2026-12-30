@@ -5,7 +5,7 @@ import { ArrowUpRight } from "lucide-react";
 export default function PriceExample() {
   const [included,setIncluded]=useState(true);
   const total = included ? "$35,230" : "$33,735";
-  return <aside aria-label="Fictional quote comparison" className="prices min-w-0 lg:pt-3">
+  return <aside id="price-example" tabIndex={-1} className="prices min-w-0 lg:pt-3 scroll-mt-20" aria-label="Fictional quote comparison">
     <div className="flex items-center justify-between border-t-2 border-foreground py-4">
       <h2 className="font-semibold text-lg tracking-tight">Before you sign</h2>
       <span className="text-xs text-muted-foreground">Fictional example</span>
@@ -28,6 +28,7 @@ export default function PriceExample() {
     <button type="button" className="block text-sm font-semibold text-primary underline underline-offset-4 min-h-11" onClick={()=>setIncluded(!included)}>
       {included ? "Remove the package" : "Restore the package"}
     </button>
+    <button type="button" className="lg:hidden block min-h-11 text-sm underline" onClick={() => window.dispatchEvent(new Event("odigos:focus-editor"))}>Back to my quote</button>
     <Link className="inline-flex min-h-11 items-center gap-1 text-sm font-medium hover:underline" href="/buyers-order-checker">Check your own paperwork <ArrowUpRight aria-hidden size={17}/></Link>
   </aside>;
 }

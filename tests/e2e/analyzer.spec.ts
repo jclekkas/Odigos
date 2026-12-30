@@ -94,6 +94,31 @@ test.describe("Landing page", () => {
     await expect(page.getByRole("region",{name:"Your deal analysis"})).toBeVisible();
     await expect(page).toHaveURL(/\/$/);
   });
+  test("reconfirming analytics preserves one draft and one search arrival", async ({page})=>{
+    await interceptStatsRoutes(page);
+    await interceptAnalyzeRoute(page, MOCK_ANALYSIS);
+    const stages: {attempt:string;step:string}[] = [];
+    const arrivals: unknown[] = [];
+    await page.route("**/api/quote-journey",route=>{
+      stages.push(route.request().postDataJSON());
+      return route.fulfill({status:204});
+    });
+    await page.route("**/api/search-entry",route=>{
+      arrivals.push(route.request().postDataJSON());
+      return route.fulfill({status:204});
+    });
+    await page.goto("/",{referer:"https://www.google.com/"});
+    await page.getByTestId("button-cookie-accept").click();
+    await page.getByTestId("input-dealer-text").fill("Dealer total $35,000.");
+    await page.getByText("Privacy settings",{exact:true}).click();
+    await page.getByTestId("button-cookie-accept").click();
+    await acceptUploadConsent(page);
+    await page.getByTestId("button-analyze").click();
+    await expect.poll(()=>stages.map(s=>s.step).sort()).toEqual(["completed","started","submitted"]);
+    expect(new Set(stages.map(s=>s.attempt)).size).toBe(1);
+    expect(arrivals).toEqual([{engine:"Google",page:"/"}]);
+  });
+
   test("the header keeps the existing draft", async ({page})=>{
     await interceptStatsRoutes(page);
     await page.goto("/");
@@ -149,7 +174,7 @@ test.describe("Analyzer — happy path", () => {
     await btn.click();
     // Wait for either the verdict text or the deal score badge to appear
     await expect(
-      page.getByText("GO — TERMS LOOK CLEAN").or(page.getByText("GO", { exact: true }))
+      page.getByText("Checks passed", { exact: true })
     ).toBeVisible({ timeout: 15000 });
   });
 });
@@ -253,8 +278,9 @@ test.describe("Analyzer — validation", () => {
     await page.goto("/analyze");
     await acceptUploadConsent(page);
 
-    await page.getByTestId("button-analyze").click();
-    await page.waitForTimeout(1000);
+    await expect(page.getByTestId("button-analyze")).toBeDisabled();
+    await page.getByTestId("input-dealer-text").fill("    ");
+    await expect(page.getByTestId("button-analyze")).toBeDisabled();
 
     expect(analyzeCalled).toBe(false);
   });
@@ -265,6 +291,7 @@ test.describe("Analyzer — validation", () => {
     await acceptUploadConsent(page);
     const btn = page.getByTestId("button-analyze");
     await expect(btn).toBeVisible();
+    await page.getByTestId("input-dealer-text").fill("Total $35,000");
     await expect(btn).toBeEnabled();
   });
 });
@@ -282,7 +309,7 @@ test.describe("Analyzer — RED/NO-GO result", () => {
     await textarea.fill("$895 doc fee. CA dealer. APR 5%.");
     const btn = page.getByTestId("button-analyze");
     await btn.click();
-    await expect(page.getByText("NO-GO", { exact: true })).toBeVisible({ timeout: 10000 });
+    await expect(page.getByText("Pause before signing", { exact: true })).toBeVisible({ timeout: 10000 });
   });
 });
 
@@ -358,7 +385,7 @@ test.describe("Free/paid tier UI", () => {
     await page.getByTestId("button-analyze").click();
 
     await expect(
-      page.getByText("GO — TERMS LOOK CLEAN").or(page.getByText("GO", { exact: true }))
+      page.getByText("Checks passed", { exact: true })
     ).toBeVisible({ timeout: 15000 });
   });
 });

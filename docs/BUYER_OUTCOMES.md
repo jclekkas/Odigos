@@ -14,3 +14,9 @@ Keep private reports and user records out of this repository.
 ## Optional measurement
 
 Browser analytics require opt-in. Apply the [attempt migration](../migrations/0005_quote_attempts.sql) for the completion report. Each attempt stores a random ID, start time and status flags for 35 days before scheduled cleanup. An incomplete attempt with no reported failure counts as estimated abandonment after 30 minutes. A later completion corrects that estimate. A retry can complete the same attempt. Lost events and slow sessions can inflate abandonment. Compare counts within this consenting sample only.
+
+## Organic discovery and wait times
+
+Apply [migration 0006](../migrations/0006_search_and_timing.sql). In Admin → Business → Buyer Outcomes, expand **Estimated organic search arrivals**. For a fixed period, sum hits in public.search_entries_daily grouped by engine and page, filtering day by the inclusive UTC date range. For the relaunch review use 2026-12-30 through 2027-01-28. Collection began partway through launch day. Count one arrival per opted-in document load from a recognized search host. Exclude common paid click IDs and non-organic campaign media. The counter stores no search queries, raw referrer, user ID or URL parameters. Referrer blocking, consent, untagged ads, reloads and bots affect counts. This estimate cannot measure impressions, rank, or unique visitors.
+
+In public.quote_attempts, elapsed_ms measures browser time between the latest submit and successful result, excluding durations over one hour. Report the median and 90th percentile with the number timed. Split estimated abandonment by submitted versus never submitted. The threshold runs from first entry, so these counts cannot tell us why someone left. Reconfirming the same analytics preference preserves the attempt ID.

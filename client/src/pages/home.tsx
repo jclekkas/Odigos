@@ -1,3 +1,4 @@
+import { verdictChip } from "@/lib/verdict";
 import PriceExample from "@/components/PriceExample";
 import { PendingOutcome } from "@/components/results/FeedbackWidget";
 import { productSchema } from "@/lib/jsonld";
@@ -633,12 +634,6 @@ interface DealScoreBadgeProps {
   verdictLabel: string;
 }
 
-function verdictChip(goNoGo: GoNoGo): string {
-  if (goNoGo === "PROCEED-WITH-CAUTION") return "PROCEED WITH CAUTION";
-  if (goNoGo === "INSUFFICIENT-INFORMATION") return "INSUFFICIENT INFORMATION";
-  return goNoGo;
-}
-
 function DealScoreBadge({ score, goNoGo, confidenceLevel, verdictLabel }: DealScoreBadgeProps) {
   const scoreConfig = {
     GREEN: {
@@ -673,7 +668,7 @@ function DealScoreBadge({ score, goNoGo, confidenceLevel, verdictLabel }: DealSc
   const verdictHeadings: Record<string, string> = {
     "GO": "Checked math, fees, and an independent price benchmark support this quote",
     "NO-GO": "Do not sign yet — a material problem is in this quote",
-    "NEED-MORE-INFO": "Proceed with caution — resolve the items below before you agree",
+    "NEED-MORE-INFO": "Get these details before agreeing",
     "PROCEED-WITH-CAUTION": "Proceed with caution — resolve the items below before you agree",
     "INSUFFICIENT-INFORMATION": "Not enough verified information to call this a good price",
   };
@@ -681,7 +676,7 @@ function DealScoreBadge({ score, goNoGo, confidenceLevel, verdictLabel }: DealSc
   const verdictSubtext: Record<string, string> = {
     "GO": "The selling price sits inside an independent benchmark, and the checked math and fee rules are clean.",
     "NO-GO": "A financial, regulatory, or transactional problem was established from the quote. Resolve it before you sign.",
-    "NEED-MORE-INFO": "Specific items in this quote still need an answer. Market value is a separate question.",
+    "NEED-MORE-INFO": "Ask for a written breakdown before you compare prices.",
     "PROCEED-WITH-CAUTION": "Specific items in this quote still need an answer. A clean fee list is not a price approval.",
     "INSUFFICIENT-INFORMATION": "Market value not verified, or a required fact is missing. This is not a recommendation to buy.",
   };
@@ -1778,7 +1773,7 @@ export default function Home({landing=false,children}: {landing?:boolean;childre
       });
     };
     const metrics = ()=>{
-      resetJourney();
+      if (!allowsMetrics()) { resetJourney(); return; }
       const {dealerText, competingQuoteText}=form.getValues();
       journey("started",{dealerText,competingQuoteText,synthetic:[SAMPLE_GOOD_DEAL,SAMPLE_BAD_DEAL].includes(dealerText.trim())});
     };
@@ -2118,7 +2113,7 @@ export default function Home({landing=false,children}: {landing?:boolean;childre
   useEffect(() => {
     if (result && resultsRef.current) {
       resultsRef.current.focus({ preventScroll: true });
-      resultsRef.current.scrollIntoView?.({ behavior: "smooth", block: "start" });
+      resultsRef.current.scrollIntoView?.({ behavior: "instant", block: "start" });
     }
   }, [result]);
 
@@ -2282,6 +2277,8 @@ export default function Home({landing=false,children}: {landing?:boolean;childre
     analyzeMutation.mutate(data);
   };
 
+  const hasQuote = Boolean(form.watch("dealerText")?.trim());
+  const needsExtraction = !isMobile && inputTab !== "paste";
   return (
     <div className="min-h-screen bg-background">
       <a href="#quote-editor" className="sr-only focus:not-sr-only">Skip to quote</a>
@@ -2291,10 +2288,15 @@ export default function Home({landing=false,children}: {landing?:boolean;childre
       </Helmet>
       <main id="main-content" className="max-w-6xl mx-auto px-4 sm:px-7">
         {landing && <PendingOutcome/>}
-        <div className="pt-5 pb-4 sm:pt-10 sm:pb-7">
+        <div className="pt-3 pb-1 sm:pt-8 sm:pb-5">
           <p className="text-sm text-muted-foreground mb-2">Free for car buyers · <a className="underline underline-offset-4" href="https://github.com/jclekkas/Odigos">Open source</a></p>
           <h1 className="text-[2rem] leading-[1.07] sm:text-5xl font-semibold tracking-[-0.04em] text-balance" data-testid={landing?"text-hero-headline":"text-analyzer-heading"}>Check your dealer quote before you sign.</h1>
-          <p className="mt-3 text-base sm:text-lg text-muted-foreground">Spot unexplained charges, check the math and get a reply you can edit.</p>
+          <p className="mt-2 text-base sm:text-lg text-muted-foreground">Spot unexplained charges, check the math and get a reply you can edit.</p>
+          <button type="button" className="lg:hidden min-h-11 text-sm font-medium text-primary underline underline-offset-4" onClick={() => {
+            const example = document.getElementById("price-example");
+            example?.focus({preventScroll:true});
+            example?.scrollIntoView({block:"start"});
+          }}>See how a $1,495 add-on gets caught</button>
         </div>
         <div className="grid lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] gap-8 lg:gap-14 items-start">
         <div id="quote-editor" tabIndex={-1} className="min-w-0 sm:border sm:rounded-xl sm:p-6 sm:bg-card/40" data-testid="section-analyzer-module">
@@ -2364,7 +2366,7 @@ export default function Home({landing=false,children}: {landing?:boolean;childre
                                 }
                               }}
                               placeholder="Paste the dealer's email, text message, or quote — any format works"
-                              className="min-h-28 text-base resize-y"
+                              className="min-h-24 text-base resize-y"
                               data-testid="input-dealer-text"
                             />
                           </FormControl>
@@ -2580,6 +2582,15 @@ export default function Home({landing=false,children}: {landing?:boolean;childre
                 />
             </details>
             <div className="pt-1">
+              <details className="text-sm">
+                <summary className="cursor-pointer font-medium underline underline-offset-4">What happens to my quote?</summary>
+                <div className="space-y-2 py-2 leading-relaxed">
+                  <p>Remove names, contact details, addresses and account numbers before sharing text or photos. OpenAI processes your submission to extract details or check the quote.</p>
+                  <p>Odigos keeps structured details such as prices, fees, state and deal scores indefinitely. New submission records do not store a separate copy of the dealer message.</p>
+                  <p>The checker is free. Odigos may license combined, anonymized pricing data commercially, for example to show typical fees by region. Optional usage analytics are separate.</p>
+                  <a className="underline" href="/privacy" target="_blank" rel="noopener noreferrer">Read the privacy policy (new tab)</a>
+                </div>
+              </details>
               <label className="flex gap-3 cursor-pointer items-start py-2 text-sm" data-testid="section-upload-consent">
                 <input type="checkbox" checked={consentChecked} className="mt-0.5 w-5 h-5 shrink-0 accent-primary" data-testid="checkbox-upload-consent"
                   onChange={e=>{
@@ -2594,7 +2605,8 @@ export default function Home({landing=false,children}: {landing?:boolean;childre
               type="submit"
               size="lg"
               className="w-full mt-2 min-h-12 text-base"
-              disabled={analyzeMutation.isPending || showDoneState || !consentChecked || uploadLoading || urlLoading || (!isMobile && inputTab!=="paste")}
+              aria-describedby="quote-readiness"
+              disabled={analyzeMutation.isPending || showDoneState || !hasQuote || !consentChecked || uploadLoading || urlLoading || needsExtraction}
               data-testid="button-analyze"
             >
               {analyzeMutation.isPending ? (
@@ -2608,16 +2620,16 @@ export default function Home({landing=false,children}: {landing?:boolean;childre
                 "Analyze my quote"
               )}
             </Button>
-            {analyzeMutation.isPending && <AnalysisProgressBar isPending />}
-            {analyzeMutation.isPending ? (
-              <p className="text-xs text-muted-foreground text-center mt-2" data-testid="text-what-happens-next">
-                Still working — this is normal and usually takes 40–60 seconds. Stay on this page.
-              </p>
-            ) : (
-              <p className="text-xs text-muted-foreground text-center mt-2" data-testid="text-what-happens-next">
-                Results usually take about 40–60 seconds and will appear below.
-              </p>
-            )}
+            <div id="quote-readiness" data-testid="text-what-happens-next">
+              {analyzeMutation.isPending ? <AnalysisProgressBar /> : (
+                <p className="text-sm text-muted-foreground text-center mt-2" aria-live="polite">
+                  {needsExtraction ? "Extract the quote or switch to Paste Text."
+                    : !hasQuote ? "Paste a quote or upload a document to start."
+                    : !consentChecked ? "Review and check the agreement to continue."
+                    : "Allow about a minute. Your result will appear below."}
+                </p>
+              )}
+            </div>
             </div>
             <details id="extra-fields" className="space-y-4 border-t mt-3" onToggle={e=>{if(e.currentTarget.open) trackIfReal("optional_details_expanded");}}>
               <summary className="cursor-pointer font-medium"><span>Optional Details</span> · Vehicle and pricing</summary>
@@ -3022,7 +3034,7 @@ export default function Home({landing=false,children}: {landing?:boolean;childre
         </div>
         {result && (
           <div ref={resultsRef} tabIndex={-1} aria-label="Your deal analysis" role="region" className="quote-results mt-8 max-w-4xl mx-auto space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-            <p className="text-sm text-center text-muted-foreground" data-testid="banner-free-access">
+            <p className="sr-only" data-testid="banner-free-access">
               Full analysis is free. No pass or payment required.
             </p>
             <div className="border-t border-border/50 pt-8 space-y-6">
@@ -3037,6 +3049,10 @@ export default function Home({landing=false,children}: {landing?:boolean;childre
               />
 
               <BiggestIssueCard primaryIssue={result.primaryIssue} />
+              {result.detectedFields?.outTheDoorPrice != null && (
+                <p className="font-medium tabular-nums">Quoted out-the-door total · {result.detectedFields.outTheDoorPrice.toLocaleString("en-US", {style:"currency",currency:"USD"})}</p>
+              )}
+              {result.missingInfo[0]?.question && <p><strong>Ask first</strong> · {result.missingInfo[0].question}</p>}
               {/* 5) What to say back — THE solution, not a side feature */}
               <NegotiationActionCard
                 suggestedReply={result.suggestedReply}
@@ -3136,7 +3152,7 @@ export default function Home({landing=false,children}: {landing?:boolean;childre
                     const issueLines = topIssues.length > 0
                       ? topIssues.map((i) => `• ${i}`).join("\n")
                       : "• No major issues surfaced in this summary";
-                    const text = `Odigos Deal Scorecard\nVerdict: ${result.goNoGo}\n${result.verdictLabel}\n\nIssues flagged:\n${issueLines}\n\nAnalyzed by Odigos — odigosauto.com`;
+                    const text = `Odigos Deal Scorecard\nVerdict: ${verdictChip(result.goNoGo)}\n${result.verdictLabel}\n\nIssues flagged:\n${issueLines}\n\nAnalyzed by Odigos — odigosauto.com`;
                     navigator.clipboard.writeText(text).then(() => {
                       setSummaryCopied("success");
                       setTimeout(() => setSummaryCopied("idle"), 2000);

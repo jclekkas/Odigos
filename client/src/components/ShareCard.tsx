@@ -1,3 +1,4 @@
+import { verdictChip } from "@/lib/verdict";
 const CARD_W = 1200;
 const CARD_H = 630;
 const SCALE = 2;
@@ -81,7 +82,7 @@ export function drawScorecard(options: DrawScorecardOptions): string {
   let curY = padY + 76;
 
   ctx.font = "700 20px system-ui, -apple-system, 'Segoe UI', sans-serif";
-  const badgeText = goNoGo;
+  const badgeText = verdictChip(goNoGo);
   const badgeMetrics = ctx.measureText(badgeText);
   const badgePadX = 20;
   const badgePadY = 8;

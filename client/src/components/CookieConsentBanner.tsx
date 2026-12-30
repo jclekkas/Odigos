@@ -8,10 +8,11 @@ import {trackPageView} from "@/lib/tracking";
 export default function CookieConsentBanner(){
   const [show,setShow]=useState(()=>!preference());
   function choose(allow:boolean){
+    setShow(false);
+    if (preference() === (allow ? "accepted" : "declined")) return;
     savePreference(allow);
     if(allow){initAnalytics();trackPageView(window.location.pathname);}
     else stopAnalytics();
-    setShow(false);
   }
   if(!show) return createPortal(<button type="button" className="block mx-auto py-3 text-sm underline" onClick={()=> {setShow(true);window.scrollTo(0,0);}}>Privacy settings</button>,document.body);
   return <aside className="border-y bg-muted/50" aria-label="Optional analytics" data-testid="cookie-consent-banner">
