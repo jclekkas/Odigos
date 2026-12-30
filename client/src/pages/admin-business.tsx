@@ -1173,6 +1173,13 @@ function FeedbackAccuracyPanel({ adminKey }: { adminKey: string }) {
     <div className="space-y-6" data-testid="feedback-accuracy-panel">
       {data?.buyer && <section className="space-y-3">
         <h2 className="font-semibold">Buyer activity · Last 30 days</h2>
+        <h3 className="font-medium">From quote entry to result</h3>
+        <dl className="grid grid-cols-2 gap-3 md:grid-cols-3">
+          {Object.entries({started:"Quotes started",submitted:"Submitted",completed:"Results received",abandoned:"Likely abandoned",errors:"Failed without recovery",pending:"Still open"}).map(([key,label]) =>
+            <div key={key} className="border rounded-lg p-3"><dt>{label}</dt><dd className="text-xl font-semibold tabular-nums">{data.buyer?.[key] ?? 0}</dd></div>)}
+        </dl>
+        <p className="text-sm">Completion {data.buyer.started ? Math.round(100*data.buyer.completed/data.buyer.started)+"%" : "—"} · Estimated abandonment {data.buyer.started ? Math.round(100*data.buyer.abandoned/data.buyer.started)+"%" : "—"}</p>
+        <p className="text-sm text-muted-foreground">Opted-in attempts only. Starts require entered text. After 30 minutes without a result or error we infer abandonment. Later completion corrects it. Page views and actions below count individual events.</p>
         <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
           {Object.entries({ home: "Homepage views", analyzer: "Analyzer views", calculator: "Calculator views",
             paperwork: "Buyer’s order views", fees: "State fee guide views", guide: "Comparison guide views",

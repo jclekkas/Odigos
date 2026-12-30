@@ -10,3 +10,7 @@ On the hosted site, open **Admin → Business → Buyer Outcomes** with an admin
 - After 30 days, compare earned search visits, completed checks, revision usage and reports of fees removed. Review the six search intents separately. Do not combine historical automation traffic with new buyer activity.
 
 Keep private reports and user records out of this repository.
+
+## Optional measurement
+
+Browser analytics require opt-in. Apply the [attempt migration](../migrations/0005_quote_attempts.sql) for the completion report. Each attempt stores a random ID, start time and status flags for 35 days before scheduled cleanup. An incomplete attempt with no reported failure counts as estimated abandonment after 30 minutes. A later completion corrects that estimate. A retry can complete the same attempt. Lost events and slow sessions can inflate abandonment. Compare counts within this consenting sample only.

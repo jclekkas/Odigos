@@ -11,6 +11,25 @@ function hashIp(req: { ip?: string; headers: Record<string, string | string[] | 
 }
 
 export function registerTrackingRoutes(app: Express): void {
+  // Stages can arrive out of order. Retried requests must not count twice.
+  app.post("/api/quote-journey", async (req,res) => {
+    const {attempt,step} = req.body ?? {};
+    if (typeof attempt !== "string" || !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(attempt)
+      || !["started","submitted","completed","failed"].includes(step)) return res.sendStatus(400);
+    if (isSyntheticTrackingPayload(req.body) || !process.env.DATABASE_URL) return res.sendStatus(204);
+    try {
+      const {db} = await import("../db.js");
+      const {sql} = await import("drizzle-orm");
+      await db.execute(sql`
+        INSERT INTO public.quote_attempts AS a(attempt,submitted,completed,failed)
+        VALUES (${attempt},${step!=="started"},${step==="completed"},${step==="failed"})
+        ON CONFLICT(attempt) DO UPDATE SET submitted=a.submitted OR excluded.submitted,
+          completed=a.completed OR excluded.completed, failed=a.failed OR excluded.failed
+      `);
+      res.sendStatus(204);
+    } catch { res.sendStatus(503); }
+  });
+
   app.post("/api/track", async (req, res) => {
     try {
       const { eventType, metadata } = req.body;

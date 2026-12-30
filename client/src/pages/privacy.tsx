@@ -43,7 +43,7 @@ export default function Privacy() {
                 </li>
               </ul>
               <p className="text-muted-foreground mt-3">
-                Please remove identifiers before upload. Usage events can include a hashed IP address. Odigos has no user accounts.
+                Please remove identifiers before upload. Optional browser analytics are off until you allow them. Change your choice in Privacy settings at the bottom of the page. Allowing analytics enables usage events, browser performance measurements and optional experiments. Usage events can include a hashed IP address. We use a random attempt ID to measure quote completion without including your message. Operational logs, requested analysis and feedback work independently of this choice. Drafts stay in memory while you navigate within this tab and are cleared on reload. Odigos has no user accounts.
               </p>
             </section>
 

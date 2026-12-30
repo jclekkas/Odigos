@@ -1,4 +1,10 @@
-import { useState, useEffect, useRef, useCallback, Suspense } from "react";
+import PriceExample from "@/components/PriceExample";
+import { PendingOutcome } from "@/components/results/FeedbackWidget";
+import { productSchema } from "@/lib/jsonld";
+import { allowsMetrics } from "@/lib/preferences";
+import { journey, resetJourney } from "@/lib/quoteJourney";
+import { getSeoMeta } from "@shared/seoMetadata";
+import { createContext, useContext, useState, useEffect, useRef, useCallback, Suspense } from "react";
 import AnalysisProgressBar from "@/components/AnalysisProgressBar";
 import { Link, useSearch } from "wouter";
 import { Helmet } from "react-helmet-async";
@@ -169,7 +175,7 @@ type AnalysisResponseWithExtras = AnalysisResponse & {
 };
 
 const formSchema = z.object({
-  dealerText: z.string().min(1, "Please paste dealer text to analyze"),
+  dealerText: z.string().trim().min(1, "Please paste dealer text to analyze"),
   condition: z.enum(["unknown", "new", "used"]),
   vehicle: z.string().optional(),
   zipCode: z.string().optional(),
@@ -1669,9 +1675,39 @@ const UNLOCK_CTA_LABELS: Record<string, string> = {
   value: "$49 = 14 days of unlimited scans (less than one doc fee)",
 };
 
-export default function Home() {
+// Shared only within this document. Cleared by reload or explicit removal.
+function emptyQuote(): FormValues {
+  return {
+      dealerText: "",
+      condition: "unknown",
+      vehicle: "",
+      zipCode: "",
+      purchaseType: "unknown",
+      apr: "",
+      termMonths: "",
+      downPayment: "",
+      factoryWindowStickerMsrp: "",
+      vin: "",
+      buyerBookAmount: "",
+      buyerBookSource: "",
+      competingQuoteText: "",
+      californiaDmvBusinessPartner: "unspecified",
+      oregonIntegratorElection: "unspecified",
+      pennsylvaniaElectronicProcessing: "unspecified",
+      comps: [],
+      source: "paste",
+  };
+}
+const DraftContext = createContext<React.MutableRefObject<Partial<FormValues>> | null>(null);
+export function DraftProvider({children}: {children:React.ReactNode}) {
+  const draft = useRef<Partial<FormValues>>({});
+  return <DraftContext.Provider value={draft}>{children}</DraftContext.Provider>;
+}
+export default function Home({landing=false,children}: {landing?:boolean;children?:React.ReactNode} = {}) {
+  const localDraft = useRef<Partial<FormValues>>({});
+  const draft = useContext(DraftContext) ?? localDraft;
   const search = useSearch();
-  const [isOptionalOpen, setIsOptionalOpen] = useState(false);
+
   const [result, setResult] = useState<AnalysisResponseWithExtras | null>(null);
   const [unlockTier, setUnlockTier] = useState<UnlockTier>(getStoredTier);
   const [isCheckingPayment, setIsCheckingPayment] = useState(false);
@@ -1710,39 +1746,46 @@ export default function Home() {
   const unlockCtaLabel = UNLOCK_CTA_LABELS[unlockCtaVariant || "control"] ?? UNLOCK_CTA_LABELS.control;
 
   useEffect(() => {
-    trackPageView("/analyze");
-    captureIfReal("analyze_page_viewed", { route: "/analyze" });
-    setSeoMeta({
-      title: "Check Your Dealer Quote | Odigos",
-      description: "Paste your dealer quote. Odigos audits disclosure, math, and verified fee caps. A factory window sticker MSRP does not verify market value. Independent market valuation stays unverified.",
-      path: "/analyze",
-    });
-  }, []);
-
+    const path = landing ? "/" : "/analyze";
+    trackPageView(path);
+    captureIfReal("analyze_page_viewed", { route:path });
+    setSeoMeta({...getSeoMeta(path)!,path});
+    if (window.location.hash === "#tools" || window.location.hash === "#pricing") {
+      requestAnimationFrame(()=>document.getElementById("tools")?.focus());
+    }
+  }, [landing]);
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
-    defaultValues: {
-      dealerText: "",
-      condition: "unknown",
-      vehicle: "",
-      zipCode: "",
-      purchaseType: "unknown",
-      apr: "",
-      termMonths: "",
-      downPayment: "",
-      factoryWindowStickerMsrp: "",
-      vin: "",
-      buyerBookAmount: "",
-      buyerBookSource: "",
-      competingQuoteText: "",
-      californiaDmvBusinessPartner: "unspecified",
-      oregonIntegratorElection: "unspecified",
-      pennsylvaniaElectronicProcessing: "unspecified",
-      comps: [],
-      source: "paste",
-    },
+    defaultValues: {...emptyQuote(), ...draft.current},
   });
+  useEffect(()=>{
+    const sub=form.watch((_, {name})=>{
+      draft.current=form.getValues();
+      if(name==="dealerText" || name==="competingQuoteText"){
+        const {dealerText,competingQuoteText}=draft.current;
+        if(dealerText?.trim() || competingQuoteText?.trim()) {
+          journey("started",{dealerText,competingQuoteText,synthetic:[SAMPLE_GOOD_DEAL,SAMPLE_BAD_DEAL].includes(dealerText?.trim() || "")});
+        }
+      }
+    });
+    const focus = ()=>{
+      setInputTab("paste");
+      requestAnimationFrame(()=>{
+        const editor=document.querySelector<HTMLTextAreaElement>('[data-testid=input-dealer-text]');
+        editor?.focus({preventScroll:true});
+        editor?.scrollIntoView({block:"center"});
+      });
+    };
+    const metrics = ()=>{
+      resetJourney();
+      const {dealerText, competingQuoteText}=form.getValues();
+      journey("started",{dealerText,competingQuoteText,synthetic:[SAMPLE_GOOD_DEAL,SAMPLE_BAD_DEAL].includes(dealerText.trim())});
+    };
+    window.addEventListener("odigos:focus-editor",focus);
+    window.addEventListener("odigos:metrics",metrics);
+    return ()=>{ sub.unsubscribe(); window.removeEventListener("odigos:focus-editor",focus); window.removeEventListener("odigos:metrics",metrics); };
+  },[form]);
   const listingFields = useFieldArray({ control: form.control, name: "comps" });
   const captureIfReal = (eventName: string, properties?: Record<string, unknown>, extraText?: string) => {
     const values = form.getValues();
@@ -1774,7 +1817,18 @@ export default function Home() {
    * Validates the file, sends it through the OCR endpoint, and populates the
    * textarea with extracted text (append if content already exists, replace if empty).
    */
+  function requestFile(input: HTMLInputElement | null) {
+    if (consentChecked) { input?.click(); return; }
+    setUploadError("Check the consent box below before uploading a file.");
+    document.querySelector<HTMLInputElement>('[data-testid=checkbox-upload-consent]')?.focus();
+  }
+
   const handleImageIngestion = useCallback(async (file: File, source: "upload" | "camera") => {
+    if (!consentChecked) {
+      setUploadError("Review the consent box below first, then choose your file.");
+      document.querySelector<HTMLInputElement>('[data-testid=checkbox-upload-consent]')?.focus();
+      return;
+    }
     setUploadError(null);
     setImageIntakeStatus("idle");
 
@@ -1896,7 +1950,7 @@ export default function Home() {
     } finally {
       setUploadLoading(false);
     }
-  }, [form]);
+  }, [form, consentChecked]);
 
   /** Standard file upload handler (desktop upload tab + mobile upload option). */
   const handleFileUpload = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
@@ -1916,6 +1970,7 @@ export default function Home() {
 
   const handleUrlExtract = useCallback(async () => {
     if (!urlInput.trim()) return;
+    if (!consentChecked) { setUrlError("Review the consent box below before extracting the listing."); return; }
     setUrlError(null);
     setUrlLoading(true);
     try {
@@ -1937,7 +1992,7 @@ export default function Home() {
         captureIfReal("url_extract_failed", { reason: data.message ?? "server_error", status: response.status }, typeof data.text === "string" ? data.text : undefined);
         return;
       }
-      form.setValue("dealerText", data.text);
+      form.setValue("dealerText", [form.getValues("dealerText").trimEnd(), data.text].filter(Boolean).join("\n\n"));
       form.setValue("source", "url");
       setInputTab("paste");
       setUrlInput("");
@@ -1947,16 +2002,10 @@ export default function Home() {
     } finally {
       setUrlLoading(false);
     }
-  }, [urlInput, form]);
+  }, [urlInput, form, consentChecked]);
 
   const { data: stripeStatus } = useQuery<{ configured: boolean }>({
     queryKey: ["/api/stripe-status"],
-  });
-
-  const { data: statsData, isLoading: statsLoading, isError: statsError } = useQuery<{ count: number; type: string }>({
-    queryKey: ["/api/stats/count"],
-    retry: false,
-    staleTime: 5 * 60 * 1000,
   });
 
   const stripeConfigured = stripeStatus?.configured ?? false;
@@ -1965,19 +2014,14 @@ export default function Home() {
     const params = new URLSearchParams(search);
     const example = params.get("example");
 
-    if (example === "good") {
+    if (!form.getValues("dealerText") && example === "good") {
       form.setValue("dealerText", SAMPLE_GOOD_DEAL);
       window.history.replaceState({}, "", window.location.pathname);
-    } else if (example === "bad") {
+    } else if (!form.getValues("dealerText") && example === "bad") {
       form.setValue("dealerText", SAMPLE_BAD_DEAL);
       window.history.replaceState({}, "", window.location.pathname);
     }
 
-    const heroText = sessionStorage.getItem("odigos_hero_text");
-    if (heroText) {
-      form.setValue("dealerText", heroText);
-      sessionStorage.removeItem("odigos_hero_text");
-    }
   }, [search, form]);
 
   useEffect(() => {
@@ -2166,7 +2210,7 @@ export default function Home() {
         oregonIntegratorElection: optionalBoolean(data.oregonIntegratorElection),
         pennsylvaniaElectronicProcessing: optionalBoolean(data.pennsylvaniaElectronicProcessing),
         ...buyerRequestFields({ ...data, competingQuoteText: submission.competingQuoteText }),
-        sessionId: getSessionId(),
+        ...(allowsMetrics() ? {sessionId:getSessionId()} : {}),
         language: "en" as "en" | "es",
         ...(submission.competingQuoteText
           ? { competingQuoteText: submission.competingQuoteText }
@@ -2183,6 +2227,7 @@ export default function Home() {
       if (!resultFiredRef.current) {
         resultFiredRef.current = true;
         const submission = syntheticRef.current ?? latchedSyntheticSubmission() ?? submissionAnalyticsInput(form.getValues());
+        journey("completed",submission);
         captureSubmissionEvent(submission, "analysis_completed", { result_available: true });
         const previous = submission.competingQuoteText?.trim();
         trackSubmissionEvent(submission, "analysis_complete", {
@@ -2195,6 +2240,7 @@ export default function Home() {
     onError: (error) => {
       const errorMessage = error instanceof Error ? error.message : "unknown_error";
       const submission = syntheticRef.current ?? latchedSyntheticSubmission() ?? submissionAnalyticsInput(form.getValues());
+      journey("failed",submission);
       captureSubmissionEvent(submission, "analysis_failed", { errorMessage });
       trackSubmissionEvent(submission, "analysis_failed", { errorMessage });
 
@@ -2221,11 +2267,13 @@ export default function Home() {
   });
 
   const onSubmit = (data: FormValues) => {
+    if(!consentChecked || analyzeMutation.isPending || uploadLoading || urlLoading) return;
     setResult(null);
     setShowDoneState(false);
     resultFiredRef.current = false;
     const submission = holdSyntheticSubmission(null, { ...data, synthetic: [SAMPLE_GOOD_DEAL, SAMPLE_BAD_DEAL].includes(data.dealerText.trim()) });
     syntheticRef.current = submission;
+    journey("submitted",submission);
     trackSubmissionEvent(submission, "analyze_start");
     captureSubmissionEvent(submission, "analysis_submitted", {
       input_mode: data.source ?? "paste",
@@ -2236,66 +2284,31 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-background">
+      <a href="#quote-editor" className="sr-only focus:not-sr-only">Skip to quote</a>
       <SiteHeader />
       <Helmet>
-        <script type="application/ld+json">{JSON.stringify(howToSchema())}</script>
+        <script type="application/ld+json">{JSON.stringify(landing ? productSchema() : howToSchema())}</script>
       </Helmet>
-
-      <main className="max-w-4xl mx-auto px-4 py-5 space-y-4">
-        <div className="max-w-2xl mx-auto mb-2" data-testid="section-analyzer-context">
-          <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground" data-testid="text-analyzer-heading">Analyze Your Car Dealer Quote</h1>
-            <p className="text-sm text-muted-foreground mt-2 leading-relaxed" data-testid="text-analyzer-description">
-            Paste or upload your quote to check the totals, itemized charges and verified fee limits. Remove personal details first.
-          </p>
-          <a
-            href="/how-odigos-works"
-            className="inline-block mt-2 text-sm text-muted-foreground underline-offset-4 hover:underline hover:text-foreground transition-colors"
-            data-testid="link-methodology"
-          >
-            How does Odigos work? →
-          </a>
-          <a href="https://github.com/jclekkas/Odigos" className="ml-4 text-sm underline">Free and open source</a>
-
-          {!statsError && (
-            <div className="mt-3" data-testid="container-deals-counter-analyzer">
-              {statsLoading ? (
-                <Skeleton className="h-5 w-44 rounded-full" data-testid="skeleton-deals-counter-analyzer" />
-              ) : statsData && statsData.count >= 100 && statsData.type !== "none" ? (
-                <span
-                  className="inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-muted/50 px-3 py-1 text-xs text-muted-foreground"
-                  data-testid="text-deals-counter-analyzer"
-                >
-                  <span className="h-1.5 w-1.5 rounded-full bg-green-500" />
-                  {statsData.count.toLocaleString()}{" "}
-                  {statsData.type === "real_deals"
-                    ? "real deals analyzed"
-                    : "public auto-finance records analyzed"}
-                </span>
-              ) : null}
-            </div>
-          )}
+      <main id="main-content" className="max-w-6xl mx-auto px-4 sm:px-7">
+        {landing && <PendingOutcome/>}
+        <div className="pt-5 pb-4 sm:pt-10 sm:pb-7">
+          <p className="text-sm text-muted-foreground mb-2">Free for car buyers · <a className="underline underline-offset-4" href="https://github.com/jclekkas/Odigos">Open source</a></p>
+          <h1 className="text-[2rem] leading-[1.07] sm:text-5xl font-semibold tracking-[-0.04em] text-balance" data-testid={landing?"text-hero-headline":"text-analyzer-heading"}>Check your dealer quote before you sign.</h1>
+          <p className="mt-3 text-base sm:text-lg text-muted-foreground">Spot unexplained charges, check the math and get a reply you can edit.</p>
         </div>
-        <div className="max-w-2xl mx-auto" data-testid="section-what-you-get">
-          <details><summary className="cursor-pointer text-sm">What the free check includes</summary>
-          <ul className="space-y-1 text-sm text-muted-foreground" data-testid="list-what-you-get">
-            <li>Verdict: GO, PROCEED WITH CAUTION, INSUFFICIENT INFORMATION, or NO-GO</li>
-            <li>Separate checks for disclosure, math, verified fee rules, and market value</li>
-            <li>Pricing terms found in the quote</li>
-            <li>A dealer reply limited to those findings</li>
-          </ul></details>
-        </div>
-
-        <div className="border border-border/60 rounded-xl bg-card/50 p-4 md:p-6" data-testid="section-analyzer-module">
+        <div className="grid lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] gap-8 lg:gap-14 items-start">
+        <div id="quote-editor" tabIndex={-1} className="min-w-0 sm:border sm:rounded-xl sm:p-6 sm:bg-card/40" data-testid="section-analyzer-module">
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
-            <Card className="border-border/50">
-              <CardHeader className="pb-3">
-                <CardTitle className="text-base font-semibold">Your Dealer Quote</CardTitle>
-              </CardHeader>
-              <CardContent>
+          <form onSubmit={form.handleSubmit(onSubmit, errors=>{
+            if(errors.dealerText) setInputTab("paste");
+            const details = document.querySelector<HTMLDetailsElement>("#extra-fields");
+            if(details && Object.keys(errors).some(k=>!["dealerText","competingQuoteText"].includes(k))) details.open=true;
+            if(errors.competingQuoteText) document.getElementById("compare-quotes")?.setAttribute("open","");
+            requestAnimationFrame(()=>document.querySelector<HTMLElement>('#quote-editor [aria-invalid="true"]')?.focus());
+          })} className="space-y-2">
                 {isMobile ? (
                   /* ── Mobile: textarea-first with camera action ── */
-                  <div className="space-y-4" data-testid="mobile-input-surface">
+                  <div className="space-y-2" data-testid="mobile-input-surface">
                     {/* Hidden camera file input — opens rear camera via capture="environment" */}
                     <input
                       ref={cameraInputRef}
@@ -2325,7 +2338,7 @@ export default function Home() {
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel className="text-sm font-medium text-foreground">
-                            Paste, upload, or snap your dealer quote
+                            Dealer quote · Remove personal details first
                           </FormLabel>
                           <FormControl>
                             <Textarea
@@ -2351,7 +2364,7 @@ export default function Home() {
                                 }
                               }}
                               placeholder="Paste the dealer's email, text message, or quote — any format works"
-                              className="min-h-36 text-base resize-y"
+                              className="min-h-28 text-base resize-y"
                               data-testid="input-dealer-text"
                             />
                           </FormControl>
@@ -2364,7 +2377,7 @@ export default function Home() {
                     <div className="flex gap-2" data-testid="mobile-action-buttons">
                       <button
                         type="button"
-                        onClick={() => cameraInputRef.current?.click()}
+                        onClick={() => requestFile(cameraInputRef.current)}
                         disabled={uploadLoading}
                         className="flex-1 flex items-center justify-center gap-2 rounded-lg border border-border/80 bg-muted/30 hover:bg-muted/50 hover:border-foreground/20 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed py-3 px-4 min-h-[48px]"
                         aria-label="Take a photo of your dealer quote"
@@ -2381,7 +2394,7 @@ export default function Home() {
                       </button>
                       <button
                         type="button"
-                        onClick={() => fileInputRef.current?.click()}
+                        onClick={() => requestFile(fileInputRef.current)}
                         disabled={uploadLoading}
                         className="flex-1 flex items-center justify-center gap-2 rounded-lg border border-border/80 bg-muted/30 hover:bg-muted/50 hover:border-foreground/20 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed py-3 px-4 min-h-[48px]"
                         aria-label="Upload a screenshot or PDF"
@@ -2391,10 +2404,6 @@ export default function Home() {
                         <span className="text-sm font-medium text-foreground">Upload</span>
                       </button>
                     </div>
-
-                    <p className="text-xs text-muted-foreground" data-testid="text-input-guidance">
-                      Works with worksheets, screenshots, buyer's orders, and handwritten dealer notes. You can edit the extracted text before analyzing.
-                    </p>
 
                     {/* Image intake status messages */}
                     {uploadError && (
@@ -2408,14 +2417,11 @@ export default function Home() {
                       </p>
                     )}
 
-                    <p className="text-xs text-muted-foreground" data-testid="text-privacy-reassurance">
-                      Your information is not shared with any dealership. This is an independent analysis.
-                    </p>
                   </div>
                 ) : (
                   /* ── Desktop: tabbed input (Paste | Upload | URL) ── */
                   <Tabs value={inputTab} onValueChange={(v) => setInputTab(v as "paste" | "upload" | "url")} className="w-full" data-testid="tabs-input-mode">
-                    <TabsList className="w-full flex h-11 mb-4" data-testid="tabs-input-mode-list">
+                    <TabsList className="w-full flex h-auto mb-3" data-testid="tabs-input-mode-list">
                       <TabsTrigger value="paste" className="flex-1 text-sm font-medium" data-testid="tab-paste-text">
                         <FileText className="h-4 w-4 mr-2" />
                         Paste Text
@@ -2431,46 +2437,15 @@ export default function Home() {
                     </TabsList>
 
                     <TabsContent value="paste" className="mt-0 space-y-4">
-                      <div className="flex flex-col sm:flex-row gap-2">
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => form.setValue("dealerText", SAMPLE_GOOD_DEAL)}
-                          data-testid="button-sample-good"
-                        >
-                          Try a good deal example
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          onClick={() => form.setValue("dealerText", SAMPLE_BAD_DEAL)}
-                          data-testid="button-sample-bad"
-                        >
-                          Try a bad deal example
-                        </Button>
-                      </div>
-
-                      <div className="rounded-lg bg-muted/40 border border-border/40 px-4 py-3" data-testid="block-example-message">
-                        <div className="flex items-center gap-2 mb-2">
-                          <p className="text-xs font-medium text-muted-foreground">Example dealer message</p>
-                          <span className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground/60 border border-border/50 rounded px-1.5 py-0.5 leading-none">Example</span>
-                        </div>
-                        <p className="text-xs text-muted-foreground leading-relaxed italic" data-testid="text-example-message">
-                          "Hi, the vehicle is $28,995. With taxes, fees, and protection package you're looking at $34,200 OTD. Monthly comes out to about $540 depending on credit. Let me know when you can come in."
-                        </p>
-                      </div>
-
                       <FormField
                         control={form.control}
                         name="dealerText"
                         render={({ field }) => (
                           <FormItem>
                             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
-                              <FormLabel className="text-sm font-medium text-foreground">Paste a dealer quote, email, or text message.</FormLabel>
+                              <FormLabel className="text-sm font-medium text-foreground">Remove personal details before pasting.</FormLabel>
                               <Link href="/example-analysis" className="text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground transition-colors shrink-0" data-testid="link-example-analysis-textarea">
-                                Not sure what to paste? See an example
+                                See example
                               </Link>
                             </div>
                             <FormControl>
@@ -2494,20 +2469,14 @@ export default function Home() {
                                   }
                                 }}
                                 placeholder="Paste the dealer's email, text message, or quote — any format works"
-                                className="min-h-48 text-base resize-y"
+                                className="min-h-36 text-base resize-y"
                                 data-testid="input-dealer-text"
                               />
                             </FormControl>
                             <FormMessage />
-                            <p className="text-xs text-muted-foreground" data-testid="text-input-guidance">
-                              For best results, include pricing, fees, and any messages from the dealer.
-                            </p>
                           </FormItem>
                         )}
                       />
-                      <p className="text-xs text-muted-foreground" data-testid="text-privacy-reassurance">
-                        Your information is not shared with any dealership. This is an independent analysis.
-                      </p>
                     </TabsContent>
 
                     <TabsContent value="upload" className="mt-0">
@@ -2521,7 +2490,7 @@ export default function Home() {
                       />
                       <button
                         type="button"
-                        onClick={() => fileInputRef.current?.click()}
+                        onClick={() => requestFile(fileInputRef.current)}
                         disabled={uploadLoading}
                         className="w-full min-h-48 flex flex-col items-center justify-center gap-3 rounded-lg border-2 border-dashed border-border/80 bg-muted/30 hover:bg-muted/50 hover:border-foreground/20 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                         data-testid="button-upload-file"
@@ -2551,10 +2520,11 @@ export default function Home() {
                         <div className="flex gap-2">
                           <input
                             type="url"
+                            aria-label="Dealer listing URL"
                             value={urlInput}
                             onChange={(e) => setUrlInput(e.target.value)}
                             placeholder="https://www.dealer-website.com/listing/..."
-                            className="flex-1 rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            className="min-w-0 flex-1 rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             disabled={urlLoading}
                             data-testid="input-url"
                           />
@@ -2585,11 +2555,8 @@ export default function Home() {
                     </TabsContent>
                   </Tabs>
                 )}
-              </CardContent>
-            </Card>
-
-            <details id="compare-quotes" className="rounded-lg border p-4" open={new URLSearchParams(typeof window === "undefined" ? "" : window.location.search).has("compare") || undefined}>
-              <summary className="cursor-pointer font-medium">Compare with another quote</summary>
+            <details id="compare-quotes" className="border-b" open={Boolean(draft.current.competingQuoteText) || new URLSearchParams(search).has("compare") || undefined}>
+              <summary className="cursor-pointer font-medium">Compare another quote</summary>
                 <FormField
                   control={form.control}
                   name="competingQuoteText"
@@ -2612,8 +2579,48 @@ export default function Home() {
                   )}
                 />
             </details>
-            <details className="rounded-lg border p-4 space-y-4">
-              <summary className="cursor-pointer font-medium">Optional price checks · MSRP, VIN and listings</summary>
+            <div className="pt-1">
+              <label className="flex gap-3 cursor-pointer items-start py-2 text-sm" data-testid="section-upload-consent">
+                <input type="checkbox" checked={consentChecked} className="mt-0.5 w-5 h-5 shrink-0 accent-primary" data-testid="checkbox-upload-consent"
+                  onChange={e=>{
+                    setConsentChecked(e.target.checked);
+                    if(e.target.checked) {setUploadError(null);setUrlError(null);}
+                    try { if(!e.target.checked) localStorage.removeItem("odigos_upload_consent"); } catch {}
+                  }}/>
+                <span>I agree to OpenAI processing and commercial use of anonymized, aggregated pricing signals. <a href="/terms#data-license" target="_blank" rel="noopener noreferrer" className="underline">Terms</a></span>
+              </label>
+            <Button
+              variant="cta"
+              type="submit"
+              size="lg"
+              className="w-full mt-2 min-h-12 text-base"
+              disabled={analyzeMutation.isPending || showDoneState || !consentChecked || uploadLoading || urlLoading || (!isMobile && inputTab!=="paste")}
+              data-testid="button-analyze"
+            >
+              {analyzeMutation.isPending ? (
+                <>
+                  <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+                  Analyzing your deal…
+                </>
+              ) : showDoneState ? (
+                "Done — see your results ↓"
+              ) : (
+                "Analyze my quote"
+              )}
+            </Button>
+            {analyzeMutation.isPending && <AnalysisProgressBar isPending />}
+            {analyzeMutation.isPending ? (
+              <p className="text-xs text-muted-foreground text-center mt-2" data-testid="text-what-happens-next">
+                Still working — this is normal and usually takes 40–60 seconds. Stay on this page.
+              </p>
+            ) : (
+              <p className="text-xs text-muted-foreground text-center mt-2" data-testid="text-what-happens-next">
+                Results usually take about 40–60 seconds and will appear below.
+              </p>
+            )}
+            </div>
+            <details id="extra-fields" className="space-y-4 border-t mt-3" onToggle={e=>{if(e.currentTarget.open) trackIfReal("optional_details_expanded");}}>
+              <summary className="cursor-pointer font-medium"><span>Optional Details</span> · Vehicle and pricing</summary>
             <FormField
               control={form.control}
               name="factoryWindowStickerMsrp"
@@ -2789,36 +2796,6 @@ export default function Home() {
               </CardContent>
             </Card>
 
-            </details>
-            <Collapsible
-              open={isOptionalOpen}
-              onOpenChange={(open) => {
-                setIsOptionalOpen(open);
-                if (open) {
-                  captureIfReal("optional_details_expanded");
-                  trackIfReal("optional_details_expanded");
-                }
-              }}
-            >
-              <Card>
-                <CollapsibleTrigger asChild>
-                  <CardHeader className="cursor-pointer hover-elevate active-elevate-2 rounded-t-xl">
-                    <div className="flex items-center justify-between gap-2">
-                      <CardTitle className="text-lg flex items-center gap-2">
-                        <Info className="w-5 h-5 text-muted-foreground" />
-                        Optional Details
-                        <span className="text-sm font-normal text-muted-foreground">(improves accuracy)</span>
-                      </CardTitle>
-                      {isOptionalOpen ? (
-                        <ChevronUp className="w-5 h-5 text-muted-foreground" />
-                      ) : (
-                        <ChevronDown className="w-5 h-5 text-muted-foreground" />
-                      )}
-                    </div>
-                  </CardHeader>
-                </CollapsibleTrigger>
-                <CollapsibleContent>
-                  <CardContent className="pt-0 space-y-6">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <FormField
                         control={form.control}
@@ -3031,88 +3008,20 @@ export default function Home() {
                         />
                       </div>
                     )}
-                  </CardContent>
-                </CollapsibleContent>
-              </Card>
-            </Collapsible>
-
-            <div className="border-t border-border/40 pt-5">
-            {!consentChecked && (
-              <div className="mb-4 p-3 rounded-lg border border-border/60 bg-muted/30" data-testid="section-upload-consent">
-                <label className="flex gap-3 cursor-pointer items-start" htmlFor="upload-consent-checkbox">
-                  <input
-                    id="upload-consent-checkbox"
-                    type="checkbox"
-                    className="mt-0.5 h-4 w-4 rounded border-border accent-primary flex-shrink-0"
-                    defaultChecked={false}
-                    onChange={(e) => {
-                      if (e.target.checked) {
-                        try { localStorage.setItem("odigos_upload_consent", "accepted"); } catch {}
-                        setConsentChecked(true);
-                      }
-                    }}
-                    data-testid="checkbox-upload-consent"
-                  />
-                  <span className="text-xs text-muted-foreground leading-relaxed">
-                    I agree to processing by OpenAI and to commercial use of anonymized, aggregated pricing signals.{" "}
-                    <a href="/terms#data-license" className="underline hover:text-foreground transition-colors">Learn more</a>
-                  </span>
-                </label>
-              </div>
-            )}
-            <Button
-              variant="cta"
-              type="submit"
-              size="lg"
-              className="w-full"
-              disabled={analyzeMutation.isPending || showDoneState || !consentChecked}
-              data-testid="button-analyze"
-            >
-              {analyzeMutation.isPending ? (
-                <>
-                  <Loader2 className="w-5 h-5 mr-2 animate-spin" />
-                  Analyzing your deal…
-                </>
-              ) : showDoneState ? (
-                "Done — see your results ↓"
-              ) : (
-                "Analyze Deal"
-              )}
-            </Button>
-            <AnalysisProgressBar isPending={analyzeMutation.isPending} />
-            {analyzeMutation.isPending ? (
-              <p className="text-xs text-muted-foreground text-center mt-2" data-testid="text-what-happens-next">
-                Still working — this is normal and usually takes 40–60 seconds. Stay on this page.
-              </p>
-            ) : (
-              <p className="text-xs text-muted-foreground text-center mt-2" data-testid="text-what-happens-next">
-                Results usually take about 40–60 seconds and will appear below.
-              </p>
-            )}
-            <p className="text-xs text-muted-foreground text-center mt-3" data-testid="text-data-disclosure">
-              Pricing signals (not your personal details) are stored anonymously to improve our dealer fee database. Your submission is not shared with any dealership.{" "}
-              <a href="/privacy" className="underline hover:text-foreground transition-colors">Privacy Policy</a>
-            </p>
-            </div>
+            </details>
+            {form.watch("dealerText") && <button type="button" disabled={analyzeMutation.isPending} className="text-sm underline text-muted-foreground" onClick={()=>{
+              form.reset(emptyQuote());
+              draft.current={}; resetJourney(); setResult(null); setUrlInput(""); setInputTab("paste");
+              setUploadError(null);setUrlError(null);setFormStartTracked(false);
+            }}>Clear draft</button>}
           </form>
         </Form>
         </div>
 
-        {!result && (
-          <div className="border-t pt-6 mt-2">
-            <p className="text-sm font-medium text-muted-foreground mb-2">What this audit checks</p>
-            <ul className="space-y-1 text-xs text-muted-foreground list-disc list-inside">
-              <li>Whether the charges in the quote are itemized</li>
-              <li>Whether the out-the-door total and payment reconcile</li>
-              <li>Whether a documentation fee exceeds a verified state cap</li>
-              <li>Factory MSRP comparison and independent market valuation are different. Entering a factory MSRP does not verify market value</li>
-              <li>A VIN can be checked with the free NHTSA decoder. Listings, a book value, and a second quote that you type stay buyer-reported and do not verify market value</li>
-            </ul>
-          </div>
-        )}
-
+        <PriceExample/>
+        </div>
         {result && (
-          <div ref={resultsRef} tabIndex={-1} aria-label="Your deal analysis" role="region" className="scroll-mt-20 space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+          <div ref={resultsRef} tabIndex={-1} aria-label="Your deal analysis" role="region" className="quote-results mt-8 max-w-4xl mx-auto space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
             <p className="text-sm text-center text-muted-foreground" data-testid="banner-free-access">
               Full analysis is free. No pass or payment required.
             </p>
@@ -3143,7 +3052,7 @@ export default function Home() {
               />
 
               <Button variant="outline" onClick={() => {
-                const original = form.getValues("dealerText");
+                const original = syntheticRef.current?.dealerText || form.getValues("dealerText");
                 revisionSource.current = original.trim();
                 form.setValue("competingQuoteText", original);
                 form.setValue("dealerText", "");
@@ -3401,6 +3310,7 @@ export default function Home() {
 
           </div>
         )}
+        {children}
       </main>
 
       <footer className="border-t border-border/50 mt-12">
@@ -3409,7 +3319,7 @@ export default function Home() {
             Odigos provides estimates based on the information you share.
             Always verify details directly with the dealership.
           </p>
-          <nav className="flex justify-center gap-4 text-xs text-muted-foreground">
+          <nav className="flex flex-wrap justify-center gap-4 text-sm text-muted-foreground">
             <Link href="/car-dealer-fees-by-state" className="hover:text-foreground transition-colors" data-testid="link-footer-fees-by-state">Fees by State</Link>
             <Link href="/privacy" className="hover:text-foreground transition-colors" data-testid="link-footer-privacy">Privacy</Link>
             <Link href="/terms" className="hover:text-foreground transition-colors" data-testid="link-footer-terms">Terms</Link>

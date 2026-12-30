@@ -1,3 +1,4 @@
+import { allowsMetrics } from "@/lib/preferences";
 import { shouldEmitSubmissionAnalytics } from "@shared/syntheticSubmission";
 import { syntheticTelemetrySuppressed } from "@/lib/syntheticLatch";
 
@@ -42,7 +43,7 @@ export function getSessionId(): string {
 }
 
 export async function track(eventType: EventType, metadata?: TrackingMetadata): Promise<void> {
-  if (syntheticTelemetrySuppressed()) return;
+  if (!allowsMetrics() || syntheticTelemetrySuppressed()) return;
   try {
     await fetch("/api/track", {
       method: "POST",

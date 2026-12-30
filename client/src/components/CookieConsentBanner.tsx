@@ -1,66 +1,26 @@
-import { useState, useEffect } from "react";
-import { Link } from "wouter";
+import {createPortal} from "react-dom";
+import {useState} from "react";
+import {Link} from "wouter";
+import {preference,savePreference} from "@/lib/preferences";
+import {initAnalytics,stopAnalytics} from "@/lib/analytics";
+import {trackPageView} from "@/lib/tracking";
 
-const STORAGE_KEY = "odigos_cookie_consent";
-
-export default function CookieConsentBanner() {
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (!stored) {
-      setVisible(true);
-    }
-  }, []);
-
-  const handleAccept = () => {
-    localStorage.setItem(STORAGE_KEY, "accepted");
-    setVisible(false);
-  };
-
-  const handleDecline = () => {
-    localStorage.setItem(STORAGE_KEY, "declined");
-    setVisible(false);
-  };
-
-  if (!visible) return null;
-
-  return (
-    <div
-      className="fixed bottom-0 left-0 right-0 z-50 border-t border-border/60 bg-background/95 backdrop-blur-sm shadow-lg"
-      role="dialog"
-      aria-label="Cookie consent"
-      data-testid="cookie-consent-banner"
-    >
-      <div className="max-w-4xl mx-auto px-6 py-4 flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4">
-        <p className="text-sm text-muted-foreground flex-1 leading-relaxed">
-          Odigos uses cookies and local storage to remember your preferences. We don't use tracking cookies or sell your data. See our{" "}
-          <Link href="/privacy" className="underline hover:text-foreground transition-colors">
-            Privacy Policy
-          </Link>
-          {" "}and{" "}
-          <Link href="/legal" className="underline hover:text-foreground transition-colors">
-            Legal
-          </Link>{" "}
-          for details.
-        </p>
-        <div className="flex gap-2 flex-shrink-0">
-          <button
-            onClick={handleDecline}
-            className="px-4 py-1.5 text-sm rounded-md border border-border/60 text-muted-foreground hover:text-foreground hover:border-border transition-colors"
-            data-testid="button-cookie-decline"
-          >
-            Decline
-          </button>
-          <button
-            onClick={handleAccept}
-            className="px-4 py-1.5 text-sm rounded-md bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
-            data-testid="button-cookie-accept"
-          >
-            Accept
-          </button>
-        </div>
+export default function CookieConsentBanner(){
+  const [show,setShow]=useState(()=>!preference());
+  function choose(allow:boolean){
+    savePreference(allow);
+    if(allow){initAnalytics();trackPageView(window.location.pathname);}
+    else stopAnalytics();
+    setShow(false);
+  }
+  if(!show) return createPortal(<button type="button" className="block mx-auto py-3 text-sm underline" onClick={()=> {setShow(true);window.scrollTo(0,0);}}>Privacy settings</button>,document.body);
+  return <aside className="border-y bg-muted/50" aria-label="Optional analytics" data-testid="cookie-consent-banner">
+    <div className="mx-auto max-w-6xl px-4 sm:px-7 py-1 flex items-center flex-wrap justify-center gap-x-5 text-sm">
+      <p>Allow optional usage analytics? <Link className="underline" href="/privacy">Privacy</Link></p>
+      <div className="flex gap-2">
+        <button type="button" className="underline min-h-11 px-3 font-medium" data-testid="button-cookie-decline" onClick={()=>choose(false)}>Decline</button>
+        <button type="button" className="underline min-h-11 px-3 font-medium" data-testid="button-cookie-accept" onClick={()=>choose(true)}>Allow analytics</button>
       </div>
     </div>
-  );
+  </aside>;
 }

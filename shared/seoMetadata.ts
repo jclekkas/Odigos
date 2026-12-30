@@ -112,7 +112,7 @@ const SEO_MAP: Record<string, PageSeoMeta> = {
   "/example-analysis": {
     title: "Example Dealer Quote Analysis | Odigos",
     description:
-      "See exactly what an Odigos dealer quote analysis looks like on a real example — including flagged issues, verdict, and a copy-paste reply to send back to the dealer.",
+      "See exactly what an Odigos dealer quote analysis looks like on an illustrative example — including flagged issues, verdict, and a copy-paste reply to send back to the dealer.",
   },
   "/car-dealer-fees-explained": {
     title: "Car Dealer Fees: Which to Accept, Which to Challenge (2026) | Odigos",

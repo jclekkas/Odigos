@@ -1,3 +1,4 @@
+import { allowsMetrics } from "@/lib/preferences";
 import { useEffect, useRef, useState } from "react";
 import { capture } from "@/lib/analytics";
 import { getSessionId } from "@/lib/tracking";
@@ -78,6 +79,7 @@ function getAllActiveAssignments(): Record<string, string> {
 
 async function trackAssignment(experimentId: string, variant: string): Promise<void> {
   try {
+    if (!allowsMetrics()) return;
     capture("experiment_assigned", { experiment_id: experimentId, variant });
     await fetch("/api/track", {
       method: "POST",
@@ -97,6 +99,7 @@ async function trackAssignment(experimentId: string, variant: string): Promise<v
 
 export async function trackConversion(conversionType: string): Promise<void> {
   try {
+    if (!allowsMetrics()) return;
     const assignments = getAllActiveAssignments();
     capture("experiment_converted", {
       conversion_type: conversionType,
@@ -124,6 +127,7 @@ export function useExperiment(experimentId: string): string | null {
   const tracked = useRef(false);
 
   useEffect(() => {
+    if (!allowsMetrics()) return;
     if (!experiment) return;
 
     const storageKey = getAssignmentKey(experimentId);

@@ -1,3 +1,4 @@
+import { allowsMetrics } from "@/lib/preferences";
 import posthog from "posthog-js";
 import { shouldEmitSubmissionAnalytics } from "@shared/syntheticSubmission";
 import { syntheticTelemetrySuppressed } from "@/lib/syntheticLatch";
@@ -22,11 +23,14 @@ let initialized = false;
 
 export function initAnalytics(): void {
   const key = import.meta.env.VITE_POSTHOG_KEY;
-  if (!key || initialized) return;
+  if (!allowsMetrics() || !key) return;
+  if (initialized) { posthog.opt_in_capturing(); return; }
 
   posthog.init(key, {
     api_host: import.meta.env.VITE_POSTHOG_HOST || "https://app.posthog.com",
     autocapture: false,
+    disable_session_recording: true,
+    persistence: "memory",
     capture_pageview: false,
   });
 
@@ -35,6 +39,8 @@ export function initAnalytics(): void {
 
 export function capture(eventName: string, properties?: Record<string, unknown>): void {
   if (syntheticTelemetrySuppressed()) return;
-  if (!initialized) return;
+  if (!allowsMetrics() || !initialized) return;
   posthog.capture(eventName, properties);
 }
+
+export function stopAnalytics(){ if(initialized) posthog.opt_out_capturing(); }

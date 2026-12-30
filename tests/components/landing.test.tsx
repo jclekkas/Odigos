@@ -58,13 +58,13 @@ describe("Landing page rendering", () => {
 
   it("renders the hero CTA button", async () => {
     renderLanding();
-    const cta = await screen.findByTestId("button-cta-hero");
+    const cta = await screen.findByTestId("button-analyze");
     expect(cta).toBeInTheDocument();
   });
 
   it("hero CTA button is clickable (has correct role)", async () => {
     renderLanding();
-    const cta = await screen.findByTestId("button-cta-hero");
+    const cta = await screen.findByTestId("button-analyze");
     expect(cta.tagName).toMatch(/^(BUTTON|A)$/i);
   });
 });

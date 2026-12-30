@@ -419,6 +419,7 @@ app.get("/api/maintenance", async (req, res) => {
     if (result.tables.some(table => table.error)) return res.sendStatus(500);
     const { runDlqReplay } = await import("./warehouse/dlqReplay.js");
     await runDlqReplay();
+    await db.execute(sql`DELETE FROM public.quote_attempts WHERE started_at < now() - interval '35 days'`);
     return res.json({ cleared: result.totalCleared });
   } catch {
     return res.sendStatus(500);
@@ -633,6 +634,13 @@ async function ensureAppSchema(): Promise<void> {
   ADD COLUMN IF NOT EXISTS fees_removed boolean,
   ADD COLUMN IF NOT EXISTS outcome_status text,
   ADD COLUMN IF NOT EXISTS follow_up_completed_at timestamptz`);
+    await db.execute(sql`CREATE TABLE IF NOT EXISTS public.quote_attempts (
+  attempt uuid PRIMARY KEY,
+  started_at timestamptz NOT NULL DEFAULT now(),
+  submitted boolean NOT NULL DEFAULT false,
+  completed boolean NOT NULL DEFAULT false,
+  failed boolean NOT NULL DEFAULT false
+)`);
     await db.execute(sql`CREATE TABLE IF NOT EXISTS public.buyer_activity_daily (
   day date NOT NULL,
   action text NOT NULL,

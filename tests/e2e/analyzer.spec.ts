@@ -1,23 +1,7 @@
 import { test, expect, Page } from "@playwright/test";
 
-// The governance compliance UI commit (Task #158) gates the analyze
-// button behind a per-submission upload consent checkbox. The button is
-// disabled until consentChecked === true. consentChecked initializes
-// from `localStorage.odigos_upload_consent === "accepted"` on first
-// React mount.
-//
-// Both `addInitScript` and `test.use({ storageState })` failed to set
-// the localStorage value early enough — the React useState initializer
-// reads it on mount and we never see "accepted" there. Fall back to
-// the brute-force approach: after navigation, click the consent
-// checkbox if it's visible. This guarantees consentChecked = true
-// regardless of localStorage state.
 async function acceptUploadConsent(page: Page): Promise<void> {
-  const checkbox = page.getByTestId("checkbox-upload-consent");
-  if (await checkbox.isVisible({ timeout: 1000 }).catch(() => false)) {
-    await checkbox.click();
-    await page.getByTestId("section-upload-consent").waitFor({ state: "detached", timeout: 3000 });
-  }
+  await page.getByTestId("checkbox-upload-consent").check();
 }
 
 const MOCK_ANALYSIS = {
@@ -96,26 +80,28 @@ test.describe("Landing page", () => {
     await page.goto("/");
     const headline = page.getByTestId("text-hero-headline");
     await expect(headline).toBeVisible();
-    const cta = page.getByTestId("button-cta-hero");
+    const cta = page.getByTestId("button-analyze");
     await expect(cta).toBeVisible();
   });
 
-  test("hero CTA click navigates to /analyze", async ({ page }) => {
+  test("the homepage analyzes in place after consent", async ({page})=>{
     await interceptStatsRoutes(page);
+    await interceptAnalyzeRoute(page, MOCK_ANALYSIS);
     await page.goto("/");
-    const cta = page.getByTestId("button-cta-hero");
-    await expect(cta).toBeVisible();
-    await cta.click();
-    await expect(page).toHaveURL(/\/analyze/);
+    await page.getByTestId("input-dealer-text").fill("Dealer total $35,000. Doc fee $199.");
+    await acceptUploadConsent(page);
+    await page.getByTestId("button-analyze").click();
+    await expect(page.getByRole("region",{name:"Your deal analysis"})).toBeVisible();
+    await expect(page).toHaveURL(/\/$/);
   });
-
-  test("header CTA click navigates to /analyze", async ({ page }) => {
+  test("the header keeps the existing draft", async ({page})=>{
     await interceptStatsRoutes(page);
     await page.goto("/");
-    const headerCta = page.getByTestId("button-cta-header");
-    await expect(headerCta).toBeVisible();
-    await headerCta.click();
-    await expect(page).toHaveURL(/\/analyze/);
+    const input=page.getByTestId("input-dealer-text");
+    await input.fill("Dealer total $35,000.");
+    await page.getByTestId("button-cta-header").click();
+    await expect(input).toBeFocused();
+    await expect(input).toHaveValue("Dealer total $35,000.");
   });
 });
 
@@ -238,6 +224,7 @@ test.describe("Buyer-reported price checks", () => {
     });
     await page.goto("/analyze");
     await acceptUploadConsent(page);
+    await page.locator("#extra-fields summary").first().click();
     await expect(page.getByTestId("text-buyer-reported-disclosure")).toContainText("buyer-reported");
     await expect(page.getByTestId("text-buyer-reported-disclosure")).toContainText("verified market value");
     await page.getByTestId("button-add-listing").click();

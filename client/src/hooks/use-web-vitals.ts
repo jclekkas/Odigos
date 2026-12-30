@@ -1,8 +1,10 @@
+import { allowsMetrics } from "@/lib/preferences";
 import { useEffect } from "react";
 import { onCLS, onINP, onLCP, onFCP, onTTFB } from "web-vitals";
 import type { Metric } from "web-vitals";
 
 function sendVital(name: string, value: number, rating: string) {
+  if (!allowsMetrics()) return;
   fetch("/api/vitals", {
     method: "POST",
     headers: { "Content-Type": "application/json" },

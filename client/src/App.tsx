@@ -8,7 +8,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { useWebVitals } from "@/hooks/use-web-vitals";
 import Landing from "@/pages/landing";
-import Analyze from "@/pages/home";
+import Analyze, {DraftProvider} from "@/pages/home";
 import OutTheDoorPrice from "@/pages/out-the-door-price";
 import MonthlyPaymentTrap from "@/pages/monthly-payment-trap";
 import IsThisAGoodCarDeal from "@/pages/is-this-a-good-car-deal";
@@ -82,7 +82,7 @@ function Router() {
       <ScrollToTop />
       <Switch>
       <Route path="/" component={Landing} />
-      <Route path="/analyze" component={Analyze} />
+      <Route path="/analyze"><Analyze /></Route>
       <Route path="/out-the-door-price" component={OutTheDoorPrice} />
       <Route path="/monthly-payment-trap" component={MonthlyPaymentTrap} />
       <Route path="/is-this-a-good-car-deal" component={IsThisAGoodCarDeal} />
@@ -214,8 +214,8 @@ function App() {
           <TooltipProvider>
             <Toaster />
             <VitalsTracker />
-            <Router />
             <CookieConsentBanner />
+            <DraftProvider><Router /></DraftProvider>
           </TooltipProvider>
         </QueryClientProvider>
       </ThemeProvider>

@@ -9,7 +9,7 @@ export default function ExampleAnalysis() {
   useEffect(() => {
     setSeoMeta({
       title: "Example Dealer Quote Analysis | Odigos",
-      description: "See exactly what an Odigos dealer quote analysis looks like on a real example — including flagged issues, verdict, and a copy-paste reply to send back to the dealer.",
+      description: "See exactly what an Odigos dealer quote analysis looks like on an illustrative example — including flagged issues, verdict, and a copy-paste reply to send back to the dealer.",
       path: "/example-analysis",
     });
   }, []);
@@ -20,7 +20,7 @@ export default function ExampleAnalysis() {
         What an Odigos Analysis Looks Like
       </h1>
       <p className="text-sm text-muted-foreground mb-10">
-        A real dealer quote — analyzed. No signup required to see the results.
+        Illustrative monthly-payment example. No signup required.
       </p>
 
       <div className="space-y-10 text-base leading-relaxed">

@@ -292,3 +292,23 @@
     inset: -1px;
   }
 }
+
+/* Keep keyboard targets clear of the sticky header. */
+html { scroll-padding-top: 5rem; }
+body :is(a,button,summary,input,select,textarea,[tabindex]):focus-visible {
+  outline: 3px solid hsl(var(--ring));
+  outline-offset: 3px;
+}
+body :is(button,summary,a) { touch-action: manipulation; }
+body :is(summary,button[data-testid^="feedback-"],button[data-testid^="outcome-"],button[data-testid="button-theme-toggle"]) { min-height: 44px; }
+body summary { cursor: pointer; padding-block: 10px; }
+#quote-editor :is(input:not([type="checkbox"]),[role="combobox"],[role="tab"],button){min-height:44px;}
+#quote-editor :is(input,textarea){font-size:16px;}
+#quote-editor textarea{line-height:1.5;background:hsl(var(--background));}
+#quote-editor label {line-height:1.4;}
+.quote-results, .prices, .prices input {font-variant-numeric:tabular-nums lining-nums;}
+.prices input {text-align:right;min-height:46px;}
+.prices button {min-height:44px;}
+@media(prefers-reduced-motion:reduce){
+  *, *::before, *::after { animation-duration:.01ms!important; animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important; }
+}
