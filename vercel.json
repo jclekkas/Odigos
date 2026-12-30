@@ -10,7 +10,8 @@
       "includeFiles": "dist/public/**"
     }
   },
-  "crons": [{ "path": "/api/maintenance", "schedule": "15 4 * * *" }],
+  "crons": [{ "path": "/api/maintenance", "schedule": "15 4 * * *" },
+    { "path": "/api/search-console-sync", "schedule": "10 12 * * *" }],
   "redirects": [
     {
       "source": "/:path(.*)",

@@ -196,7 +196,6 @@ async function getGoogleAccessToken(serviceAccountJson: string): Promise<string>
     credentials,
     scopes: [
       "https://www.googleapis.com/auth/webmasters.readonly",
-      "https://www.googleapis.com/auth/webmasters",
     ],
   });
   const client = await auth.getClient();

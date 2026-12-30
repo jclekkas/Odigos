@@ -75,7 +75,26 @@ async function buildAll() {
   });
 }
 
-buildAll().catch((err) => {
+// Bootstrap an empty report once on the production host. Later refreshes use
+// the protected daily cron. Analytics failure must never block a site release.
+async function bootstrapSearchConsole() {
+  if (process.env.VERCEL_ENV !== "production" || !process.env.CRON_SECRET ||
+      !process.env.GOOGLE_SERVICE_ACCOUNT_JSON || !process.env.DATABASE_URL) return;
+  const {pool} = await import("../server/db.js");
+  try {
+    if ((await pool.query("SELECT 1 FROM public.gsc_reports LIMIT 1")).rowCount) return;
+    const {refreshSearchConsole} = await import("../server/jobs/searchConsole.js");
+    await refreshSearchConsole();
+    console.log("Search Console report initialized");
+  } catch (err) {
+    const status = (err as {response?:{status?:number}})?.response?.status;
+    console.warn("Search Console bootstrap unavailable",status ?? "check property or configuration");
+  } finally {
+    await pool.end();
+  }
+}
+
+buildAll().then(bootstrapSearchConsole).catch((err) => {
   console.error(err);
   process.exit(1);
 });

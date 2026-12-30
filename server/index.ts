@@ -407,6 +407,19 @@ function hasValidAdminKey(req: Request): boolean {
 }
 
 // Vercel does not keep the standalone process timers alive between requests.
+app.get("/api/search-console-sync", async (req,res) => {
+  const secret = process.env.CRON_SECRET;
+  if (!secret || req.headers.authorization !== `Bearer ${secret}`) return res.sendStatus(401);
+  res.setHeader("Cache-Control", "no-store");
+  try {
+    const { refreshSearchConsole } = await import("./jobs/searchConsole.js");
+    await refreshSearchConsole();
+    return res.sendStatus(204);
+  } catch {
+    return res.sendStatus(503);
+  }
+});
+
 app.get("/api/maintenance", async (req, res) => {
   const secret = process.env.CRON_SECRET;
   if (!secret || req.headers.authorization !== `Bearer ${secret}`) {
