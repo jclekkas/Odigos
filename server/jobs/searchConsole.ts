@@ -1,4 +1,5 @@
-import { pool } from "../db.js";
+import {readFileSync} from "node:fs";
+import {pool} from "../db.js";
 
 const sites = ["https://odigosauto.com/", "sc-domain:odigosauto.com"];
 const limit = 25000;
@@ -11,7 +12,7 @@ export function dates(now: Date) {
   }).formatToParts(now);
   const day = ["year","month","day"].map(k=>parts.find(p=>p.type===k)!.value).join("-");
   const ago = (n:number) => new Date(Date.parse(day)-n*86400000).toISOString().slice(0,10);
-  return {startDate:ago(45),endDate:ago(1)};
+  return {startDate:ago(60),endDate:ago(1)};
 }
 
 export function compact(report: Report, keywords: boolean) {
@@ -49,21 +50,65 @@ export async function refreshSearchConsole() {
     const totals = await read(["date"]);
     if ([403,404].includes(totals.status)) continue;
     if (!totals.ok) throw new Error("Search totals unavailable");
-    const terms = await read(["date","query"]);
+    const [terms, ...extras] = await Promise.all([
+      read(["date","query"]), ...dimensions.map(d=>read(["date",...d]).catch(()=>null))
+    ]);
     if (!terms.ok) throw new Error("Search keywords unavailable");
     const daily: Report = await totals.json();
     const keywords: Report = await terms.json();
+    const breakdowns:Record<string,unknown> = {};
+    for (const [index,response] of extras.entries()) {
+      if (!response?.ok) continue;
+      const report: Report = await response.json();
+      const fields = dimensions[index];
+      breakdowns[fields.join("_")] = {
+        limited: (report.rows?.length ?? 0) >= limit,
+        rows: (report.rows ?? []).flatMap(row => {
+          const clean = compact({rows:[row]},fields[0]==="query")[0];
+          if (!clean) return [];
+          return [{...clean,...Object.fromEntries(fields.map((field,i) =>
+            [field,field==="page" ? new URL(row.keys[i+1]).pathname : row.keys[i+1]]))}];
+        }),
+      };
+    }
     const partial = daily.metadata?.first_incomplete_date ?? daily.metadata?.firstIncompleteDate ?? null;
     // Replace a snapshot atomically only after both reports succeeded. Refresh provisional days.
     await pool.query(`INSERT INTO public.gsc_reports
-      (property,start_day,end_day,incomplete_from,daily,keywords,limited)
-      VALUES ($1,$2,$3,$4,$5,$6,$7)
+      (property,start_day,end_day,incomplete_from,daily,keywords,limited,breakdowns)
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
       ON CONFLICT(property) DO UPDATE SET start_day=excluded.start_day,end_day=excluded.end_day,
       incomplete_from=excluded.incomplete_from,daily=excluded.daily,keywords=excluded.keywords,
-      limited=excluded.limited,fetched_at=now()`,
+      limited=excluded.limited,breakdowns=excluded.breakdowns,fetched_at=now()`,
       [property,range.startDate,range.endDate,partial,JSON.stringify(compact(daily,false)),
-       JSON.stringify(compact(keywords,true)),(keywords.rows?.length ?? 0)>=limit]);
+       JSON.stringify(compact(keywords,true)),(keywords.rows?.length ?? 0)>=limit, JSON.stringify(breakdowns)]);
+    await inspectBatch(token,property);
     return;
   }
   throw new Error("Property permission unavailable");
+}
+
+const dimensions = [["query","page"],["page"],["device"],["country"]];
+
+async function inspectBatch(token:string,property:string) {
+  const xml=readFileSync("dist/public/sitemap.xml","utf8");
+  const urls = Array.from(xml.matchAll(/<loc>https:\/\/odigosauto\.com(\/[^<]*)<\/loc>/g),m=>m[1]);
+  const priority = ["/","/calculate-out-the-door-price","/car-dealer-fees-explained","/car-dealer-fees-texas","/buyers-order-checker","/used-car-dealer-fees","/car-dealer-fees-hawaii","/glossary"];
+  const paths = [...new Set([...priority,...urls])].filter(p=>urls.includes(p));
+  const last = await pool.query("SELECT page FROM public.gsc_index_checks ORDER BY inspected_at");
+  const previous = last.rows.map(row=>row.page as string);
+  const batch = [...paths.filter(p=>!previous.includes(p)),...previous.filter(p=>paths.includes(p))].slice(0,8);
+  // One failed inspection must not discard the other results.
+  await Promise.allSettled(batch.map(async page=>{
+    const response = await fetch("https://searchconsole.googleapis.com/v1/urlInspection/index:inspect",{
+      method:"POST",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},
+      body:JSON.stringify({siteUrl:property,inspectionUrl:"https://odigosauto.com"+page,languageCode:"en-US"}),
+      signal:AbortSignal.timeout(6000),
+    });
+    if (!response.ok) return;
+    const status=(await response.json()).inspectionResult?.indexStatusResult;
+    if (!status?.verdict) return;
+    await pool.query(`INSERT INTO public.gsc_index_checks(page,verdict,coverage) VALUES ($1,$2,$3)
+      ON CONFLICT(page) DO UPDATE SET verdict=excluded.verdict,coverage=excluded.coverage,inspected_at=now()`,
+      [page,status.verdict,status.coverageState ?? null]);
+  }));
 }

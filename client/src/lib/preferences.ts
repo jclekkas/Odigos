@@ -10,7 +10,7 @@ export function savePreference(accept: boolean) {
   fallback = accept ? "accepted" : "declined";
   try { localStorage.setItem(preferenceKey, fallback); } catch { /* Applies for this visit */ }
   if (!accept) {
-    try { sessionStorage.removeItem("odigos_session_id"); } catch { /* Storage unavailable */ }
+    try { sessionStorage.removeItem("odigos_session_id"); sessionStorage.removeItem("odigos_search_until"); } catch { /* Storage unavailable */ }
   }
   window.dispatchEvent(new Event("odigos:metrics"));
 }

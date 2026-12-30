@@ -662,6 +662,7 @@ async function ensureAppSchema(): Promise<void> {
   PRIMARY KEY(day,engine,page)
 )`);
     await db.execute(sql`ALTER TABLE public.quote_attempts ADD COLUMN IF NOT EXISTS elapsed_ms integer`);
+    await db.execute(sql`ALTER TABLE public.quote_attempts ADD COLUMN IF NOT EXISTS organic boolean`);
     await db.execute(sql`CREATE TABLE IF NOT EXISTS public.buyer_activity_daily (
   day date NOT NULL,
   action text NOT NULL,

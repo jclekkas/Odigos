@@ -482,7 +482,7 @@ export const STATE_FEES: Record<string, StateFeeData> = {
     capNote:
       "Florida does not have a verified documentation-fee cap in this file. A stored note may say dealers set the fee, but that is not a legal finding that no cap exists. Unverified reports mention documentation fees around $500–$1,000. That range is not a market standard. Compare itemized out-the-door quotes instead of treating one line as legal or illegal.",
     salesTaxNote:
-      "Florida's base state sales tax on vehicles is 6%, but counties add their own discretionary surtax. The combined rate varies by county — Miami-Dade is 7%, Broward is 7%, Orange County (Orlando) is 6.5%, and some rural counties stay at 6%. The tax is applied to the full sale price of the vehicle.",
+      "Florida applies 6% state tax on a standard taxable vehicle sale. Confirm the county surtax rate separately. It generally applies only to the first $5,000.",
     registrationNote:
       "Florida registration fees include a base registration fee that varies by vehicle weight, plus a title fee. Registration for a standard passenger vehicle typically runs $200–$400 for the first year, depending on the vehicle and county. There's also a temporary tag fee if you take the vehicle home before permanent plates arrive.",
     introAngle:
@@ -610,15 +610,15 @@ export const STATE_FEES: Record<string, StateFeeData> = {
     capNote:
       "Hawaii does not have a verified documentation-fee cap in this file. A stored note may say dealers set the fee, but that is not a legal finding that no cap exists. Unverified reports mention documentation fees around $150–$350. That range is not a market standard. Compare itemized out-the-door quotes instead of treating one line as legal or illegal.",
     salesTaxNote:
-      "Hawaii applies a General Excise Tax (GET) of 4% on vehicle sales, plus a 0.5% county surcharge in most counties. Unlike a traditional sales tax, GET is a tax on the seller's gross income — but it is effectively passed to the buyer. Private-party purchases are generally exempt. A luxury vehicle surcharge of 50% of applicable taxes applies to higher-priced vehicles.",
+      "GET is imposed on the seller. Ask whether it is included in the price or added separately. Check the county and transaction date before applying a pass-on.",
     registrationNote:
-      "Hawaii registration includes a $46 state fee plus a county-level weight tax that typically ranges $100–$300 depending on the county and vehicle weight. Title fee is $10.",
+      "Ask the county for the title, weight and registration breakdown. Confirm which island delivery and shipping costs are included.",
     introAngle:
-      "Hawaii's island location creates a unique vehicle market — inventory is limited, prices tend to be higher than on the mainland, and registration costs are structured differently. The General Excise Tax on vehicle sales, while similar to a sales tax in effect, is technically a business receipts tax. A luxury vehicle surcharge adds an additional cost for higher-priced vehicles. Doc fees are without a verified cap on file but tend to be lower than many mainland states.",
+      "Compare matching vehicles delivered to the same island. A mainland price without shipping is an incomplete comparison.",
     snippetAnswer:
-      "Hawaii does not have a verified documentation-fee cap in this file. A stored note may say dealers set the fee, but that is not a legal finding that no cap exists. Unverified reports mention documentation fees around $150–$350. That range is not a market standard. The General Excise Tax is 4% base plus a 0.5% county surcharge. A luxury vehicle surcharge adds 50% to applicable taxes for higher-priced vehicles. Vehicle prices and registration costs tend to be higher than on the mainland.",
+      "Compare the full delivered price, including freight, registration and any separate GET pass-on. This guide has no verified Hawaii documentation fee ceiling.",
     watchFor: [
-      "Luxury vehicle surcharge: Hawaii adds a 50% surcharge to the applicable taxes on luxury vehicles. If your vehicle qualifies, factor this into your OTD estimate.",
+      "Shipping: ask whether the price already includes destination and inter-island transport.",
       "GET passed through to buyer: while the GET is technically a seller's tax, it is routinely passed to buyers as part of the purchase price. Confirm how the dealer is handling this in the quote.",
       "Limited inventory and pricing: Hawaii's island market means fewer alternatives if you don't like a dealer's terms. Compare quotes across dealers on each island before committing.",
     ],
@@ -633,11 +633,11 @@ export const STATE_FEES: Record<string, StateFeeData> = {
       "https://caredge.com/guides/car-dealer-doc-fee-by-state",
     ],
     specialNotes:
-      "Luxury vehicle surcharge: 50% of applicable taxes (new legislation).",
+      "Compare transport charges separately from registration and taxes.",
     dealerMessage:
       "Hi — I'm interested in a vehicle at your dealership and would like to confirm the full out-the-door price before visiting. Could you please send me an itemized breakdown showing the vehicle sale price, documentation fee, all additional dealer fees, Hawaii General Excise Tax plus county surcharge, any luxury vehicle surcharge, title fee, and registration/weight tax costs? I'd like to see the complete total. Thank you.",
     lastVerified: "2026-03",
-    buyerTip: "Hawaii's luxury vehicle surcharge adds 50% to the applicable taxes on higher-priced vehicles. Because Hawaii's inventory is limited by island geography, prices for many popular models already run higher than on the mainland. These two factors compound: you're paying above-average prices and a tax premium on top. If you're considering shipping a vehicle from the mainland, get a full cost analysis including shipping, registration, and any import fees before comparing it to an in-state OTD quote.",
+    buyerTip: "Ask for the delivered total including any GET pass-on before comparing mainland quotes.",
   },
 
   idaho: {
@@ -2077,7 +2077,7 @@ export const STATE_FEES: Record<string, StateFeeData> = {
     capNote:
       "Texas Finance Code § 348.006 does not set a hard dollar cap. The documentary fee must be a reasonable amount the parties agree to. A bulletin in this file says a fee of $225 or less needs no OCCC filing, and a higher fee can be charged only after the dealer files a notice and a cost analysis. A fee above $225 is not automatically illegal. Unverified reports mention documentation fees around $150–$225. That range is not a market standard. Compare the itemized out-the-door price. A lower documentation fee with a higher vehicle price is not automatically a better deal.",
     salesTaxNote:
-      "Texas charges a flat 6.25% state motor vehicle sales tax. Local add-ons are limited, so buyers across the state generally see the same effective rate. The tax is calculated on the full purchase price of the vehicle.",
+      "For a standard Texas dealer sale, calculate 6.25% after a qualifying trade-in allowance. Confirm which additional items are taxable.",
     registrationNote:
       "Texas registration fees are primarily made up of a base registration fee (around $50–$65 depending on county) plus county-specific fees. New vehicle registration is generally straightforward by national standards, though some counties add local assessments. Electric vehicles pay a $400 first-time EV fee plus $200 annually.",
     introAngle:

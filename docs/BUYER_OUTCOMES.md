@@ -23,6 +23,12 @@ In public.quote_attempts, elapsed_ms measures browser time between the latest su
 
 ## Google Search Console
 
-The protected daily search-console-sync job reads Google Web Search for the previous 45 Pacific dates through yesterday. It uses the existing service account with webmasters.readonly access. Apply migration 0007 and configure GOOGLE_SERVICE_ACCOUNT_JSON, DATABASE_URL and CRON_SECRET on the host. The production build initializes an empty report. Keep credentials server-side.
+The protected daily search-console-sync job reads Google Web Search for the previous 60 Pacific dates through yesterday. It uses the existing service account with webmasters.readonly access. Apply migrations 0007 and 0008 and configure GOOGLE_SERVICE_ACCOUNT_JSON, DATABASE_URL and CRON_SECRET on the host. The production build initializes an empty report. Keep credentials server-side.
 
 Use the newest public.gsc_reports row only. Check fetched_at, start_day, end_day, incomplete_from and limited. Expand daily and keywords separately with jsonb_to_recordset, using day date, clicks bigint, impressions bigint, position numeric and, for keywords, query text. Filter dates before grouping. Sum clicks and impressions. Calculate CTR from totals and weight position by impressions. Google may omit queries for privacy or limit rows. Additional identifier filtering applies. Never calculate site totals by adding keyword rows. Google counts clicks on Pacific dates independently of opt-in referral events on UTC dates.
+
+The breakdowns column contains independent page, query_page, device and country reports. Use each rows array separately. Check limited on each report and treat absent reports as unavailable. Never add dimensions together. The daily job inspects up to eight sitemap URLs per run, prioritizing uninspected pages and then the oldest checks. In public.gsc_index_checks, PASS is the indexed count among inspected pages only. A page can be live before Google indexes it.
+
+For estimated organic completions filter public.quote_attempts by completed AND organic IS TRUE. The browser records the source on a consenting attempt within 30 minutes of a recognized referral in the same tab. A retry is still one attempt. This attribution began during launch day and cannot be reconstructed for older events.
+
+For the first 30 days, compare with 200 impressions, 5 Google clicks, 25 distinct visible queries, 3 nonbrand queries with weighted average position 1–20, and 2 estimated organic completions. The 90-day benchmarks are 1,500 monthly impressions, 50 monthly clicks, 100 visible queries, 15 nonbrand top-20 queries and 15 organic completions per month.

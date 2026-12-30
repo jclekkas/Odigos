@@ -8,6 +8,7 @@ import { faqPageSchema } from "@/lib/jsonld";
 import ArticleLayout from "@/components/ArticleLayout";
 import ArticleCta from "@/components/ArticleCta";
 import NotFound from "@/pages/not-found";
+import { checks } from "@/data/feeChecks";
 import { STATE_FEES } from "@/data/stateFees";
 import SourceCitation from "@/components/SourceCitation";
 
@@ -17,6 +18,7 @@ export default function CarDealerFeesState() {
     .replace(/^\/car-dealer-fees-/, "")
     .split(/[?#]/)[0];
   const data = STATE_FEES[stateSlug];
+  const check=checks[stateSlug];
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -85,6 +87,13 @@ export default function CarDealerFeesState() {
         <p className="text-sm text-muted-foreground">{data.snippetAnswer} <SourceCitation sources={data.sources} lastVerified={data.lastVerified} /></p>
       </div>
 
+      {check && <section className="mb-8 space-y-4">
+        <h2 className="text-2xl font-semibold">{check.title}</h2>
+        <p>{check.example}</p>
+        <blockquote className="border-l-2 pl-4">{check.ask}</blockquote>
+        <p className="text-sm">Sources checked Dec 30, 2026 · {check.sources.map(url=><a key={url} className="mr-3 underline" href={url}>{new URL(url).hostname}</a>)}</p>
+        <Link className="inline-flex underline font-medium py-2" href={"/calculate-out-the-door-price?state="+stateSlug}>Calculate a {data.name} out-the-door price</Link>
+      </section>}
       <div className="prose prose-lg dark:prose-invert max-w-none">
         <p className="text-lg text-muted-foreground">{data.introAngle}</p>
 

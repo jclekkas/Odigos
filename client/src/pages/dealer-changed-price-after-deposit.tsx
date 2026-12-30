@@ -131,7 +131,7 @@ export default function DealerChangedPriceAfterDeposit() {
               </li>
               <li className="flex items-start gap-2">
                 <span className="text-muted-foreground">•</span>
-                <span>The <a href="https://www.ftc.gov/legal-library/browse/rules/motor-vehicle-dealers-trade-regulation-rule-combating-auto-retail-scams-cars-rule" target="_blank" rel="noopener" className="underline text-foreground">FTC's CARS Rule</a> requires dealers to disclose the full offering price and prohibits bait-and-switch tactics. If a dealer advertised one price and is now quoting another, this may apply.</span>
+                <span>Save the advertisement and the original written total so you can identify exactly which condition changed.</span>
               </li>
             </ul>
 

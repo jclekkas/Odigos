@@ -48,7 +48,9 @@ export function serveStatic(app: Express) {
     );
   }
 
-  const prerenderedRoutes = discoverPrerenderedRoutes(distPath);
+  const snapshot = path.join(distPath,"rendered-pages.json");
+  const pages: Record<string,string> = fs.existsSync(snapshot) ? JSON.parse(fs.readFileSync(snapshot,"utf8")) : {};
+  const prerenderedRoutes = new Set([...discoverPrerenderedRoutes(distPath), ...Object.keys(pages)]);
   console.log(`Discovered ${prerenderedRoutes.size} prerendered routes`);
 
   app.use((req, res, next) => {
@@ -106,6 +108,11 @@ export function serveStatic(app: Express) {
 
     // Serve prerendered HTML if available
     if (prerenderedRoutes.has(normalized)) {
+      if (Object.prototype.hasOwnProperty.call(pages,normalized)) {
+        const html = fs.readFileSync(path.join(distPath,"_shell.html"),"utf8")
+          .replace('<div id="root"></div>', () => '<div id="root">'+pages[normalized]+'</div>');
+        return res.type("html").send(injectNonce(injectSeoMeta(html,normalized),res));
+      }
       const prerenderedFile = path.join(distPath, normalized, "index.html");
       let html = fs.readFileSync(prerenderedFile, "utf-8");
       html = injectSeoMeta(html, normalized);

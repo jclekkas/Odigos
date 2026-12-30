@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "wouter";
 import { Helmet } from "react-helmet-async";
 import { setSeoMeta, buildCanonical } from "@/lib/seo";
@@ -7,6 +7,8 @@ import ArticleCta from "@/components/ArticleCta";
 import { glossaryTerms } from "@/data/glossary-terms";
 
 export default function Glossary() {
+  const [filter,setFilter]=useState("");
+  const results=glossaryTerms.filter(t=>(t.term+" "+t.shortDefinition+" "+t.slug).toLowerCase().includes(filter.trim().toLowerCase()));
   useEffect(() => {
     setSeoMeta({
       title: "Car Buying Glossary: Dealer Fees & Lease Terms Explained | Odigos",
@@ -45,8 +47,12 @@ export default function Glossary() {
           Have a dealer quote with terms you don't recognize? <Link href="/analyze" className="underline text-foreground">Paste it here</Link> and we'll explain everything.
         </p>
 
+        <label className="block font-medium">Find a fee or abbreviation
+          <input type="search" className="block w-full rounded-md bg-background border px-3 py-2 mt-2 text-base" placeholder="Try PTA, doc fee or deputy" value={filter} onChange={e=>setFilter(e.target.value)}/>
+        </label>
+        <p role="status" className="text-sm">{results.length ? results.length+" matching terms" : "No match. Try a shorter label or ask for the full name."}</p>
         <div className="space-y-8 mt-8">
-          {glossaryTerms.map((term) => (
+          {results.map((term) => (
             <div key={term.slug} id={term.slug} className="scroll-mt-24">
               <h2 className="text-xl font-semibold mb-2 text-foreground">
                 <Link href={`/glossary/${term.slug}`} className="hover:underline">

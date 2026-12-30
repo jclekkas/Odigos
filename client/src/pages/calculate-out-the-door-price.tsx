@@ -30,8 +30,8 @@ export default function CalculateOutTheDoorPrice() {
   useEffect(() => {
     trackPageView("/calculate-out-the-door-price");
     setSeoMeta({
-      title: "OTD Price Calculator: Estimate Your True Out-the-Door Cost",
-      description: "Calculate your real out-the-door price before visiting the dealer. Paste your quote and see taxes, fees, and hidden charges broken down line by line.",
+      title: "Car Dealer Fees & Taxes Calculator by State | Odigos",
+      description: "Estimate your out-the-door price with dealer fees, sales tax, registration and add-ons. Compare the total with your written quote. No signup required.",
       path: "/calculate-out-the-door-price",
     });
   }, []);
@@ -54,12 +54,12 @@ export default function CalculateOutTheDoorPrice() {
   };
 
   return (
-    <ArticleLayout title="How to Calculate Out-the-Door Price on a Car">
+    <ArticleLayout title="Car dealer fees and taxes calculator">
       <Helmet>
-        <script type="application/ld+json">{JSON.stringify(articleSchema({ title: "OTD Price Calculator: Estimate Your True Out-the-Door Cost", description: "Calculate your real out-the-door price before visiting the dealer. Paste your quote and see taxes, fees, and hidden charges broken down line by line.", path: "/calculate-out-the-door-price" }))}</script>
+        <script type="application/ld+json">{JSON.stringify(articleSchema({ title: "Car Dealer Fees & Taxes Calculator by State | Odigos", description: "Estimate your out-the-door price with dealer fees, sales tax, registration and add-ons. Compare the total with your written quote. No signup required.", path: "/calculate-out-the-door-price" }))}</script>
       </Helmet>
           <h1 className="text-3xl md:text-4xl font-bold tracking-tight mb-6 leading-tight" data-testid="text-calc-otd-headline">
-            How to Calculate Out-the-Door Price on a Car
+            Car dealer fees and taxes calculator
           </h1>
           <QuoteWorksheet />
           <Link className="underline" href="/buyers-order-checker">Compare the agreed price with your final buyer’s order</Link>
@@ -74,7 +74,7 @@ export default function CalculateOutTheDoorPrice() {
                 Have a written quote? Check for missing charges or a total that does not add up.
               </p>
               <Button asChild variant="cta" className="font-semibold">
-                <Link href="/analyze">Calculate My OTD Price</Link>
+                <Link href="/analyze">Check my dealer quote</Link>
               </Button>
             </div>
 
@@ -249,7 +249,7 @@ export default function CalculateOutTheDoorPrice() {
             </p>
             <Link href="/analyze">
               <Button variant="cta" size="lg">
-                Calculate My OTD Price
+                Check my dealer quote
               </Button>
             </Link>
           </div>

@@ -76,6 +76,7 @@ function ScrollToTop() {
   return null;
 }
 
+import UsedFees from "@/pages/used-car-dealer-fees";
 function Router() {
   return (
     <>
@@ -83,6 +84,7 @@ function Router() {
       <Switch>
       <Route path="/" component={Landing} />
       <Route path="/analyze"><Analyze /></Route>
+      <Route path="/used-car-dealer-fees" component={UsedFees} />
       <Route path="/out-the-door-price" component={OutTheDoorPrice} />
       <Route path="/monthly-payment-trap" component={MonthlyPaymentTrap} />
       <Route path="/is-this-a-good-car-deal" component={IsThisAGoodCarDeal} />

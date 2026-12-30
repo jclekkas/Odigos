@@ -1,7 +1,7 @@
 import { expect,it } from "vitest";
 import { compact,dates } from "../../server/jobs/searchConsole";
 it("uses closed Pacific calendar days across daylight saving changes",()=>{
-  expect(dates(new Date("2027-01-29T12:10:00Z"))).toEqual({startDate:"2026-12-15",endDate:"2027-01-28"});
+  expect(dates(new Date("2027-01-29T12:10:00Z"))).toEqual({startDate:"2026-11-30",endDate:"2027-01-28"});
   expect(dates(new Date("2026-03-09T06:00:00Z")).endDate).toBe("2026-03-07");
 });
 it("preserves aggregate positions and omits personal identifiers",()=>{

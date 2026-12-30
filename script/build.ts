@@ -35,14 +35,7 @@ async function buildAll() {
   console.log("building client...");
   await viteBuild();
 
-  console.log("prerendering SEO routes (skipped if Chromium unavailable)...");
-  try {
-    execSync("node scripts/prerender.mjs", { stdio: "inherit" });
-  } catch (err) {
-    console.warn(
-      "Prerender skipped (Chromium not available). Server-side meta injection will handle SEO metadata.",
-    );
-  }
+  execSync("node scripts/prerender.mjs", { stdio: "inherit" });
 
   // Rename the SPA shell so Vercel doesn't serve it as a static directory
   // index for `/`, which would bypass server-side meta injection. The Express
@@ -82,7 +75,7 @@ async function bootstrapSearchConsole() {
       !process.env.GOOGLE_SERVICE_ACCOUNT_JSON || !process.env.DATABASE_URL) return;
   const {pool} = await import("../server/db.js");
   try {
-    if ((await pool.query("SELECT 1 FROM public.gsc_reports LIMIT 1")).rowCount) return;
+    if ((await pool.query("SELECT 1 FROM public.gsc_reports WHERE breakdowns IS NOT NULL LIMIT 1")).rowCount) return;
     const {refreshSearchConsole} = await import("../server/jobs/searchConsole.js");
     await refreshSearchConsole();
     console.log("Search Console report initialized");

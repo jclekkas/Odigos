@@ -1,3 +1,4 @@
+import { organicArrival } from "./searchEntry";
 import { allowsMetrics } from "./preferences";
 import { isSyntheticSubmission } from "@shared/syntheticSubmission";
 
@@ -18,6 +19,6 @@ export function journey(step: "started"|"submitted"|"completed"|"failed", quote:
   const elapsedMs = step === "completed" && submittedAt !== undefined
     ? Math.round(performance.now() - submittedAt) : undefined;
   void fetch("/api/quote-journey",{method:"POST",keepalive:true,headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({attempt,step,elapsedMs})}).catch(()=>{});
+    body:JSON.stringify({attempt,step,elapsedMs,...(organicArrival()?{organic:true}:{})})}).catch(()=>{});
   if (step==="completed") resetJourney();
 }

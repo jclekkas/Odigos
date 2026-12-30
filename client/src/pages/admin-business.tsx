@@ -1185,7 +1185,7 @@ function FeedbackAccuracyPanel({ adminKey }: { adminKey: string }) {
         <p className="text-sm text-muted-foreground">Opted-in attempts only. Starts require entered text. After 30 minutes without a result or error we infer abandonment. Later completion corrects it. Page views and actions below count individual events.</p>
         {data.search && <details>
           <summary className="font-medium cursor-pointer">Estimated organic search arrivals · {data.search.reduce((n,row)=>n+row.visits,0)}</summary>
-          <p className="text-sm text-muted-foreground">Opted-in arrivals with a recognized search referrer. Excludes known ad tags. Not unique users, impressions or rankings.</p>
+          <p className="text-sm text-muted-foreground">Completed checks following an estimated search arrival in the same tab within 30 minutes · {data.buyer.organic_completions}. Opted-in arrivals with a recognized search referrer. Excludes known ad tags. Not unique users, impressions or rankings.</p>
           <table className="w-full text-sm text-left"><thead><tr><th>Engine</th><th>Landing page</th><th>Arrivals</th></tr></thead>
           <tbody>{data.search.map(row=><tr key={row.engine+row.page}><td>{row.engine}</td><td className="break-all">{row.page}</td><td>{row.visits}</td></tr>)}</tbody></table>
         </details>}

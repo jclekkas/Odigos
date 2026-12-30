@@ -49,6 +49,12 @@ export default function DealerAddedFeesAfterAgreement() {
           <h1 className="text-3xl md:text-4xl font-bold tracking-tight mb-6 leading-tight" data-testid="text-dealer-added-fees-headline">
             Dealer Added Fees After Agreement? What to Do Next
           </h1>
+          <section className="my-6 space-y-3 rounded-lg border p-5">
+            <h2 className="text-xl font-semibold">A protection package appeared on the final order</h2>
+            <p>Suppose you agreed to $33,735 and now see $35,230 with the same tax and registration. The $1,495 increase matches the protection package. Check whether the selling price or financing also changed.</p>
+            <blockquote className="pl-4 border-l-2">I did not request this package. Please send the revised order without it, showing the updated tax and total before financing.</blockquote>
+            <Link className="underline" href="/buyers-order-checker">Check the difference line by line</Link>
+          </section>
 
           <div className="prose prose-lg dark:prose-invert max-w-none">
             <p className="text-lg text-muted-foreground">

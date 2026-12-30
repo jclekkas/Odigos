@@ -141,7 +141,7 @@ export default function AreDealerAddOnsRequiredByLaw() {
         </p>
 
         <p className="text-lg text-muted-foreground">
-          In 2024, the FTC finalized the CARS Rule (Combating Auto Retail Scams), which imposes new requirements on dealers regarding price disclosure and add-on transparency. While enforcement timelines vary, the direction of regulation is toward greater transparency — not less.
+          Ask the dealer to point to the signed line authorizing each product and provide a copy for your records.
         </p>
 
         <h2 className="text-2xl font-semibold text-foreground">How dealers make optional charges sound mandatory</h2>

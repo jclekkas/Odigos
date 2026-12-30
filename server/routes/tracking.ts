@@ -39,11 +39,11 @@ export function registerTrackingRoutes(app: Express): void {
       const {db} = await import("../db.js");
       const {sql} = await import("drizzle-orm");
       await db.execute(sql`
-        INSERT INTO public.quote_attempts AS a(attempt,submitted,completed,failed,elapsed_ms)
-        VALUES (${attempt},${step!=="started"},${step==="completed"},${step==="failed"},${duration})
+        INSERT INTO public.quote_attempts AS a(attempt,submitted,completed,failed,elapsed_ms,organic)
+        VALUES (${attempt},${step!=="started"},${step==="completed"},${step==="failed"},${duration},${req.body.organic === true})
         ON CONFLICT(attempt) DO UPDATE SET submitted=a.submitted OR excluded.submitted,
           completed=a.completed OR excluded.completed, failed=a.failed OR excluded.failed,
-          elapsed_ms=coalesce(a.elapsed_ms,excluded.elapsed_ms)
+          elapsed_ms=coalesce(a.elapsed_ms,excluded.elapsed_ms), organic=a.organic OR excluded.organic
       `);
       res.sendStatus(204);
     } catch { res.sendStatus(503); }

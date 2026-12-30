@@ -9,6 +9,8 @@ export default function Landing(){
         {[
           ["/calculate-out-the-door-price","Calculate the out-the-door price","Add up tax, fees and extras in your browser."],
           ["/buyers-order-checker","Check your buyer’s order","Find changes between the quote and the final paperwork."],
+          ["/used-car-dealer-fees","Compare used-car fees","See why the lower advertised price can cost more."],
+          ["/glossary","Look up a charge","Find the meaning of PTA, processing and other labels."],
           ["/how-to-compare-car-deals","Compare two car deals","Separate price differences from financing terms."],
           ["/car-dealer-fees-by-state","Check dealer fees by state","See which documentation fee limits have a source."],
         ].map(([href,label,detail])=><Link key={href} href={href} className="border-t py-5 group">

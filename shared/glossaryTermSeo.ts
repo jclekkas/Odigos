@@ -14,6 +14,9 @@ export interface GlossaryTermSeo {
 }
 
 export const GLOSSARY_TERMS_SEO: GlossaryTermSeo[] = [
+  {"slug": "texas-deputy-fee", "seoTitle": "Texas deputy fee explained | Odigos", "seoDescription": "A Texas dealer may be referring to a title or registration service performed by a deputy authorized by the county tax office."},
+  {"slug": "pta-fee", "seoTitle": "PTA fee on a dealer quote explained | Odigos", "seoDescription": "PTA alone does not identify the recipient, service or legal basis of a charge. Ask the dealership to spell it out."},
+  {"slug": "proc-doc-fee", "seoTitle": "PROC/DOC fee explained | Odigos", "seoDescription": "A combined processing or documentation label for dealer paperwork. Ask whether a second processing line pays for the same work."},
   {
     slug: "junk-fee",
     seoTitle: "What Is a Junk Fee? Car Dealer Junk Fees Explained | Odigos",

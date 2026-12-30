@@ -21,6 +21,10 @@ const SEO_MAP: Record<string, PageSeoMeta> = {
     title: "Free Dealer Quote Checker | Open-Source Car Buying Tool | Odigos",
     description: "Check a car dealer quote for missing fees, math errors and verified state fee caps. Compare offers and draft a reply for free. No account or dealer referrals.",
   },
+  "/used-car-dealer-fees": {
+    title:"How Much Are Used Car Dealer Fees? Two Quotes Compared | Odigos",
+    description:"Compare two used car quotes line by line. Separate reconditioning, documentation, add-ons and tax, then ask for a revised buyer’s order.",
+  },
   "/buyers-order-checker": {
     title: "Buyer’s Order Checker | Compare Final Car Paperwork | Odigos",
     description: "Compare the agreed car price with the buyer’s order, line by line. Spot added fees, changed totals and missing charges in a free, browser-only worksheet.",
@@ -68,9 +72,9 @@ const SEO_MAP: Record<string, PageSeoMeta> = {
       "Full list of dealer add-ons with verdict on each: VIN etching, nitrogen tires, paint protection & more. Know what to refuse before you sign.",
   },
   "/calculate-out-the-door-price": {
-    title: "OTD Price Calculator: Estimate Your True Out-the-Door Cost",
+    title: "Car Dealer Fees & Taxes Calculator by State | Odigos",
     description:
-      "Calculate your real out-the-door price before visiting the dealer. Paste your quote and see taxes, fees, and hidden charges broken down line by line.",
+      "Estimate your out-the-door price with dealer fees, sales tax, registration and add-ons. Compare the total with your written quote. No signup required.",
   },
   "/dealer-wont-give-otd-price": {
     title: "Dealer Won't Give OTD Price? Here's Exactly What to Do",

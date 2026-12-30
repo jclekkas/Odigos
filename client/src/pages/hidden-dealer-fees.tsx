@@ -29,10 +29,10 @@ export default function HiddenDealerFees() {
 
       <div className="prose prose-lg dark:prose-invert max-w-none">
         <p className="text-lg text-muted-foreground">
-          The price a dealer advertises is rarely the price you pay. Between the sticker and the signed contract, buyers routinely encounter fees that weren't mentioned upfront — charges that range from reasonable to entirely fabricated. Some are revealed in the finance office. Others are buried in the fine print of a buyer's order. Most buyers miss 2–3 of these on their first quote.{" "}<SourceCitation sources={ARTICLE_SOURCES["car-dealer-fees-explained"].sources} lastVerified={ARTICLE_SOURCES["car-dealer-fees-explained"].lastVerified} />
+          The price a dealer advertises is rarely the price you pay. Between the sticker and the signed contract, buyers routinely encounter fees that weren't mentioned upfront — charges that range from reasonable to entirely fabricated. Some are revealed in the finance office. Others are buried in the fine print of a buyer's order.{" "}<SourceCitation sources={ARTICLE_SOURCES["car-dealer-fees-explained"].sources} lastVerified={ARTICLE_SOURCES["car-dealer-fees-explained"].lastVerified} />
         </p>
         <p className="text-muted-foreground">
-          Some of these fees exceed legal caps in certain states — and several are explicitly targeted by the FTC's 2024 CARS Rule. Knowing what to look for is the difference between overpaying and walking out with a fair deal.
+          Check state limits for the specific fee and ask for a separate price without any unwanted products.
         </p>
 
         <div className="rounded-lg border border-blue-600/20 bg-blue-600/5 p-5 mb-8">

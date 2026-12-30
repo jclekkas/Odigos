@@ -3,6 +3,7 @@ import { GLOSSARY_SLUGS } from "./glossaryTermSeo.js";
 export const STATIC_ROUTES: string[] = [
   "/",
   "/analyze",
+  "/used-car-dealer-fees",
   "/out-the-door-price",
   "/monthly-payment-trap",
   "/is-this-a-good-car-deal",

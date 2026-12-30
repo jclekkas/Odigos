@@ -275,6 +275,7 @@ export function registerBIRoutes(app: Express): void {
       const journey = await db.execute(sql`
 
         SELECT count(*)::int AS started,
+          count(*) FILTER (WHERE organic AND completed)::int AS organic_completions,
           count(elapsed_ms)::int AS timed,
           round((percentile_cont(0.5) within group (order by elapsed_ms) / 1000)::numeric,1) AS median_seconds,
           round((percentile_cont(0.9) within group (order by elapsed_ms) / 1000)::numeric,1) AS p90_seconds,
