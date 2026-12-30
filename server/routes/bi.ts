@@ -312,7 +312,26 @@ export function registerBIRoutes(app: Express): void {
         FROM public.deal_feedback f JOIN public.dealer_submissions d ON d.id=f.listing_id
         WHERE NOT d.exclude_from_metrics AND f.follow_up_completed_at >= (date_trunc('day',now() AT TIME ZONE 'UTC') AT TIME ZONE 'UTC') - interval '29 days'
       `);
-      res.json({ overallAgreementRate, byScoreColor, topDealers, search: search.rows, buyer: { ...journey.rows[0], ...activity.rows[0], ...outcomes.rows[0] } });
+      const paperwork = await db.execute(sql`
+        SELECT count(*) FILTER (WHERE true)::int AS paper_open,
+          count(*) FILTER (WHERE home)::int AS paper_home,
+          count(*) FILTER (WHERE home AND started)::int AS paper_home_start,
+          count(*) FILTER (WHERE home AND discrepancy IS NOT NULL)::int AS paper_home_done,
+          count(*) FILTER (WHERE started)::int AS paper_start,
+          count(*) FILTER (WHERE discrepancy IS NOT NULL)::int AS paper_done,
+          count(*) FILTER (WHERE discrepancy)::int AS paper_changed,
+          count(*) FILTER (WHERE useful)::int AS paper_helpful,
+          count(*) FILTER (WHERE NOT useful)::int AS paper_unhelpful,
+          count(*) FILTER (WHERE correction='yes')::int AS paper_fixed,
+          count(*) FILTER (WHERE correction='no')::int AS paper_unfixed,
+          count(*) FILTER (WHERE correction='pending')::int AS paper_pending
+        FROM public.paperwork_attempts WHERE started_at >= (date_trunc('day',now() AT TIME ZONE 'UTC') AT TIME ZONE 'UTC') - interval '29 days'
+      `);
+      const choices = await db.execute(sql`
+        SELECT count(commercial_opt_in_v1)::int AS choices, count(*) FILTER (WHERE commercial_opt_in_v1)::int AS contributors
+        FROM public.dealer_submissions WHERE NOT is_seeded AND NOT exclude_from_metrics AND submitted_at >= (now() AT TIME ZONE 'UTC')::date - 29
+      `);
+      res.json({ overallAgreementRate, byScoreColor, topDealers, search: search.rows, buyer: { ...paperwork.rows[0], ...choices.rows[0], ...journey.rows[0], ...activity.rows[0], ...outcomes.rows[0] } });
     } catch (e: unknown) {
       console.error("[bi] feedback-accuracy error:", getErrorMessage(e));
       res.status(500).json({ error: "Internal server error" });

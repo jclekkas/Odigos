@@ -41,7 +41,7 @@ export default function Legal() {
                 By using Odigos, you agree to use it only for lawful, personal purposes. Our analysis may be incomplete or incorrect — we make no guarantees of accuracy. We are not liable for decisions you make based on our output.
               </p>
               <p className="text-muted-foreground mb-3">
-                When you submit a quote, you grant us a license to use anonymized, aggregated signals derived from it (things like fee types and pricing patterns — not your personal details) to improve our dealer fee database and related products.
+                Commercial licensing of anonymized, aggregated pricing signals requires a separate opt-in for each quote. The checker works without it.
               </p>
               <p className="text-muted-foreground">
                 Full details:{" "}
@@ -118,7 +118,7 @@ export default function Legal() {
                 </li>
                 <li className="flex gap-2">
                   <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-muted-foreground flex-shrink-0" />
-                  <span><strong className="text-foreground">Right to opt out of sale</strong> — We do not sell personal data. Anonymized, aggregated derived signals may be used commercially, but these cannot identify you.</span>
+                  <span><strong className="text-foreground">Right to opt out of sale</strong> — We do not sell personal data. Anonymized, aggregated derived signals may be used commercially only with your opt-in, but these cannot identify you.</span>
                 </li>
               </ul>
               <p className="text-muted-foreground">

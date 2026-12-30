@@ -1721,13 +1721,8 @@ export default function Home({landing=false,children}: {landing?:boolean;childre
   const [summaryCopied, setSummaryCopied] = useState<"idle" | "success" | "failed">("idle");
   const [scorecardDownloading, setScorecardDownloading] = useState(false);
   const [showDoneState, setShowDoneState] = useState(false);
-  const [consentChecked, setConsentChecked] = useState(() => {
-    try {
-      return localStorage.getItem("odigos_upload_consent") === "accepted";
-    } catch {
-      return false;
-    }
-  });
+  const [consentChecked, setConsentChecked] = useState(false);
+  const [commercialOptIn, setCommercialOptIn] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const inputStartedRef = useRef(false);
@@ -2191,6 +2186,7 @@ export default function Home({landing=false,children}: {landing?:boolean;childre
       });
       tagFlow("analyze", "/api/analyze");
       const payload = {
+        commercialOptIn,
         dealerText: submission.dealerText,
         condition: data.condition,
         vehicle: data.vehicle || undefined,
@@ -2216,6 +2212,7 @@ export default function Home({landing=false,children}: {landing?:boolean;childre
       return response.json() as Promise<AnalysisResponseWithExtras>;
     },
     onSuccess: (data) => {
+      setCommercialOptIn(false);
       setResult(data);
       setShowDoneState(true);
       setTimeout(() => setShowDoneState(false), 1500);
@@ -2277,6 +2274,10 @@ export default function Home({landing=false,children}: {landing?:boolean;childre
     analyzeMutation.mutate(data);
   };
 
+  useEffect(() => {
+    const subscription = form.watch((_,{name}) => { if (name) setCommercialOptIn(false); });
+    return () => subscription.unsubscribe();
+  }, [form]);
   const hasQuote = Boolean(form.watch("dealerText")?.trim());
   const needsExtraction = !isMobile && inputTab !== "paste";
   return (
@@ -2291,7 +2292,10 @@ export default function Home({landing=false,children}: {landing?:boolean;childre
         <div className="pt-3 pb-1 sm:pt-8 sm:pb-5">
           <p className="text-sm text-muted-foreground mb-2">Free for car buyers · <a className="underline underline-offset-4" href="https://github.com/jclekkas/Odigos">Open source</a></p>
           <h1 className="text-[2rem] leading-[1.07] sm:text-5xl font-semibold tracking-[-0.04em] text-balance" data-testid={landing?"text-hero-headline":"text-analyzer-heading"}>Check your dealer quote before you sign.</h1>
-          <p className="mt-2 text-base sm:text-lg text-muted-foreground">Spot unexplained charges, check the math and get a reply you can edit.</p>
+          <p className="mt-2 text-base sm:text-lg text-muted-foreground">Check fees and math. Get a reply you can edit.</p>
+          <Link href={landing ? "/buyers-order-checker?from=home" : "/buyers-order-checker"} onClick={()=>{if(landing) track("cta_click",{ctaId:"home_paperwork",page:"/"});}} data-testid="compare-paperwork" className="mt-2 flex w-fit min-h-11 items-center rounded-lg border border-primary/40 bg-primary/5 px-3 text-sm font-semibold text-primary hover:underline">
+            Compare your quote with final paperwork →
+          </Link>
           <button type="button" className="lg:hidden min-h-11 text-sm font-medium text-primary underline underline-offset-4" onClick={() => {
             const example = document.getElementById("price-example");
             example?.focus({preventScroll:true});
@@ -2587,7 +2591,7 @@ export default function Home({landing=false,children}: {landing?:boolean;childre
                 <div className="space-y-2 py-2 leading-relaxed">
                   <p>Remove names, contact details, addresses and account numbers before sharing text or photos. OpenAI processes your submission to extract details or check the quote.</p>
                   <p>Odigos keeps structured details such as prices, fees, state and deal scores indefinitely. New submission records do not store a separate copy of the dealer message.</p>
-                  <p>The checker is free. Odigos may license combined, anonymized pricing data commercially, for example to show typical fees by region. Optional usage analytics are separate.</p>
+                  <p>The checker is free. Only if you opt in, Odigos may license combined, anonymized pricing data commercially, for example to show typical fees by region. Optional usage analytics are separate.</p>
                   <a className="underline" href="/privacy" target="_blank" rel="noopener noreferrer">Read the privacy policy (new tab)</a>
                 </div>
               </details>
@@ -2596,9 +2600,13 @@ export default function Home({landing=false,children}: {landing?:boolean;childre
                   onChange={e=>{
                     setConsentChecked(e.target.checked);
                     if(e.target.checked) {setUploadError(null);setUrlError(null);}
-                    try { if(!e.target.checked) localStorage.removeItem("odigos_upload_consent"); } catch {}
+                    if(!e.target.checked) setCommercialOptIn(false);
                   }}/>
-                <span>I agree to OpenAI processing and commercial use of anonymized, aggregated pricing signals. <a href="/terms#data-license" target="_blank" rel="noopener noreferrer" className="underline">Terms</a></span>
+                <span>I agree to OpenAI processing and storage of structured quote details by Odigos. <a href="/terms#data-license" target="_blank" rel="noopener noreferrer" className="underline">Terms</a></span>
+              </label>
+              <label className="flex gap-3 cursor-pointer items-start py-2 text-sm">
+                <input type="checkbox" checked={commercialOptIn} disabled={analyzeMutation.isPending} className="mt-0.5 w-5 h-5 shrink-0 accent-primary" data-testid="commercial-opt-in" onChange={e=>setCommercialOptIn(e.target.checked)}/>
+                <span>Optional · Allow commercial use of anonymized, aggregated pricing data from this quote.</span>
               </label>
             <Button
               variant="cta"
@@ -3022,7 +3030,7 @@ export default function Home({landing=false,children}: {landing?:boolean;childre
                     )}
             </details>
             {form.watch("dealerText") && <button type="button" disabled={analyzeMutation.isPending} className="text-sm underline text-muted-foreground" onClick={()=>{
-              form.reset(emptyQuote());
+              setCommercialOptIn(false); form.reset(emptyQuote());
               draft.current={}; resetJourney(); setResult(null); setUrlInput(""); setInputTab("paste");
               setUploadError(null);setUrlError(null);setFormStartTracked(false);
             }}>Clear draft</button>}

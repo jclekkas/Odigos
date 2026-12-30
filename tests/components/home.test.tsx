@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import "@testing-library/jest-dom";
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Router } from "wouter";
@@ -26,7 +26,7 @@ function makeQueryClient() {
 }
 
 function renderHome(queryClient = makeQueryClient()) {
-  return render(
+  const result = render(
     <ThemeProvider>
       <HelmetProvider>
         <QueryClientProvider client={queryClient}>
@@ -37,6 +37,10 @@ function renderHome(queryClient = makeQueryClient()) {
       </HelmetProvider>
     </ThemeProvider>
   );
+  expect(screen.getByTestId("commercial-opt-in")).not.toBeChecked();
+  expect(screen.getByTestId("checkbox-upload-consent")).not.toBeChecked();
+  fireEvent.click(screen.getByTestId("checkbox-upload-consent"));
+  return result;
 }
 
 const mockStripeStatus = { configured: false };

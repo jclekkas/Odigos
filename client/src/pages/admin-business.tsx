@@ -1199,6 +1199,16 @@ function FeedbackAccuracyPanel({ adminKey }: { adminKey: string }) {
             <div className="rounded-lg border p-3" key={key}><dt className="text-sm">{label}</dt>
             <dd className="text-2xl font-semibold">{data.buyer?.[key] ?? 0}</dd></div>)}
         </dl>
+        <h3 className="font-semibold">Paperwork and data choices</h3>
+        <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          {Object.entries({paper_open:"Worksheets opened", paper_start:"Manual starts", paper_done:"Confirmed checks",
+            paper_home:"Homepage link arrivals", paper_home_start:"Homepage starts", paper_home_done:"Homepage checks",
+            paper_changed:"With differences", paper_fixed:"Corrected", paper_unfixed:"Not corrected", paper_pending:"Awaiting dealer",
+            paper_helpful:"Useful", paper_unhelpful:"Not useful", choices:"Quote data choices", contributors:"Commercial opt-ins"
+          }).map(([key,label])=><div key={key} className="rounded-lg border p-3"><dt className="text-sm">{label}</dt>
+            <dd className="text-2xl font-semibold">{data.buyer?.[key] ?? "—"}</dd></div>)}
+        </dl>
+        <p className="text-sm">Worksheet counts cover optional analytics. Corrections are self-reported. Commercial choices count saved non-seeded quotes under the new policy, independently of analytics.</p>
         <p className="text-sm text-muted-foreground">Activity counts events, including repeats. Revisions are a subset of comparisons. Outcomes are self-reported, one per quote, and can arrive after analysis. They do not establish savings.</p>
       </section>}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

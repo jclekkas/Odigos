@@ -59,7 +59,10 @@ export default function Privacy() {
               <p className="text-muted-foreground">
                 Optional feedback and deal outcomes are linked to your submission. These can include your rating, comment, purchase decision, final price and whether fees were removed. We count completed checks, comparisons, revisions and reply copies. Keep personal details out of comments. If you select “Report back later”, this browser stores one quote ID and an expiry for a 30-day homepage reminder. Anyone using this browser can submit feedback for that quote. The reminder does not display your quote. Dismiss it anytime or clear site storage. Expired reminders are removed on the next visit.
               </p><p>
-                Derived pricing signals are retained to build a dealer fee transparency dataset. The goal is to help future car buyers identify unfair pricing tactics, benchmark fees by region, and understand how common specific dealer practices are. Anonymized, aggregated, derived signals may be used commercially for purposes including aggregate research, benchmarking, industry analytics, and B2B data products and services. Raw submissions are not sold or shared. Personally identifiable information is not sold or shared. Only anonymized, aggregated, derived signals are used commercially. For more details on how derived data may be used, please refer to the Data license grant section in our Terms of Service.
+                We retain structured pricing details and your commercial data choice for internal analysis and service improvement. Only quotes with a separate, affirmative opt-in can contribute anonymized, aggregated pricing signals to commercial products. Leaving it unchecked has no effect on your analysis. We do not sell raw submissions or personal information.
+              </p>
+              <p className="text-muted-foreground mb-3">
+                Paperwork amounts stay in your browser. With optional analytics enabled, we record a random worksheet ID, time, whether you arrived via the homepage link, progress, whether figures differed and optional usefulness and correction answers for up to 35 days plus the daily cleanup interval. This is independent of commercial consent.
               </p>
             </section>
 
@@ -146,7 +149,7 @@ export default function Privacy() {
                 </li>
                 <li className="flex gap-2">
                   <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-muted-foreground flex-shrink-0" />
-                  <span><strong className="text-foreground">Right to opt out of sale</strong> — We do not sell personal data. Anonymized, aggregated derived signals may be used commercially, but these cannot identify any individual.</span>
+                  <span><strong className="text-foreground">Right to opt out of sale</strong> — We do not sell personal data. Anonymized, aggregated derived signals may be used commercially only with your opt-in, but these cannot identify any individual.</span>
                 </li>
               </ul>
               <p className="text-muted-foreground">

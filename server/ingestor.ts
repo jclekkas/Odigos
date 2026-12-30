@@ -124,6 +124,7 @@ export function enqueueSubmission(payload: SubmissionPayload): void {
           n != null ? String(n) : null;
 
         const submission = await storage.saveDealerSubmission({
+          commercialOptInV1: data.commercialOptIn === true,
           analysisVersion: "v2",
           dealScore: finalResult.dealScore,
           confidenceLevel: finalResult.confidenceLevel,

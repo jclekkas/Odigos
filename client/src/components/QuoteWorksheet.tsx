@@ -1,3 +1,4 @@
+import { usePaperwork } from "./usePaperwork";
 import { checks, estimateTax } from "@/data/feeChecks";
 import { STATE_FEES } from "@/data/stateFees";
 import { Link, useSearch } from "wouter";
@@ -17,6 +18,7 @@ export default function QuoteWorksheet({compare = false}: {compare?: boolean}) {
   const columns = compare ? ["Agreed", "Paperwork"] : ["Amount"];
   const [values, setValues] = useState<Record<string,string>>({});
   const search = useSearch();
+  const {progress,update,clear,edit,demo} = usePaperwork(compare,new URLSearchParams(search).get("from")==="home");
   const initial = new URLSearchParams(search).get("state") || "";
   const [state,setState] = useState(Object.prototype.hasOwnProperty.call(STATE_FEES,initial)?initial:"");
   const [estimate,setEstimate] = useState(false);
@@ -36,15 +38,18 @@ export default function QuoteWorksheet({compare = false}: {compare?: boolean}) {
     estimateTax(price+extras,state,fixed?"0":rate,allowance);
   const totals = columns.map((_,j) => rows.slice(0,-1).reduce<number|null>((sum,row) =>
     sum === null || row[j] === null ? null : sum + row[j], 0));
+  const ready = totals.every((t,j)=> t!==null && (rows[0][j]??0)>0 && (!values["6-"+j] || rows[6][j]!==null));
+  const differs = rows.slice(0,6).some(([a,b])=>a!==b) || totals.some((t,j)=>rows[6][j]!==null && t!==rows[6][j]);
   const example = [["30,900","30,900"],["2,400","2,400"],["350","350"],["85","85"],["0","1,495"],["0","0"],["33,735","35,230"]];
   const delta = (a:number|null,b:number|null) => a===null || b===null ? "" : a===b ? "No change" : format(Math.abs(b-a)) + (b>a ? " more" : " less");
   return <section className="prices not-prose my-6 rounded-xl border bg-card p-4 sm:p-6 space-y-4">
     <h2 className="text-xl font-semibold">{compare ? "Check the final numbers" : "Out-the-door price calculator"}</h2>
     <p className="text-sm text-muted-foreground">Use dollar amounts before a trade or down payment. {compare ? "Enter sales tax in dollars." : "Enter quoted tax in dollars or estimate it below."} Enter 0 for confirmed zero charges and leave unknowns blank. These figures stay in this page.</p>
     <div className="flex gap-5 text-sm">
-      <button type="button" className="underline" onClick={()=>{reset();setValues(Object.fromEntries(example.flatMap((row,i)=>row.map((v,j)=>[i+"-"+j,v]))))}}>Load fictional example</button>
-      <button type="button" className="underline" onClick={()=>{reset();setValues({})}}>Clear</button>
+      <button type="button" className="underline" onClick={()=>{reset();clear(true);setValues(Object.fromEntries(example.flatMap((row,i)=>row.map((v,j)=>[i+"-"+j,v]))))}}>Load fictional example</button>
+      <button type="button" className="underline" onClick={()=>{reset();clear(false);setValues({})}}>Clear</button>
     </div>
+    {compare && demo && <p role="status">Fictional example · Select Clear to start your own comparison.</p>}
     {!compare && <>
       <div className="grid gap-3 sm:grid-cols-2 text-sm font-medium">
         <label>Registration state<select className={field} value={state} onChange={e=>{setState(e.target.value);setPartner("");setTrade("0");setRate("");setValues({...values,"1-0":""})}}>
@@ -75,7 +80,7 @@ export default function QuoteWorksheet({compare = false}: {compare?: boolean}) {
         const id=i+"-"+j;
         const invalid=!!values[id] && rows[i][j]===null;
         return <label key={column} className="flex-1 min-w-0 text-xs text-muted-foreground">{compare && column}
-          <input aria-label={column+" "+label} aria-invalid={invalid} autoComplete="off" inputMode="decimal" className="block w-full mt-1 border rounded-md p-2 bg-background text-base text-foreground tabular-nums" placeholder="$" value={values[id] || ""} onChange={e=>setValues({...values,[id]:e.target.value})}/>
+          <input aria-label={column+" "+label} aria-invalid={invalid} autoComplete="off" inputMode="decimal" className="block w-full mt-1 border rounded-md p-2 bg-background text-base text-foreground tabular-nums" placeholder="$" value={values[id] || ""} onChange={e=>{if(e.target.value || progress.started) edit();setValues({...values,[id]:e.target.value})}}/>
           {invalid && <span className="text-destructive">Enter dollars and up to two decimals.</span>}
         </label>;
       })}</div>
@@ -89,5 +94,21 @@ export default function QuoteWorksheet({compare = false}: {compare?: boolean}) {
       {!compare && rows[4][0]!==null && rows[4][0] > 0 && <p className="text-sm">Ask for a second quote without the {format(rows[4][0])} in add-ons, including any tax adjustment.</p>}
       {compare && totals.every(v=>v!==null) && <p className="border-t pt-2 text-lg font-semibold">Net change · {delta(totals[0],totals[1])}</p>}
     </div>
+    {compare && !demo && (progress.discrepancy===null ? <>
+      {!ready && <p className="text-sm">Enter a positive price and all five charge amounts on each side. Printed totals are optional.</p>}
+      <button type="button" className="rounded-lg bg-primary px-4 min-h-12 text-primary-foreground disabled:opacity-50" disabled={!ready}
+        onClick={()=>update({discrepancy:differs})}>Confirm comparison</button>
+    </> : <div className="space-y-4">
+      <p role="status" className="font-semibold">{differs ? "Figures differ. Ask for an itemized explanation before signing." : "The amounts you entered match."}</p>
+      {progress.discrepancy && <fieldset><legend>Did the dealer correct the paperwork?</legend>
+        {(["yes","no","pending"] as const).map((v,i)=><button key={v} type="button" aria-pressed={progress.correction===v}
+          className="rounded-lg border px-4 min-h-11 mr-2 mt-2 aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+          onClick={()=>update({correction:v})}>{["Yes","No","Still waiting"][i]}</button>)}</fieldset>}
+      <fieldset><legend>Was this comparison useful?</legend>
+        {[true,false].map(v=><button key={String(v)} type="button" aria-pressed={progress.useful===v}
+          className="rounded-lg border px-4 min-h-11 mr-2 mt-2 aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+          onClick={()=>update({useful:v})}>{v?"Yes":"No"}</button>)}</fieldset>
+      <p className="text-sm">Answers are optional. Only shared with usage analytics enabled. Your dollar amounts stay here.</p>
+    </div>)}
   </section>;
 }

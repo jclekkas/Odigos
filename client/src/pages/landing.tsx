@@ -24,7 +24,7 @@ export default function Landing(){
       {[
         ["What does it cost?", "The full review. Free."],
         ["What can I check?", "Check itemized charges, missing information, arithmetic and verified state fee limits. Get a draft reply you can edit. A factory window sticker MSRP does not verify market value. Independent market valuation requires separate price evidence."],
-        ["Who sees my information?", "Remove identifiers first. OpenAI processes submitted quotes. Odigos stores structured pricing information and may use anonymized aggregate signals commercially. We do not sell leads or send your quote to dealers."],
+        ["Who sees my information?", "Remove identifiers first. OpenAI processes submitted quotes. Odigos stores structured pricing information and may use anonymized aggregate signals commercially only if you opt in for that quote. We do not sell leads or send your quote to dealers."],
         ["How do I compare offers?", "Enter the new quote first. Expand Compare another quote to add the original. For a calculation without AI, use the buyer’s order checker."],
       ].map(([q,a])=><details key={q} className="border-t py-1"><summary className="font-medium">{q}</summary><p className="pb-4 text-muted-foreground">{a}</p></details>)}
     </section>

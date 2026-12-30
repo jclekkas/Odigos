@@ -1283,6 +1283,7 @@ Respond entirely in Spanish. All text fields in your JSON response — including
     const contentHash = sha256Hex(normalizeSubmissionText(data.dealerText));
 
     const submissionRow = await storage.saveDealerSubmission({
+      commercialOptInV1: data.commercialOptIn === true,
       analysisVersion: "v2",
       dealScore: finalResult.dealScore,
       confidenceLevel: finalResult.confidenceLevel,

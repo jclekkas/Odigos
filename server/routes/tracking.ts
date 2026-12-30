@@ -1,3 +1,4 @@
+import { paperworkEvent } from "../../shared/paperwork.js";
 import { engines, publicLanding } from "../../shared/searchEntry.js";
 import { createHash } from "crypto";
 import type { Express } from "express";
@@ -12,6 +13,25 @@ function hashIp(req: { ip?: string; headers: Record<string, string | string[] | 
 }
 
 export function registerTrackingRoutes(app: Express): void {
+  app.post("/api/paperwork", async (req,res) => {
+    const event = paperworkEvent.safeParse(req.body);
+    if (!event.success) return res.sendStatus(400);
+    if (!process.env.DATABASE_URL) return res.sendStatus(204);
+    const {attempt,version,home,started,discrepancy,useful,correction} = event.data;
+    try {
+      const {db} = await import("../db.js");
+      const {sql} = await import("drizzle-orm");
+      await db.execute(sql`
+        INSERT INTO public.paperwork_attempts AS a(attempt,version,home,started,discrepancy,useful,correction)
+        VALUES (${attempt},${version},${home},${started},${discrepancy},${useful},${correction})
+        ON CONFLICT(attempt) DO UPDATE SET version=excluded.version, started=excluded.started,
+          discrepancy=excluded.discrepancy, useful=excluded.useful, correction=excluded.correction
+        WHERE a.version < excluded.version
+      `);
+      res.sendStatus(204);
+    } catch { res.sendStatus(503); }
+  });
+
   app.post("/api/search-entry", async (req, res) => {
     const {engine, page} = req.body ?? {};
     if (!engines.includes(engine) || !publicLanding(page)) return res.sendStatus(400);

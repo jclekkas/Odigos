@@ -10,6 +10,7 @@ import {
 
 // Analysis request schema
 export const analysisRequestSchema = z.object({
+  commercialOptIn: z.boolean().optional(),
   dealerText: z.string().min(1, "Please paste dealer text to analyze"),
   condition: z.enum(["unknown", "new", "used"]).default("unknown"),
   vehicle: z.string().optional(),
@@ -707,6 +708,7 @@ export const dealerSubmissions = pgTable(
     // must filter on `exclude_from_metrics = false`, not on
     // `ingestion_source = 'user'`.
     ingestionSource: text("ingestion_source").notNull().default("user"),
+    commercialOptInV1: boolean("commercial_opt_in_v1"),
     isSeeded: boolean("is_seeded").notNull().default(false),
     excludeFromMetrics: boolean("exclude_from_metrics").notNull().default(false),
     excludeFromEval: boolean("exclude_from_eval").notNull().default(false),

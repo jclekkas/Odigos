@@ -82,7 +82,7 @@ export default function Terms() {
             <section>
               <h2 id="data-license" className="scroll-mt-24 text-xl font-semibold mb-3 text-foreground">Data license grant</h2>
               <p className="text-muted-foreground mb-3">
-                By submitting any vehicle pricing information, dealer communications, or related content ("Submission") to Odigos, you grant Odigos a perpetual, irrevocable, worldwide, non-exclusive, royalty-free license to use, store, process, analyze, aggregate, and commercialize derived structured data generated from your Submission for any lawful purpose, including but not limited to analytics, benchmarking, research, and commercial products and services.
+                Odigos processes your quote ("Submission") to provide analysis and retains structured details for internal research and service improvement as described in the Privacy Policy. Only if you select the optional commercial use checkbox for that quote do you grant Odigos a worldwide, non-exclusive, royalty-free license to use and license anonymized, aggregated pricing signals from it commercially. Leaving the box unchecked does not affect access or results. This choice does not cover previous quotes or worksheet entries.
               </p>
               <p className="text-muted-foreground mb-3">
                 This license applies only to derived, anonymized, and aggregated data signals, such as fee types, pricing components, deal scores, negotiation tactics, and geographic indicators (e.g., state-level data).

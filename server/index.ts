@@ -432,6 +432,7 @@ app.get("/api/maintenance", async (req, res) => {
     if (result.tables.some(table => table.error)) return res.sendStatus(500);
     const { runDlqReplay } = await import("./warehouse/dlqReplay.js");
     await runDlqReplay();
+    await db.execute(sql`DELETE FROM public.paperwork_attempts WHERE started_at < now() - interval '35 days'`);
     await db.execute(sql`DELETE FROM public.quote_attempts WHERE started_at < now() - interval '35 days'`);
     return res.json({ cleared: result.totalCleared });
   } catch {
@@ -662,6 +663,18 @@ async function ensureAppSchema(): Promise<void> {
   PRIMARY KEY(day,engine,page)
 )`);
     await db.execute(sql`ALTER TABLE public.quote_attempts ADD COLUMN IF NOT EXISTS elapsed_ms integer`);
+    await db.execute(sql`ALTER TABLE public.dealer_submissions ADD COLUMN IF NOT EXISTS commercial_opt_in_v1 boolean`);
+    await db.execute(sql`CREATE TABLE IF NOT EXISTS public.paperwork_attempts (
+  attempt uuid PRIMARY KEY, started_at timestamptz NOT NULL DEFAULT now(),
+  home boolean NOT NULL, started boolean NOT NULL, discrepancy boolean,
+  useful boolean, correction text, version integer NOT NULL
+)`);
+    await db.execute(sql`CREATE OR REPLACE VIEW public.commercial_fee_summary_v1 AS
+SELECT state_code, count(DISTINCT content_hash) AS quotes, round(avg(total_fees_amount),0) AS mean_fees
+FROM public.dealer_submissions
+WHERE commercial_opt_in_v1 IS TRUE AND NOT is_seeded AND NOT exclude_from_metrics AND state_code ~ '^[A-Z]{2}$'
+  AND total_fees_amount IS NOT NULL AND content_hash IS NOT NULL
+GROUP BY state_code HAVING count(DISTINCT content_hash)>=10`);
     await db.execute(sql`ALTER TABLE public.quote_attempts ADD COLUMN IF NOT EXISTS organic boolean`);
     await db.execute(sql`CREATE TABLE IF NOT EXISTS public.buyer_activity_daily (
   day date NOT NULL,

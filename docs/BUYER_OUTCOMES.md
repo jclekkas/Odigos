@@ -32,3 +32,11 @@ The breakdowns column contains independent page, query_page, device and country 
 For estimated organic completions filter public.quote_attempts by completed AND organic IS TRUE. The browser records the source on a consenting attempt within 30 minutes of a recognized referral in the same tab. A retry is still one attempt. This attribution began during launch day and cannot be reconstructed for older events.
 
 For the first 30 days, compare with 200 impressions, 5 Google clicks, 25 distinct visible queries, 3 nonbrand queries with weighted average position 1–20, and 2 estimated organic completions. The 90-day benchmarks are 1,500 monthly impressions, 50 monthly clicks, 100 visible queries, 15 nonbrand top-20 queries and 15 organic completions per month.
+
+## Final paperwork and optional data contribution
+
+Apply [migration 0009](../migrations/0009_paperwork.sql). A homepage link click is a consented metrics_events cta_click with ctaId home_paperwork. A tagged arrival can also come from a shared link or reload. Compare the counts separately.
+
+One random paperwork_attempts ID represents a worksheet. The first manual amount starts it. Confirm comparison records a boolean difference across line items or printed totals. A null discrepancy means no current confirmation. Editing clears the confirmation and feedback. Clear begins a fresh comparison after a manual start. Example loads and edits never count as manual checks. Feedback is optional. Report yes, no, pending and missing separately. Screens can be revisited, so these counts do not identify people or prove savings. No worksheet amounts are posted. Daily cleanup removes attempts older than 35 days.
+
+Commercial permission is separate from usage analytics. Count eligible dealer_submissions excluding seeded and excluded rows. commercial_opt_in_v1 is null for older rows, false without an explicit opt-in, true for permission on that quote. Only the commercial_fee_summary_v1 view is for commercial aggregate reporting. It requires ten distinct quote hashes per state and affirmative permission. Internal data and the warehouse must never be exported for commercial use.
