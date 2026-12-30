@@ -7,7 +7,9 @@ export default function SiteFooter() {
         <p className="text-xs text-muted-foreground">
           Odigos — Independent. Not affiliated with any dealership.
         </p>
-        <nav className="flex gap-4 text-xs text-muted-foreground">
+        <nav className="flex flex-wrap justify-center gap-4 text-xs text-muted-foreground">
+          <a className="underline" href="https://github.com/jclekkas/Odigos">Open source · MIT</a>
+          <Link href="/buyers-order-checker">Buyer’s order checker</Link>
           <Link href="/about" className="transition-colors hover:text-foreground" data-testid="link-footer-about">
             About
           </Link>
@@ -23,7 +25,7 @@ export default function SiteFooter() {
           <Link href="/legal" className="transition-colors hover:text-foreground" data-testid="link-footer-legal">
             Legal
           </Link>
-          <Link href="/out-the-door-price" className="transition-colors hover:text-foreground" data-testid="footer-otd-calculator-link">
+          <Link href="/calculate-out-the-door-price" className="transition-colors hover:text-foreground" data-testid="footer-otd-calculator-link">
             OTD Calculator
           </Link>
         </nav>

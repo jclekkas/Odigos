@@ -744,7 +744,7 @@ export const dealFeedback = pgTable(
   {
     id: serial("id").primaryKey(),
     listingId: varchar("listing_id").notNull().references(() => dealerSubmissions.id, { onDelete: "cascade" }),
-    rating: boolean("rating").notNull(),
+    rating: boolean("rating"),
     comment: text("comment"),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
     // Enhanced feedback fields (all optional)

@@ -44,7 +44,7 @@ export function setSeoMeta({ title, description, path }: SeoMeta) {
   upsertMeta("og:title", title);
   upsertMeta("og:description", description);
   upsertMeta("og:url", url);
-  upsertMeta("og:type", "article");
+  upsertMeta("og:type", path === "/" || path === "/analyze" ? "website" : "article");
   upsertMeta("og:image", OG_IMAGE);
   upsertMeta("og:image:alt", OG_IMAGE_ALT);
   upsertMeta("twitter:card", "summary_large_image", false);

@@ -21,6 +21,7 @@ export const STATIC_ROUTES: string[] = [
   "/dealer-doc-fee-by-state",
   "/car-dealer-fees-list",
   "/calculate-out-the-door-price",
+  "/buyers-order-checker",
   "/guides",
   "/admin/metrics",
   "/about",

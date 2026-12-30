@@ -24,6 +24,7 @@ export type EventType =
   | "analysis_failed"
   | "checkout_failed"
   | "scorecard_downloaded"
+  | "reply_copied"
   | "copy_summary"
   | "optional_details_expanded"
   | "experiment_assigned"
@@ -110,6 +111,24 @@ export async function loadMetrics(): Promise<{ events: StoredEvent[]; nextId: nu
   }
 }
 
+const buyerPages = new Map([
+  ["/","home"], ["/analyze","analyzer"], ["/buyers-order-checker","paperwork"],
+  ["/calculate-out-the-door-price","calculator"], ["/car-dealer-fees-by-state","fees"],
+  ["/how-to-compare-car-deals","compareGuide"],
+]);
+
+// Only fixed action names enter the long-lived counters.
+export function buyerAction(eventType: EventType, metadata?: EventMetadata) {
+  if (eventType === "analysis_complete") {
+    if (metadata?.comparison === "revision") return "revision";
+    if (metadata?.comparison === "other") return "comparison";
+    return "single";
+  }
+  if (eventType === "reply_copied") return "copy";
+  if (eventType === "page_view") return buyerPages.get(metadata?.page ?? "");
+  return undefined;
+}
+
 export async function trackEvent(eventType: EventType, metadata?: EventMetadata): Promise<void> {
   // Synthetic QA skips product metrics. Rate-limit abuse still counts.
   // See docs/SYNTHETIC_QA.md.
@@ -120,6 +139,12 @@ export async function trackEvent(eventType: EventType, metadata?: EventMetadata)
       VALUES (${eventType}, now(), ${JSON.stringify(metadata || {})}::jsonb)
     `);
 
+    const action = buyerAction(eventType, metadata);
+    if (action) await db.execute(sql`
+      INSERT INTO public.buyer_activity_daily AS counts(day, action, hits)
+      VALUES ((now() AT TIME ZONE 'UTC')::date, ${action}, 1)
+      ON CONFLICT(day, action) DO UPDATE SET hits=counts.hits+1
+    `);
     await db.execute(sql`
       DELETE FROM metrics_events
       WHERE id NOT IN (

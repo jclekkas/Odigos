@@ -126,20 +126,26 @@ export class DrizzleStorage implements IStorage {
     await db
       .insert(dealFeedback)
       .values(input)
-      .onConflictDoNothing();
+      .onConflictDoUpdate({ target: dealFeedback.listingId, set: {
+        rating: input.rating, comment: input.comment,
+        userPaidAmountFinal: input.userPaidAmountFinal ?? undefined,
+        docFeeRemoved: input.docFeeRemoved ?? undefined,
+        addOnsRemoved: input.addOnsRemoved ?? undefined,
+        overpaymentEstimateFeltAccurate: input.overpaymentEstimateFeltAccurate ?? undefined,
+      } });
   }
 
   async updateFeedbackOutcome(listingId: string, data: FeedbackOutcomeData): Promise<void> {
-    const updates: Record<string, unknown> = {};
+    const updates: Partial<InsertDealFeedback> = {};
     if (data.finalPaidAmount !== undefined) updates.finalPaidAmount = data.finalPaidAmount;
     if (data.feesRemoved !== undefined) updates.feesRemoved = data.feesRemoved;
     if (data.outcomeStatus !== undefined) updates.outcomeStatus = data.outcomeStatus;
     if (data.followUpCompletedAt !== undefined) updates.followUpCompletedAt = data.followUpCompletedAt;
     if (Object.keys(updates).length === 0) return;
     await db
-      .update(dealFeedback)
-      .set(updates)
-      .where(eq(dealFeedback.listingId, listingId));
+      .insert(dealFeedback)
+      .values({ listingId, ...updates })
+      .onConflictDoUpdate({ target: dealFeedback.listingId, set: updates });
   }
 
   async findByContentHash(hash: string): Promise<DealerSubmission | null> {

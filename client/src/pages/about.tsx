@@ -24,7 +24,7 @@ export default function About() {
         About Odigos
       </h1>
       <p className="text-sm text-muted-foreground mb-10">
-        Independent dealer quote analyzer — no dealership affiliations, no referral fees
+        Free, independent and <a className="underline" href="https://github.com/jclekkas/Odigos">open source under MIT</a>. No dealership affiliations or referral fees. The source code is public. Your submissions are not published on GitHub.
       </p>
 
       <div className="space-y-10 text-base leading-relaxed">

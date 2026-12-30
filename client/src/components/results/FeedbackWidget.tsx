@@ -13,14 +13,40 @@ type FeedbackStatus = "idle" | "submitting" | "submitted" | "error";
 type OutcomeStatus = "bought_as_is" | "negotiated_down" | "walked_away" | "still_negotiating" | null;
 type OutcomeSubmitStatus = "idle" | "submitting" | "submitted" | "error";
 
-export default function FeedbackWidget({ listingId }: { listingId: string }) {
+const reminderKey = "odigos_pending_outcome_v1";
+function readReminder(): string | null {
+  try {
+    const entry = JSON.parse(localStorage.getItem(reminderKey) || "null");
+    if (entry && entry.until > Date.now() && typeof entry.id === "string" &&
+        /^[0-9a-f-]{36}$/i.test(entry.id)) return entry.id;
+    if (entry) localStorage.removeItem(reminderKey);
+  } catch { /* Private mode or storage disabled */ }
+  return null;
+}
+
+export function PendingOutcome() {
+  const [id, setId] = useState(readReminder);
+  if (!id) return null;
+  return <details className="mx-auto max-w-2xl px-4 mt-6">
+    <summary className="cursor-pointer underline">Report what happened with your saved quote</summary>
+    <FeedbackWidget listingId={id} returning />
+    <Button variant="ghost" onClick={() => {
+      try { localStorage.removeItem(reminderKey); } catch { /* Dismiss for this visit */ }
+      setId(null);
+    }}>Dismiss reminder</Button>
+  </details>;
+}
+
+export default function FeedbackWidget({ listingId, returning = false }: { listingId: string; returning?: boolean }) {
+  const [remembered, setRemembered] = useState(false);
+  const [storageError, setStorageError] = useState(false);
   // Stage 1: thumbs up/down + comment
   const [rating, setRating] = useState<boolean | null>(null);
   const [comment, setComment] = useState("");
   const [status, setStatus] = useState<FeedbackStatus>("idle");
 
   // Stage 2: progressive disclosure outcome fields
-  const [showOutcome, setShowOutcome] = useState(false);
+
   const [outcomeStatus, setOutcomeStatus] = useState<OutcomeStatus>(null);
   const [finalPaidAmount, setFinalPaidAmount] = useState("");
   const [feesRemoved, setFeesRemoved] = useState<boolean | null>(null);
@@ -36,7 +62,7 @@ export default function FeedbackWidget({ listingId }: { listingId: string }) {
       const res = await apiRequest("POST", "/api/feedback", body);
       if (!res.ok) throw new Error("server error");
       setStatus("submitted");
-      setTimeout(() => setShowOutcome(true), 1500);
+
     } catch {
       setStatus("error");
     }
@@ -52,9 +78,12 @@ export default function FeedbackWidget({ listingId }: { listingId: string }) {
         if (!isNaN(parsed) && parsed > 0) body.finalPaidAmount = parsed;
       }
       if (feesRemoved !== null) body.feesRemoved = feesRemoved;
-      if (Object.keys(body).length === 0) return;
+      if (!outcomeStatus || (finalPaidAmount && !body.finalPaidAmount)) throw new Error("Invalid outcome");
       const res = await apiRequest("PATCH", `/api/feedback/${listingId}/outcome`, body);
       if (!res.ok) throw new Error("server error");
+      if (readReminder() === listingId && outcomeStatus !== "still_negotiating") {
+        try { localStorage.removeItem(reminderKey); } catch { /* Outcome already saved */ }
+      }
       setOutcomeSubmitStatus("submitted");
     } catch {
       setOutcomeSubmitStatus("error");
@@ -75,11 +104,11 @@ export default function FeedbackWidget({ listingId }: { listingId: string }) {
       <p className="text-sm font-medium text-foreground">Was this analysis helpful?</p>
 
       {/* Stage 1: Rating */}
-      {status === "submitted" && !showOutcome ? (
+      {status === "submitted" ? (
         <p className="text-sm text-muted-foreground" data-testid="feedback-confirmation">
           Thanks for the feedback!
         </p>
-      ) : status !== "submitted" ? (
+      ) : (
         <>
           <div className="flex gap-3">
             <button
@@ -111,11 +140,11 @@ export default function FeedbackWidget({ listingId }: { listingId: string }) {
               No
             </button>
           </div>
-          <textarea
+          <textarea aria-label="Optional feedback without personal details"
             value={comment}
             onChange={(e) => setComment(e.target.value.slice(0, 500))}
             disabled={ratingDisabled}
-            placeholder="Optional: share a quick note (max 500 chars)"
+            placeholder="Optional note. Leave out names and contact details."
             rows={2}
             className="w-full text-sm rounded-lg border border-border/50 bg-background px-3 py-2 resize-none placeholder:text-muted-foreground/60 focus:outline-none focus:ring-1 focus:ring-ring disabled:opacity-50"
             data-testid="feedback-comment-input"
@@ -141,22 +170,22 @@ export default function FeedbackWidget({ listingId }: { listingId: string }) {
             <p className="text-xs text-destructive">Something went wrong. Please try again.</p>
           )}
         </>
-      ) : null}
+      )}
 
       {/* Stage 2: Progressive disclosure outcome */}
-      {showOutcome && outcomeSubmitStatus !== "submitted" && (
+      {outcomeSubmitStatus !== "submitted" && (
         <Collapsible defaultOpen>
           <CollapsibleTrigger className="flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors w-full">
             <ChevronDown className="w-4 h-4" />
-            Help improve our accuracy
+            What happened with this quote?
           </CollapsibleTrigger>
           <CollapsibleContent className="space-y-3 pt-3">
             <div className="space-y-2">
-              <p className="text-xs text-muted-foreground">What happened with this deal?</p>
+              <p className="text-xs text-muted-foreground">Optional. Saved with this quote, even if you skip the rating. Leave out personal details.</p>
               <div className="flex flex-wrap gap-2">
                 {outcomeOptions.map((opt) => (
                   <button
-                    key={opt.value}
+                    key={opt.value} aria-pressed={outcomeStatus === opt.value}
                     type="button"
                     onClick={() => setOutcomeStatus(outcomeStatus === opt.value ? null : opt.value)}
                     className={`px-3 py-1.5 rounded-lg text-xs border transition-colors ${
@@ -175,7 +204,7 @@ export default function FeedbackWidget({ listingId }: { listingId: string }) {
             <div className="space-y-2">
               <p className="text-xs text-muted-foreground">Final out-the-door price? (optional)</p>
               <Input
-                type="number"
+                type="number" aria-label="Final out-the-door price" min="0.01" step="0.01"
                 placeholder="e.g., 38500"
                 value={finalPaidAmount}
                 onChange={(e) => setFinalPaidAmount(e.target.value)}
@@ -219,7 +248,7 @@ export default function FeedbackWidget({ listingId }: { listingId: string }) {
               variant="outline"
               size="sm"
               onClick={handleSubmitOutcome}
-              disabled={outcomeSubmitStatus === "submitting" || (outcomeStatus === null && !finalPaidAmount && feesRemoved === null)}
+              disabled={outcomeSubmitStatus === "submitting" || !outcomeStatus || (!!finalPaidAmount && Number(finalPaidAmount) <= 0)}
               data-testid="outcome-submit"
             >
               {outcomeSubmitStatus === "submitting" ? (
@@ -238,9 +267,24 @@ export default function FeedbackWidget({ listingId }: { listingId: string }) {
         </Collapsible>
       )}
 
+      {!returning && (outcomeSubmitStatus !== "submitted" || outcomeStatus === "still_negotiating") && (
+        <div className="text-xs text-muted-foreground">
+          <button type="button" className="underline font-medium text-foreground" onClick={()=>{
+            try {
+              if (remembered) localStorage.removeItem(reminderKey);
+              else localStorage.setItem(reminderKey, JSON.stringify({id: listingId, until: Date.now()+30*86400000}));
+              setRemembered(!remembered);
+              setStorageError(false);
+            } catch { setStorageError(true); }
+          }}>{remembered ? "Remove homepage reminder" : "Report back later on this device"}</button>
+          <p role="status">{storageError ? "Storage unavailable. You can still report here." : remembered
+            ? "Return to the Odigos homepage in this browser within 30 days."
+            : "Saves one quote ID and expiry in this browser for a homepage reminder. Replaces any previous reminder. No email."}</p>
+        </div>
+      )}
       {outcomeSubmitStatus === "submitted" && (
         <p className="text-sm text-muted-foreground" data-testid="outcome-confirmation">
-          Thanks! Your outcome data helps us improve.
+          Outcome saved. Thank you for helping other buyers.
         </p>
       )}
     </div>

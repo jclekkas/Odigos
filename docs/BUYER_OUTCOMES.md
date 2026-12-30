@@ -1,0 +1,12 @@
+# Understanding buyer outcomes
+
+On the hosted site, open **Admin → Business → Buyer Outcomes** with an admin key. The panel covers today and the prior 29 UTC dates. Daily counters begin at deployment. They keep totals by action without IDs, URLs or quote contents, independently of the rolling event log. Self-hosted installations need PostgreSQL and the [feedback migration](../migrations/0004_buyer_outcomes.sql). The server checks these columns on startup.
+
+- Completed checks, comparisons and copy actions are browser events. Retries, blocked analytics and event retention affect counts. A copy does not prove a message was sent.
+- A comparison has two inputs. Revisions use the previous result’s comparison button and retain the original quote. Comparisons include revisions. Entry through the comparison link alone does not count.
+- Each submission has at most one outcome. Buyers can submit an outcome independently of a helpfulness rating. Final prices and fee removal are optional. Latest answers update the existing record. Outcome time can differ from analysis time.
+- An optional homepage reminder stores only an ID and expiry in the same browser. It does not retrieve a quote or send a notification.
+- Report responses by category, with the sample size. These are self-reports, not verified purchases, unique people or attributable savings. Do not infer savings by subtracting two totals without checking equipment, financing and trade terms.
+- After 30 days, compare earned search visits, completed checks, revision usage and reports of fees removed. Review the six search intents separately. Do not combine historical automation traffic with new buyer activity.
+
+Keep private reports and user records out of this repository.

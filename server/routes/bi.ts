@@ -266,7 +266,31 @@ export function registerBIRoutes(app: Express): void {
         agreementRate: row.agreement_rate != null ? Number(row.agreement_rate) : null,
       }));
 
-      res.json({ overallAgreementRate, byScoreColor, topDealers });
+      const activity = await db.execute(sql`
+        SELECT coalesce(sum(hits) FILTER (WHERE action IN ('single','comparison','revision')),0)::int AS analyses,
+          coalesce(sum(hits) FILTER (WHERE action='copy'),0)::int AS copies,
+          coalesce(sum(hits) FILTER (WHERE action IN ('revision','comparison')),0)::int AS comparisons,
+          coalesce(sum(hits) FILTER (WHERE action='revision'),0)::int AS revisions,
+          coalesce(sum(hits) FILTER (WHERE action='home'),0)::int AS home,
+          coalesce(sum(hits) FILTER (WHERE action='analyzer'),0)::int AS analyzer,
+          coalesce(sum(hits) FILTER (WHERE action='calculator'),0)::int AS calculator,
+          coalesce(sum(hits) FILTER (WHERE action='paperwork'),0)::int AS paperwork,
+          coalesce(sum(hits) FILTER (WHERE action='fees'),0)::int AS fees,
+          coalesce(sum(hits) FILTER (WHERE action='compareGuide'),0)::int AS guide
+        FROM public.buyer_activity_daily WHERE day >= (now() AT TIME ZONE 'UTC')::date - 29
+      `);
+      const outcomes = await db.execute(sql`
+        SELECT count(*)::int AS responses,
+          count(*) FILTER (WHERE outcome_status='bought_as_is')::int AS unchanged,
+          count(*) FILTER (WHERE outcome_status='negotiated_down')::int AS negotiated,
+          count(*) FILTER (WHERE outcome_status='walked_away')::int AS walked,
+          count(*) FILTER (WHERE outcome_status='still_negotiating')::int AS ongoing,
+          count(*) FILTER (WHERE fees_removed)::int AS removed,
+          count(*) FILTER (WHERE final_paid_amount IS NOT NULL)::int AS prices
+        FROM public.deal_feedback f JOIN public.dealer_submissions d ON d.id=f.listing_id
+        WHERE NOT d.exclude_from_metrics AND f.follow_up_completed_at >= (date_trunc('day',now() AT TIME ZONE 'UTC') AT TIME ZONE 'UTC') - interval '29 days'
+      `);
+      res.json({ overallAgreementRate, byScoreColor, topDealers, buyer: { ...activity.rows[0], ...outcomes.rows[0] } });
     } catch (e: unknown) {
       console.error("[bi] feedback-accuracy error:", getErrorMessage(e));
       res.status(500).json({ error: "Internal server error" });

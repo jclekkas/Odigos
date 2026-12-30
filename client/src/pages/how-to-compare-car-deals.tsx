@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { Link } from "wouter";
 import { Helmet } from "react-helmet-async";
+import { trackPageView } from "@/lib/tracking";
 import { setSeoMeta } from "@/lib/seo";
 import { articleSchema } from "@/lib/jsonld";
 import ArticleLayout from "@/components/ArticleLayout";
@@ -8,6 +9,7 @@ import ArticleCta from "@/components/ArticleCta";
 
 export default function HowToCompareCarDeals() {
   useEffect(() => {
+    trackPageView("/how-to-compare-car-deals");
     setSeoMeta({
       title: "How to Compare Car Deals Side by Side (OTD to OTD) | Odigos",
       description: "Compare car deals the right way by focusing on OTD price, not monthly payments, so you can avoid misleading financing tactics.",
@@ -23,6 +25,10 @@ export default function HowToCompareCarDeals() {
       <h1 className="text-3xl md:text-4xl font-bold tracking-tight mb-6 leading-tight" data-testid="text-compare-deals-headline">
         How to Compare Car Deals the Right Way: OTD Price to OTD Price
       </h1>
+      <div className="flex gap-4 flex-wrap mb-6">
+        <Link className="underline" href="/analyze?compare=1">Compare two written dealer quotes</Link>
+        <Link className="underline" href="/buyers-order-checker">Check final paperwork line by line</Link>
+      </div>
 
       <div className="prose prose-lg dark:prose-invert max-w-none">
         <p className="text-lg text-muted-foreground">

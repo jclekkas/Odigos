@@ -4,6 +4,7 @@ import { Helmet } from "react-helmet-async";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Check, Copy } from "lucide-react";
+import { trackPageView } from "@/lib/tracking";
 import { setSeoMeta } from "@/lib/seo";
 import { itemListSchema } from "@/lib/jsonld";
 import ArticleLayout from "@/components/ArticleLayout";
@@ -23,6 +24,7 @@ export default function CarDealerFeesByState() {
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
+    trackPageView("/car-dealer-fees-by-state");
     setSeoMeta({
       title: "Car Dealer Fees by State (2026): Verified Caps and What Still Needs a Source",
       description: "Which documentation-fee caps Odigos has verified, and which stored ranges still need a source. Compare the out-the-door price before you treat a fee as legal or typical.",

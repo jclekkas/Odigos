@@ -1700,6 +1700,7 @@ export default function Home() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const inputStartedRef = useRef(false);
+  const revisionSource = useRef("");
   const resultFiredRef = useRef(false);
   const resultsRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
@@ -1712,8 +1713,8 @@ export default function Home() {
     trackPageView("/analyze");
     captureIfReal("analyze_page_viewed", { route: "/analyze" });
     setSeoMeta({
-      title: "Analyze Your Car Deal | Odigos",
-      description: "Paste dealer texts, emails, or quotes into Odigos. The audit checks disclosure, math, and verified fee caps. A factory window sticker MSRP does not verify market value. Independent market valuation stays unverified.",
+      title: "Check Your Dealer Quote | Odigos",
+      description: "Paste your dealer quote. Odigos audits disclosure, math, and verified fee caps. A factory window sticker MSRP does not verify market value. Independent market valuation stays unverified.",
       path: "/analyze",
     });
   }, []);
@@ -2183,7 +2184,9 @@ export default function Home() {
         resultFiredRef.current = true;
         const submission = syntheticRef.current ?? latchedSyntheticSubmission() ?? submissionAnalyticsInput(form.getValues());
         captureSubmissionEvent(submission, "analysis_completed", { result_available: true });
+        const previous = submission.competingQuoteText?.trim();
         trackSubmissionEvent(submission, "analysis_complete", {
+          comparison: previous ? (previous === revisionSource.current ? "revision" : "other") : "none",
           dealScore: data.verdictLabel,
           confidence: String(data.confidenceLevel ?? ""),
         });
@@ -2251,6 +2254,7 @@ export default function Home() {
           >
             How does Odigos work? →
           </a>
+          <a href="https://github.com/jclekkas/Odigos" className="ml-4 text-sm underline">Free and open source</a>
 
           {!statsError && (
             <div className="mt-3" data-testid="container-deals-counter-analyzer">
@@ -3140,6 +3144,7 @@ export default function Home() {
 
               <Button variant="outline" onClick={() => {
                 const original = form.getValues("dealerText");
+                revisionSource.current = original.trim();
                 form.setValue("competingQuoteText", original);
                 form.setValue("dealerText", "");
                 form.setValue("source","paste");
@@ -3149,6 +3154,7 @@ export default function Home() {
                 if (compare instanceof HTMLDetailsElement) compare.open = true;
                 requestAnimationFrame(() => form.setFocus("dealerText"));
               }}>Compare a revised quote</Button>
+              {result.listingId && <FeedbackWidgetComponent key={result.listingId} listingId={result.listingId} />}
               {/* 1.5) Statutory cap violation — urgent legal callout with action */}
               <StatutoryCapCalloutComponent
                 docFeeCapCheck={result.docFeeCapCheck}
@@ -3392,9 +3398,7 @@ export default function Home() {
             )}
 
             {/* 12) Feedback widget with progressive disclosure */}
-            {result.listingId && (
-              <FeedbackWidgetComponent listingId={result.listingId} />
-            )}
+
           </div>
         )}
       </main>

@@ -611,12 +611,34 @@ async function ensureAppSchema(): Promise<void> {
       CREATE TABLE IF NOT EXISTS deal_feedback (
         id serial PRIMARY KEY,
         listing_id varchar NOT NULL REFERENCES dealer_submissions(id) ON DELETE CASCADE,
-        rating boolean NOT NULL,
+        rating boolean,
         comment text,
         created_at timestamptz DEFAULT now() NOT NULL,
         CONSTRAINT deal_feedback_listing_id_unique UNIQUE (listing_id)
       )
     `);
+    // Allow an outcome without forcing or inventing a helpfulness rating.
+    const ready = await db.execute(sql`SELECT count(*) AS n FROM information_schema.columns
+      WHERE table_schema='public' AND table_name='deal_feedback'
+      AND ((column_name='rating' AND is_nullable='YES') OR column_name IN
+        ('user_paid_amount_final','doc_fee_removed','add_ons_removed','overpayment_estimate_felt_accurate',
+         'final_paid_amount','fees_removed','outcome_status','follow_up_completed_at'))`);
+    if (Number(ready.rows[0]?.n) !== 9) await db.execute(sql`ALTER TABLE public.deal_feedback
+  ALTER COLUMN rating DROP NOT NULL,
+  ADD COLUMN IF NOT EXISTS user_paid_amount_final numeric,
+  ADD COLUMN IF NOT EXISTS doc_fee_removed boolean,
+  ADD COLUMN IF NOT EXISTS add_ons_removed text[],
+  ADD COLUMN IF NOT EXISTS overpayment_estimate_felt_accurate boolean,
+  ADD COLUMN IF NOT EXISTS final_paid_amount numeric,
+  ADD COLUMN IF NOT EXISTS fees_removed boolean,
+  ADD COLUMN IF NOT EXISTS outcome_status text,
+  ADD COLUMN IF NOT EXISTS follow_up_completed_at timestamptz`);
+    await db.execute(sql`CREATE TABLE IF NOT EXISTS public.buyer_activity_daily (
+  day date NOT NULL,
+  action text NOT NULL,
+  hits bigint NOT NULL DEFAULT 0,
+  PRIMARY KEY(day, action)
+)`);
     console.log("[app-schema] deal_feedback table ensured.");
   } catch (err) {
     console.error("[app-schema] Failed to ensure deal_feedback schema (non-fatal):", err);

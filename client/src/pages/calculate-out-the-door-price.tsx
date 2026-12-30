@@ -4,8 +4,10 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Check, Copy } from "lucide-react";
 import { Helmet } from "react-helmet-async";
+import { trackPageView } from "@/lib/tracking";
 import { setSeoMeta } from "@/lib/seo";
 import { articleSchema } from "@/lib/jsonld";
+import QuoteWorksheet from "@/components/QuoteWorksheet";
 import ArticleLayout from "@/components/ArticleLayout";
 import SourceCitation from "@/components/SourceCitation";
 import { ARTICLE_SOURCES } from "@/data/articleSources";
@@ -26,6 +28,7 @@ export default function CalculateOutTheDoorPrice() {
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
+    trackPageView("/calculate-out-the-door-price");
     setSeoMeta({
       title: "OTD Price Calculator: Estimate Your True Out-the-Door Cost",
       description: "Calculate your real out-the-door price before visiting the dealer. Paste your quote and see taxes, fees, and hidden charges broken down line by line.",
@@ -58,6 +61,8 @@ export default function CalculateOutTheDoorPrice() {
           <h1 className="text-3xl md:text-4xl font-bold tracking-tight mb-6 leading-tight" data-testid="text-calc-otd-headline">
             How to Calculate Out-the-Door Price on a Car
           </h1>
+          <QuoteWorksheet />
+          <Link className="underline" href="/buyers-order-checker">Compare the agreed price with your final buyer’s order</Link>
 
           <div className="prose prose-lg dark:prose-invert max-w-none">
             <p className="text-lg text-muted-foreground">
@@ -66,7 +71,7 @@ export default function CalculateOutTheDoorPrice() {
 
             <div className="rounded-lg border border-blue-600/20 bg-blue-600/5 p-5 mb-8">
               <p className="text-base font-semibold text-foreground mb-2">
-                Skip the guesswork. Paste your dealer quote below and get your exact out-the-door price with every fee broken down.
+                Have a written quote? Check for missing charges or a total that does not add up.
               </p>
               <Button asChild variant="cta" className="font-semibold">
                 <Link href="/analyze">Calculate My OTD Price</Link>

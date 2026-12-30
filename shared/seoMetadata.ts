@@ -18,9 +18,12 @@ export interface PageSeoMeta {
 // Explicit metadata for high-priority pages
 const SEO_MAP: Record<string, PageSeoMeta> = {
   "/": {
-    title: "Odigos — Dealer Quote Analyzer | Find What's Wrong With Your Quote",
-    description:
-      "Paste your dealer quote. Odigos audits disclosure, math, and verified fee caps. A factory window sticker MSRP does not verify market value. Independent market valuation stays unverified. Full analysis is free.",
+    title: "Free Dealer Quote Checker | Open-Source Car Buying Tool | Odigos",
+    description: "Check a car dealer quote for missing fees, math errors and verified state fee caps. Compare offers and draft a reply for free. No account or dealer referrals.",
+  },
+  "/buyers-order-checker": {
+    title: "Buyer’s Order Checker | Compare Final Car Paperwork | Odigos",
+    description: "Compare the agreed car price with the buyer’s order, line by line. Spot added fees, changed totals and missing charges in a free, browser-only worksheet.",
   },
   "/analyze": {
     title: "Check Your Dealer Quote | Odigos",

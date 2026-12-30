@@ -4,7 +4,13 @@ import { CANONICAL_ORIGIN } from "@shared/siteConfig";
 export function productSchema() {
   return {
     "@context": "https://schema.org",
-    "@type": "Product",
+    "@type": "WebApplication",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Any",
+    "url": buildCanonical("/"),
+    "isAccessibleForFree": true,
+    "license": "https://github.com/jclekkas/Odigos/blob/main/LICENSE",
+    "sameAs": "https://github.com/jclekkas/Odigos",
     "name": "Odigos Dealer Quote Analyzer",
     "description": "Paste your dealer quote. Odigos audits disclosure, math, and verified fee caps. Market value stays unverified until an independent price source is configured.",
     "image": `${CANONICAL_ORIGIN}/og-image.png`,
@@ -21,37 +27,6 @@ export function productSchema() {
       "availability": "https://schema.org/InStock",
       "url": buildCanonical("/analyze")
     }],
-    "aggregateRating": {
-      "@type": "AggregateRating",
-      "ratingValue": "4.8",
-      "reviewCount": "94",
-      "ratingCount": "94",
-      "bestRating": "5",
-      "worstRating": "1"
-    },
-    "review": [
-      {
-        "@type": "Review",
-        "author": { "@type": "Person", "name": "Marcus T." },
-        "reviewRating": { "@type": "Rating", "ratingValue": "5", "bestRating": "5" },
-        "reviewBody": "The analysis called out a $399 protection package I had not noticed and asked me to get the documentation fee itemized. The reply I sent the dealer got both addressed.",
-        "datePublished": "2026-02-14"
-      },
-      {
-        "@type": "Review",
-        "author": { "@type": "Person", "name": "Diane R." },
-        "reviewRating": { "@type": "Rating", "ratingValue": "5", "bestRating": "5" },
-        "reviewBody": "The dealer was only quoting a monthly payment and would not give me a total price. Odigos said the quote was missing the out-the-door price and gave me the questions to ask.",
-        "datePublished": "2026-01-29"
-      },
-      {
-        "@type": "Review",
-        "author": { "@type": "Person", "name": "Kevin S." },
-        "reviewRating": { "@type": "Rating", "ratingValue": "5", "bestRating": "5" },
-        "reviewBody": "The analysis separated itemized charges from missing ones. The verdict said the vehicle price was not verified, which told me to keep asking questions instead of treating the quote as a good deal.",
-        "datePublished": "2026-03-05"
-      }
-    ]
   };
 }
 

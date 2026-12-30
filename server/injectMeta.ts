@@ -71,6 +71,17 @@ export function injectSeoMeta(html: string, pathname: string): string {
     );
   }
 
+  // Give visitors and crawlers useful links while the React bundle loads.
+  const tools = ["/", "/analyze", "/buyers-order-checker", "/calculate-out-the-door-price",
+    "/how-to-compare-car-deals", "/car-dealer-fees-by-state"];
+  if (meta && tools.includes(normalizedPath)) {
+    const links = tools.filter(path => path !== normalizedPath).map(path => {
+      const label = getSeoMeta(path)?.title.split("|")[0].trim() ?? path;
+      return `<li><a href="${path}">${escHtml(label)}</a></li>`;
+    }).join("");
+    out = out.replace('<div id="root"></div>',
+      `<div id="root"><main><h1>${escHtml(meta.title.split("|")[0])}</h1><p>${escHtml(meta.description)}</p><p>Enable JavaScript to use the interactive tools.</p><ul>${links}</ul><a href="https://github.com/jclekkas/Odigos">Open source on GitHub</a></main></div>`);
+  }
   return out;
 }
 

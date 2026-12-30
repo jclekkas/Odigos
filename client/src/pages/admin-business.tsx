@@ -1120,6 +1120,7 @@ function FalloutPanel({ adminKey, range }: { adminKey: string; range: DateRange 
 // Feedback Accuracy Panel
 // ============================================================================
 interface FeedbackAccuracyData {
+  buyer?: Record<string, number>;
   overallAgreementRate: number | null;
   byScoreColor: { GREEN: number | null; YELLOW: number | null; RED: number | null };
   topDealers: Array<{
@@ -1170,11 +1171,25 @@ function FeedbackAccuracyPanel({ adminKey }: { adminKey: string }) {
 
   return (
     <div className="space-y-6" data-testid="feedback-accuracy-panel">
+      {data?.buyer && <section className="space-y-3">
+        <h2 className="font-semibold">Buyer activity · Last 30 days</h2>
+        <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          {Object.entries({ home: "Homepage views", analyzer: "Analyzer views", calculator: "Calculator views",
+            paperwork: "Buyer’s order views", fees: "State fee guide views", guide: "Comparison guide views",
+            analyses: "Completed analyses", copies: "Replies copied", comparisons: "Two quotes submitted",
+            revisions: "Revised quotes", responses: "Outcome reports", unchanged: "Bought as quoted",
+            negotiated: "Negotiated down", walked: "Walked away", ongoing: "Still negotiating",
+            removed: "Fees removed", prices: "Final prices shared" }).map(([key,label]) =>
+            <div className="rounded-lg border p-3" key={key}><dt className="text-sm">{label}</dt>
+            <dd className="text-2xl font-semibold">{data.buyer?.[key] ?? 0}</dd></div>)}
+        </dl>
+        <p className="text-sm text-muted-foreground">Activity counts events, including repeats. Revisions are a subset of comparisons. Outcomes are self-reported, one per quote, and can arrive after analysis. They do not establish savings.</p>
+      </section>}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <MetricCard
-          title="Overall Agreement Rate"
+          title="Helpfulness rating"
           value={formatPct(overall)}
-          subtitle="Users agreeing with AI verdicts"
+          subtitle="Share of ratings marked helpful"
           icon={CheckCircle}
           color={overall == null ? "default" : overall >= 0.7 ? "success" : overall >= 0.5 ? "warning" : "danger"}
         />
@@ -1185,7 +1200,7 @@ function FeedbackAccuracyPanel({ adminKey }: { adminKey: string }) {
               key={color}
               title={colorLabel[color].label}
               value={formatPct(rate)}
-              subtitle={`Agreement rate for ${color} verdicts`}
+              subtitle={`Rated helpful for ${color} verdicts`}
               icon={CheckCircle}
               color={colorLabel[color].color}
             />
@@ -1506,7 +1521,7 @@ const PANELS = [
   { id: "acquisition", label: "Acquisition" },
   { id: "revenue", label: "Revenue Health" },
   { id: "fallout", label: "Fallout" },
-  { id: "feedback-accuracy", label: "Feedback Accuracy" },
+  { id: "feedback-accuracy", label: "Buyer Outcomes" },
   { id: "subscription", label: "Subscription Health" },
 ];
 

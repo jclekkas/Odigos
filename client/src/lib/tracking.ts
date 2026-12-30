@@ -52,7 +52,7 @@ export async function track(eventType: EventType, metadata?: TrackingMetadata): 
         metadata: {
           ...metadata,
           sessionId: getSessionId(),
-          referrer: document.referrer || undefined,
+          referrer: document.referrer ? new URL(document.referrer).hostname : undefined,
         },
       }),
     });

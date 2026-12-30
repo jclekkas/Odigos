@@ -26,6 +26,7 @@ import CarDealerFeesByState from "@/pages/car-dealer-fees-by-state";
 import DealerAddOnsList from "@/pages/dealer-add-ons-list";
 import DealerDocFeeByState from "@/pages/dealer-doc-fee-by-state";
 import CarDealerFeesList from "@/pages/car-dealer-fees-list";
+import BuyersOrderChecker from "@/pages/buyers-order-checker";
 import CalculateOutTheDoorPrice from "@/pages/calculate-out-the-door-price";
 import GuidesRedirect from "@/pages/guides-redirect";
 import AdminHub from "@/pages/admin-hub";
@@ -99,6 +100,7 @@ function Router() {
       <Route path="/dealer-add-ons-list" component={DealerAddOnsList} />
       <Route path="/dealer-doc-fee-by-state" component={DealerDocFeeByState} />
       <Route path="/car-dealer-fees-list" component={CarDealerFeesList} />
+      <Route path="/buyers-order-checker" component={BuyersOrderChecker} />
       <Route path="/calculate-out-the-door-price" component={CalculateOutTheDoorPrice} />
       <Route path="/questions">
         <Redirect to="/#faq" />

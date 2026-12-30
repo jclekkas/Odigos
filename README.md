@@ -1,6 +1,26 @@
-# Odigos
+# Odigos · Free, open-source dealer quote checker
 
-Privacy-first dealer quote analyzer for U.S. car buyers.
+[Check a quote](https://odigosauto.com/analyze) · [Compare final paperwork](https://odigosauto.com/buyers-order-checker) · [Calculate the total](https://odigosauto.com/calculate-out-the-door-price) · [Browse state fees](https://odigosauto.com/car-dealer-fees-by-state) · [MIT license](LICENSE)
+
+Odigos helps U.S. car buyers check the numbers before signing. The hosted tool is free. The calculator and buyer’s order worksheet run in your browser without a model call.
+
+### Try a reproducible example
+
+Open the [buyer’s order checker](https://odigosauto.com/buyers-order-checker) and select **Load fictional example**.
+
+| Item | Agreed | Final paperwork |
+| --- | ---: | ---: |
+| Vehicle | $30,900 | $30,900 |
+| Tax, title and registration | $2,750 | $2,750 |
+| Documentation | $85 | $85 |
+| Add-ons | $0 | $1,495 |
+| **Total** | **$33,735** | **$35,230** |
+
+Both totals reconcile. The added package explains the $1,495 change. This example demonstrates a calculation, not a customer saving.
+
+For a different example, run `npm run test:unit -- tests/unit/quoteRevisions.test.ts` after installing dependencies. It checks the parsing of two fictional quotes without a model key. See the [rules](server/ruleEngine.ts), [state sources](data/README.md) and [contributing guide](CONTRIBUTING.md). Use fictional data in tests and issues. Never post real documents, personal details or keys.
+
+### Checking a written quote
 
 Paste a dealer text, email, or quote. Odigos returns a GO / NO-GO verdict, the red flags it can support from the quote, and a draft reply you can send back. The hosted site at [odigosauto.com](https://odigosauto.com) is free and is the main way to use it. Self-hosting is optional.
 
@@ -25,9 +45,9 @@ Figures marked `needs_source` in the state file were not confirmed against a sta
 
 ## Privacy
 
-Submitted text is sent to the model server you configure. On the hosted site, that is the operator's provider. Names, emails, phone numbers, and similar patterns are redacted before anything is stored, and that redaction is best-effort. With no database configured, analyses stay in memory for the life of the process. See the in-app privacy page for the hosted site's retention rules.
+Submitted text is sent to the model server you configure. On the hosted site, that is the operator's provider. Remove identifiers before uploading. New submissions store structured fields without a separate dealer message copy. Ratings, purchase outcomes and same-browser reminders are optional. The MIT license covers code and does not publish buyer submissions. With no database configured, analyses stay in memory for the life of the process. See the in-app privacy page for the hosted site's retention rules.
 
-Analytics, error tracking, email alerts, Stripe, and cloud backups stay off unless their environment variables are set.
+A configured database stores first-party usage events. Hosted analysis may cost the operator money. Self-hosting requires separate infrastructure and may incur provider charges. See [outcome measurement](docs/BUYER_OUTCOMES.md).
 
 ## Self-hosting
 

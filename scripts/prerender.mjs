@@ -7,6 +7,7 @@ const DIST_DIR = resolve("dist/public");
 const CHROMIUM_PATH = process.env.CHROMIUM_PATH || "/nix/store/zi4f80l169xlmivz8vja8wlphq74qqk0-chromium-125.0.6422.141/bin/chromium";
 
 const ROUTES = [
+  "/buyers-order-checker",
   // OTD cluster
   "/out-the-door-price",
   "/calculate-out-the-door-price",

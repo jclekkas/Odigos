@@ -1,0 +1,34 @@
+import {afterEach,expect,it,vi} from "vitest";
+import {render,screen,fireEvent,cleanup} from "@testing-library/react";
+import QuoteWorksheet,{parseCents} from "../../client/src/components/QuoteWorksheet";
+import FeedbackWidget,{PendingOutcome} from "../../client/src/components/results/FeedbackWidget";
+import {apiRequest} from "../../client/src/lib/queryClient";
+vi.mock("../../client/src/lib/queryClient",()=>({apiRequest:vi.fn(async()=>({ok:true}))}));
+afterEach(()=>{cleanup();localStorage.clear();vi.clearAllMocks()});
+it("distinguishes zero from incomplete prices and compares integer cents",()=>{
+  expect(parseCents("0")).toBe(0);
+  expect(parseCents("$30,900.09")).toBe(3090009);
+  for(const invalid of ["","12,34","-5","2.999","1e4"]) expect(parseCents(invalid)).toBeNull();
+  render(<QuoteWorksheet compare/>);
+  fireEvent.click(screen.getByText("Load fictional example"));
+  expect(screen.getByText(/Net change/)).toHaveTextContent("$1,495.00 more");
+  expect(screen.getAllByText("Printed total matches.")).toHaveLength(2);
+  fireEvent.change(screen.getByLabelText("Paperwork Add-ons"),{target:{value:"1494.99"}});
+  expect(screen.getByText(/Printed total is/)).toHaveTextContent("$0.01 more");
+  fireEvent.click(screen.getByText("Clear"));
+  expect(screen.queryByText(/Net change/)).toBeNull();
+});
+it("allows an outcome without a rating or paid amount and clears the reminder",async()=>{
+  const id="12345678-1234-1234-1234-123456789012";
+  render(<FeedbackWidget listingId={id}/>);
+  expect(localStorage.length).toBe(0);
+  fireEvent.click(screen.getByText("Report back later on this device"));
+  cleanup();
+  render(<PendingOutcome/>);
+  fireEvent.click(screen.getByText(/Report what happened/));
+  fireEvent.click(screen.getByText("Walked away"));
+  fireEvent.click(screen.getByText("Save outcome"));
+  await screen.findByTestId("outcome-confirmation");
+  expect(apiRequest).toHaveBeenCalledWith("PATCH","/api/feedback/"+id+"/outcome",{outcomeStatus:"walked_away"});
+  expect(localStorage.length).toBe(0);
+});

@@ -8,6 +8,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { ArrowRight, Check, CheckCircle2, Lock, AlertTriangle, DollarSign, Scale, RefreshCw, Database, BookOpen } from "lucide-react";
 import { trackPageView, trackCtaClick } from "@/lib/tracking";
 import { capture } from "@/lib/analytics";
+import { PendingOutcome } from "@/components/results/FeedbackWidget";
 import SiteHeader from "@/components/SiteHeader";
 import FadeIn from "@/components/FadeIn";
 import { setSeoMeta } from "@/lib/seo";
@@ -42,7 +43,7 @@ const faqsSchema = [
   },
   {
     q: "Can I compare multiple dealer quotes?",
-    a: "Yes. Run each quote through Odigos to compare the fees, terms, and questions to ask. No paid pass is needed. Standard usage limits help keep the service available to everyone.",
+    a: "Yes. Choose Compare quotes to enter two offers or check changed amounts in the buyer’s order worksheet. No paid pass is needed. Standard usage limits help keep the service available to everyone.",
   },
   {
     q: "Is my data safe?",
@@ -112,6 +113,7 @@ function HeroSection({
     <section className="relative pt-16 pb-12 sm:pt-20 sm:pb-16">
       <div className="absolute inset-0 bg-gradient-to-b from-primary/[0.03] to-transparent pointer-events-none" />
       <div className="relative mx-auto max-w-2xl px-4 sm:px-6 text-center">
+        <p className="mb-4 text-sm font-medium">Free dealer quote checker · <a className="underline underline-offset-4" href="https://github.com/jclekkas/Odigos">Open source on GitHub</a></p>
         <h1
           className="text-balance text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl text-foreground leading-[1.1]"
           data-testid="text-hero-headline"
@@ -123,7 +125,7 @@ function HeroSection({
           className="mt-5 text-lg sm:text-xl text-foreground/75 leading-relaxed"
           data-testid="text-hero-subheadline"
         >
-          Paste your quote. We'll check the math, the disclosed fees, and any verified state cap, then tell you what is still unverified.
+          Check the out-the-door total, spot unexplained charges and get a reply you can edit before you sign.
         </p>
 
         {/* Textarea card */}
@@ -131,7 +133,7 @@ function HeroSection({
           <div className="flex justify-between flex-wrap gap-2 text-sm mb-2">
             <label htmlFor="quote-entry" className="font-medium">Dealer quote</label>
             <Link className="underline" href="/analyze?upload=1">Take a photo or upload</Link>
-            <Link className="underline" href="/analyze?compare=1">Compare quotes</Link>
+            <Link className="underline" onClick={() => { if (heroText.trim()) sessionStorage.setItem("odigos_hero_text", heroText); }} href="/analyze?compare=1">Compare quotes</Link>
           </div>
           <Textarea id="quote-entry"
             value={heroText}
@@ -147,7 +149,7 @@ function HeroSection({
           />
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mt-3 pt-3 border-t border-border/50">
             <span className="text-xs text-muted-foreground">
-              Free analysis &middot; No signup
+              No signup · No dealer commissions · Remove personal details first
             </span>
             <Button
               variant="cta"
@@ -164,7 +166,7 @@ function HeroSection({
 
         {/* Trust signals */}
         <div className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-          <span className="flex items-center gap-1"><Lock className="h-3 w-3" /> Your data stays private</span>
+          <span className="flex items-center gap-1"><Lock className="h-3 w-3" /> No quote sold as a lead</span>
           <span className="flex items-center gap-1"><Check className="h-3 w-3" /> No signup required</span>
           <span className="flex items-center gap-1"><Check className="h-3 w-3" /> Not affiliated with any dealer</span>
         </div>
@@ -437,8 +439,8 @@ export default function Landing() {
 
   useEffect(() => {
     setSeoMeta({
-      title: "Odigos \u2014 Dealer Quote Analyzer | Find What\u2019s Wrong With Your Quote",
-      description: "Paste your dealer quote. Odigos audits disclosure, math, and verified fee caps. A factory window sticker MSRP does not verify market value. Independent market valuation stays unverified. Full analysis is free.",
+      title: "Free Dealer Quote Checker | Open-Source Car Buying Tool | Odigos",
+      description: "Check a car dealer quote for missing fees, math errors and verified state fee caps. Compare offers and draft a reply for free. No account or dealer referrals.",
       path: "/",
     });
   }, []);
@@ -476,7 +478,18 @@ export default function Landing() {
         <script type="application/ld+json">{JSON.stringify(productSchema())}</script>
       </Helmet>
       <main id="main-content">
+        <PendingOutcome />
         <HeroSection statsData={statsData} statsLoading={statsLoading} statsError={statsError} />
+        <nav aria-label="Car buying tools" className="max-w-4xl mx-auto px-4 pb-10 grid sm:grid-cols-2 gap-3">
+          {[
+            ["/calculate-out-the-door-price","Calculate the out-the-door price","Add up tax, fees and extras in your browser."],
+            ["/buyers-order-checker","Check your buyer’s order","Find changes between the quote and final paperwork."],
+            ["/how-to-compare-car-deals","Compare two car deals","Separate price differences from financing terms."],
+            ["/car-dealer-fees-by-state","Check dealer fees by state","See which documentation fee limits have a source."],
+          ].map(([href,label,detail])=><Link key={href} href={href} className="rounded-xl border p-5 hover:border-primary focus-visible:ring-2">
+            <strong>{label} →</strong><span className="block mt-1 text-sm text-muted-foreground">{detail}</span>
+          </Link>)}
+        </nav>
         <ExampleOutputSection />
         <HowWeKnowSection />
         <PricingSection />

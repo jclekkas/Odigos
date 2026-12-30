@@ -23,7 +23,7 @@ export default function Privacy() {
           <h1 className="text-3xl md:text-4xl font-bold tracking-tight mb-4 leading-tight">
             Privacy Policy
           </h1>
-          <p className="text-sm text-muted-foreground mb-10">Last updated: March 28, 2026</p>
+          <p className="text-sm text-muted-foreground mb-10">Last updated: December 30, 2026</p>
 
           <div className="space-y-10 text-base leading-relaxed">
 
@@ -50,13 +50,15 @@ export default function Privacy() {
             <section>
               <h2 className="text-xl font-semibold mb-3 text-foreground">Message handling</h2>
               <p className="text-muted-foreground">
-                Older submissions may contain a redacted message. Our retention limit for those copies is 90 days. We identified overdue records and are working to remove them. Redaction is imperfect. Do not include personal details in a quote.
+                Older submissions may contain a redacted message. Our retention limit for those copies is 90 days. We cleared previously overdue copies. Redaction is imperfect. Do not include personal details in a quote.
               </p>
             </section>
 
             <section>
               <h2 className="text-xl font-semibold mb-3 text-foreground">Why we collect it</h2>
               <p className="text-muted-foreground">
+                Optional feedback and deal outcomes are linked to your submission. These can include your rating, comment, purchase decision, final price and whether fees were removed. We count completed checks, comparisons, revisions and reply copies. Keep personal details out of comments. If you select “Report back later”, this browser stores one quote ID and an expiry for a 30-day homepage reminder. Anyone using this browser can submit feedback for that quote. The reminder does not display your quote. Dismiss it anytime or clear site storage. Expired reminders are removed on the next visit.
+              </p><p>
                 Derived pricing signals are retained to build a dealer fee transparency dataset. The goal is to help future car buyers identify unfair pricing tactics, benchmark fees by region, and understand how common specific dealer practices are. Anonymized, aggregated, derived signals may be used commercially for purposes including aggregate research, benchmarking, industry analytics, and B2B data products and services. Raw submissions are not sold or shared. Personally identifiable information is not sold or shared. Only anonymized, aggregated, derived signals are used commercially. For more details on how derived data may be used, please refer to the Data license grant section in our Terms of Service.
               </p>
             </section>
