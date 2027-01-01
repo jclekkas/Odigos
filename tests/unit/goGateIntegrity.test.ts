@@ -434,15 +434,22 @@ describe("conditional fee facts reach the classifier", () => {
       getStateFeeData("PA"),
       null,
       null,
-      { electronicTransaction: pennsylvania.electronicTransaction },
+      { electronicTransaction: pennsylvania.electronicTransaction, asOf: "2026-11-27" },
     ).classification).toBe("permissible");
     expect(classifyDocFee(
       [{ name: "doc fee", amount: 450 }],
       getStateFeeData("PA"),
       null,
       null,
-      { electronicTransaction: null },
+      { electronicTransaction: null, asOf: "2026-11-27" },
     ).classification).toBe("potentially_noncompliant");
+    expect(classifyDocFee(
+      [{ name: "doc fee", amount: 450 }],
+      getStateFeeData("PA"),
+      null,
+      null,
+      { electronicTransaction: true, asOf: "2027-01-01" },
+    ).classification).toBe("needs_source");
   });
 
   it("wires the three facts through the production analysis call", () => {

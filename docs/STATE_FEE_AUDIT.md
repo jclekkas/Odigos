@@ -80,3 +80,28 @@ Pages below were fetched on December 1, 2026. A row is listed only when that fet
 | NJ | Motor-vehicle sales tax confirmed at 6.625%. Doc-fee cap still unverified. Status partial. | https://www.nj.gov/treasury/taxation/emailfaqs.shtml?os=svergi |
 
 Illinois statute 815 ILCS 375/11.1 was fetched again. It still states a $300 base as of January 1, 2020 plus a CPI adjustment, and it still does not state the stored $378 figure, so Illinois stays `needs_source`. West Virginia's code site did not load. No other stored cap dollar was changed.
+
+## January 1, 2027 re-check
+
+Pages below were fetched on January 1, 2027. A row is listed when that fetch changed a stored rule, corrected a note, or newly confirmed a rate that had been `needs_source`. Colorado revenue pages returned HTTP 403, so Colorado was not re-verified on this pass.
+
+| State | What changed | Source |
+| --- | --- | --- |
+| OH | Current registrar ceiling $398 to $412, effective January 1, 2027 through December 31, 2027. State sales tax confirmed at 5.75%, so the row is verified. The analyzer still uses the quote date, so a 2026 quote still uses $398. | https://autodealers.ohio.gov/resources-for-dealers/resources/documentary-service-charge and https://tax.ohio.gov/help-center/faqs/sales-and-use-general-information/ |
+| UT | Stored state rate 4.7% to 4.85%. Doc-fee cap still unverified. Status partial. | https://files.tax.utah.gov/tax/train/webinars/2026-10-22-presentation.pdf and https://files.tax.utah.gov/tax/esu/history/history.pdf |
+| PA | Rate table still lists state sales tax at 6%. Notes that said the rate would rise to 6.5% and 7% were removed. The January 13, 2026 fee notice still has no 2027 documentary-fee amount. | https://www.pa.gov/agencies/revenue/resources/tax-rates and https://www.pa.gov/content/dam/copapwp-pagov/en/dos/department-and-offices/bpoa/vehicle/Annual%20Fee.pdf |
+| DC | Vehicle tax is the DMV weight-and-MPG table effective February 17, 2025, not a flat 6%. The stored 6% figure stays flagged because it is the general sales tax, not the vehicle table. Status partial. | https://dmv.dc.gov/book/dmv-fees/dmv-fees-0 |
+| WA | General state sales tax confirmed at 6.5%. An additional 0.5% state tax applies to motor vehicle sales. The stored rate remains the general 6.5% figure. Cap and tax both cited, so the row is verified. | https://dor.wa.gov/about/statistics-reports/tax-manuals/sales-tax |
+| HI | General excise tax confirmed at 4%. Doc-fee cap still unverified. Status partial. | https://tax.hawaii.gov/get/faq/ |
+| IL | Use tax on automobiles confirmed at 6.25%. The statute still does not state the current CPI-adjusted documentary-fee dollar, so $378 stays unverified. Status partial. | https://tax.illinois.gov/localgovernments/use.html and https://www.ilga.gov/legislation/ilcs/fulltext.asp?DocName=081503750K11.1 |
+| KS | State sales tax confirmed at 6.50%. Doc-fee cap still unverified. Status partial. | https://www.ksrevenue.gov/faqs-taxsales.html |
+| MT | No general sales tax. Doc-fee cap still unverified. Status partial. | https://revenue.mt.gov/taxes/general-sales-tax |
+| NE | State sales and use tax confirmed at 5.5%. Doc-fee cap still unverified. Status partial. | https://revenue.nebraska.gov/businesses/sales-and-use-tax |
+| NH | Statute says New Hampshire does not impose a sales tax. Doc-fee cap still unverified. Status partial. | https://gc.nh.gov/rsa/html/V/78-D/78-D-1.htm |
+| TN | General state sales tax confirmed at 7%. Doc-fee cap still unverified. Status partial. | https://www.tn.gov/revenue/taxes/sales-and-use-tax.html |
+| VA | Motor vehicle sales and use tax confirmed at 4.15%, with no trade-in credit. Doc-fee cap still unverified. Status partial. | https://www.dmv.virginia.gov/vehicles/taxes-fees/sut |
+| WV | DMV title form lists 6% sales tax. The code still states no documentary-fee dollar, so $575 stays unverified. Status partial. | https://webapps.transportation.wv.gov/TWS/WVDOTDocumentStorageMigration/PDF/Transportation/DMV/DMVFormSearch/DMV-1-TR_Certificate-for-Title-of-Motor-Vehicle-wf.pdf |
+| WY | Title 39 levies 3% plus an additional 1%, administered as 4%. Doc-fee cap still unverified. Status partial. | https://wyoleg.gov/statutes/compress/title39.pdf |
+| AK | State does not levy a sales tax. Doc-fee cap still unverified. Status partial. | https://www.commerce.alaska.gov/web/dcra/OfficeoftheStateAssessor/AlaskaSalesTaxInformation.aspx |
+
+No 2027 bulletin was on the Louisiana Motor Vehicle Commission bulletin list, so the stored Louisiana maximum stays the 2026 figure of $436. Missouri's dealers page still lists $620.79 for 2026 and does not list a 2027 amount. Michigan's 2027 bulletin page returned 404, and the 2026 bulletin index listed no new documentary-fee bulletin, so the stored Michigan maximum stays $280. Indiana's July 1, 2026 memo still states $261.72; the next Indiana adjustment is due July 1, 2027.

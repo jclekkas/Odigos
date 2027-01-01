@@ -439,17 +439,17 @@ export const STATE_FEES: Record<string, StateFeeData> = {
     capNote:
       "District of Columbia does not have a verified documentation-fee cap in this file. A stored note may say dealers set the fee, but that is not a legal finding that no cap exists. Unverified reports mention documentation fees around $300–$600. That range is not a market standard. Compare itemized out-the-door quotes instead of treating one line as legal or illegal.",
     salesTaxNote:
-      "DC charges a weight-based excise tax on vehicle purchases rather than a traditional sales tax. Rates as of 2025: under 3,500 lbs at 6% (rising to 7% Oct 2026), 3,500–4,999 lbs at 7% (rising to 8%), and 5,000+ lbs at 8% (rising to 9%). Hybrid vehicles achieving 40+ mpg may qualify for an exemption. The EV exemption was removed effective October 2024.",
+      "DC DMV charges a vehicle excise tax based on unladen weight and city MPG, effective February 17, 2025. The fetched table runs from 1.0% to 11.0% of fair market value. Electric vehicles are no longer exempt. The general DC sales tax is a separate 6% rate and is not this vehicle table.",
     registrationNote:
       "DC registration fees are weight-based and vary significantly by vehicle type. A 2.5% credit card service fee applies to DMV transactions effective December 15, 2025.",
     introAngle:
-      "The District of Columbia uses a weight-based excise tax system rather than a standard sales tax, and tax rates are increasing in two steps (October 2025 and October 2026). The EV exemption was eliminated in 2024. Buyers should verify the current rates based on their specific vehicle's weight class before estimating their OTD total.",
+      "The District of Columbia uses a vehicle excise tax based on weight and city fuel economy, not one flat sales-tax rate. Buyers should look up the DMV table for the specific vehicle before estimating the out-the-door total.",
     snippetAnswer:
-      "District of Columbia does not have a verified documentation-fee cap in this file. A stored note may say dealers set the fee, but that is not a legal finding that no cap exists. Unverified reports mention documentation fees around $300–$600. That range is not a market standard. DC does not have a verified doc-fee cap on file and charges a weight-based excise tax (6–8% depending on vehicle weight) that is increasing in future years. The EV tax exemption was removed in 2024. Budget for the excise tax based on your specific vehicle's weight class.",
+      "District of Columbia does not have a verified documentation-fee cap in this file. A stored note may say dealers set the fee, but that is not a legal finding that no cap exists. Unverified reports mention documentation fees around $300–$600. That range is not a market standard. DC does not have a verified doc-fee cap on file. Vehicle excise tax depends on weight and city MPG, from 1.0% to 11.0% on the DMV table effective February 17, 2025.",
     watchFor: [
-      "Weight-based excise tax tiers: heavier vehicles (SUVs, trucks) fall into higher tax brackets. A 5,000-lb vehicle is taxed at 8%, rising to 9% in 2026 — a meaningful difference from lighter cars.",
-      "EV exemption removed: electric vehicles no longer qualify for a DC excise tax exemption as of October 2024. Budget for the full weight-based rate.",
-      "Increasing rates: excise tax rates increase again October 1, 2026. If your purchase straddles that date, confirm which rate applies.",
+      "Weight and MPG tiers: the DMV table sets different rates by unladen weight and city MPG. A heavier, lower-MPG vehicle can be taxed at a much higher rate than a lighter, more efficient one.",
+      "EV exemption removed: electric vehicles are no longer exempt and pay 1.0% to 3.0% by weight on the current DMV table.",
+      "Do not use a single 6% figure for a DC vehicle. That 6% is the general sales tax, not the vehicle excise table.",
       "Credit card surcharge: a 2.5% surcharge applies to DMV transactions paid by credit card effective December 2025.",
     ],
     negotiationNote:
@@ -467,7 +467,7 @@ export const STATE_FEES: Record<string, StateFeeData> = {
     dealerMessage:
       "Hi — I'm interested in a vehicle at your dealership and would like to confirm the full out-the-door price before visiting. Could you please send me an itemized breakdown showing the vehicle sale price, documentation fee, all additional dealer fees, DC vehicle excise tax (based on vehicle weight), title fee, and registration costs? I'd like to see the complete total. Thank you.",
     lastVerified: "2026-03",
-    buyerTip: "DC's vehicle excise tax uses weight classes with increasing rates, and those rates are scheduled to increase again on October 1, 2026. A vehicle weighing 5,000+ lbs currently pays 8%, rising to 9% in 2026. If you're purchasing a large SUV or truck in DC near the October 2026 date, timing your purchase before the rate change could save $350 or more on a $35,000 vehicle.",
+    buyerTip: "Look up the DC DMV excise-tax table for the vehicle's weight and city MPG. The current table, effective February 17, 2025, is not a single 6% rate.",
   },
 
   florida: {
@@ -1707,26 +1707,26 @@ export const STATE_FEES: Record<string, StateFeeData> = {
     slug: "ohio",
     docFeeRange: "Reported $200–$387 (not verified)",
     hasCap: true,
-    pageTitle: "Ohio Dealer Doc Fee: Verified $398 Ceiling (2026) — Full Fee Breakdown",
+    pageTitle: "Ohio Dealer Doc Fee: Verified $412 Ceiling (2027) — Full Fee Breakdown",
     metaDescription:
-      "Ohio documentation fee: verified ceiling $398. Reported $200–$387 (not verified). Compare the itemized out-the-door price before you sign.",
+      "Ohio documentation fee: verified ceiling $412 from January 1, 2027. Reported $200–$387 (not verified). Compare the itemized out-the-door price before you sign.",
     capNote:
-      "Ohio Rev. Code § 4517.261 limits the documentary service charge to the lesser of the registrar's adjusted amount and 10% of the amount due under the contract, excluding tax, title, registration, and negative equity. The Ohio Dealer Board states the registrar amount is $398 from January 1, 2026 through December 31, 2026. When the contract amount is on the quote, Odigos applies the lesser figure. When it is not, Odigos applies $398 and says the 10% limb was not applied. Unverified reports mention documentation fees around $200–$387. That range is not a market standard. Compare the itemized out-the-door price. A lower documentation fee with a higher vehicle price is not automatically a better deal.",
+      "Ohio Rev. Code § 4517.261 limits the documentary service charge to the lesser of the registrar's adjusted amount and 10% of the amount due under the contract, excluding tax, title, registration, and negative equity. The Ohio Dealer Board states the registrar amount is $412 from January 1, 2027 through December 31, 2027. The 2026 amount was $398. When the contract amount is on the quote, Odigos applies the lesser figure. When it is not, Odigos applies that year's registrar amount and says the 10% limb was not applied. Unverified reports mention documentation fees around $200–$387. That range is not a market standard. Compare the itemized out-the-door price. A lower documentation fee with a higher vehicle price is not automatically a better deal.",
     salesTaxNote:
       "Ohio charges 5.75% state sales tax on vehicles, with county additions up to 2.5%. Combined rates range from 5.8% to 8.25% depending on the county. Trade-in deductions are allowed for new vehicle purchases.",
     registrationNote:
       "Ohio registration fees vary by vehicle type. A service fee increase of $5 (now $8) took effect January 1, 2026. The title fee also increased by $3 effective January 1, 2026.",
     introAngle:
-      "Ohio's documentary service charge is the lesser of the $398 registrar amount for 2026 and 10% of the amount due under the contract, excluding tax, title, registration, and negative equity. Ohio also saw a title fee increase in January 2026. The county-level sales tax variation means buyers should verify their specific county's rate.",
+      "Ohio's documentary service charge is the lesser of the $412 registrar amount for 2027 and 10% of the amount due under the contract, excluding tax, title, registration, and negative equity. The 2026 registrar amount was $398. The county-level sales tax variation means buyers should verify their specific county's rate.",
     snippetAnswer:
-      "Ohio Rev. Code § 4517.261 limits the documentary service charge to the lesser of $398 for calendar year 2026 and 10% of the contract amount excluding tax, title, registration, and negative equity. Unverified reports mention documentation fees around $200–$387. That range is not a market standard. State sales tax is 5.75% with county additions up to 8.25% combined.",
+      "Ohio Rev. Code § 4517.261 limits the documentary service charge to the lesser of $412 for calendar year 2027 and 10% of the contract amount excluding tax, title, registration, and negative equity. Unverified reports mention documentation fees around $200–$387. That range is not a market standard. State sales tax is 5.75% with county additions up to 8.25% combined.",
     watchFor: [
-      "10% contract-amount limb: Ohio Rev. Code § 4517.261(B)(2) can be tighter than $398 when 10% of the amount due, excluding tax, title, registration, and negative equity, is lower than $398.",
+      "10% contract-amount limb: Ohio Rev. Code § 4517.261(B)(2) can be tighter than $412 when 10% of the amount due, excluding tax, title, registration, and negative equity, is lower than $412.",
       "County sales tax variation: Ohio's combined rates range from 5.8% to 8.25% by county. Verify the rate for your dealer's county before estimating your OTD.",
       "Recent title fee increase: the title fee increased $3 effective January 1, 2026. Update any older OTD estimates.",
     ],
     negotiationNote:
-      "Ohio's three major metros — Columbus (7.5% combined tax), Cleveland/Cuyahoga County (8%), and Cincinnati/Hamilton County (7.8%) — have competitive dealer markets. The 2026 registrar ceiling is $398, and the statute also applies 10% of the contract amount excluding tax, title, registration, and negative equity when that figure is lower. Your negotiation still focuses on the vehicle price and add-ons. The trade-in credit for new vehicle purchases can meaningfully reduce your tax — on a $15,000 trade-in at 8% in Cuyahoga County, that saves $1,200.",
+      "Ohio's three major metros — Columbus (7.5% combined tax), Cleveland/Cuyahoga County (8%), and Cincinnati/Hamilton County (7.8%) — have competitive dealer markets. The 2027 registrar ceiling is $412, and the statute also applies 10% of the contract amount excluding tax, title, registration, and negative equity when that figure is lower. Your negotiation still focuses on the vehicle price and add-ons. The trade-in credit for new vehicle purchases can meaningfully reduce your tax — on a $15,000 trade-in at 8% in Cuyahoga County, that saves $1,200.",
     ctaHeading: "Have an Ohio dealer quote you want to review?",
     ctaBody:
       "Paste the quote and Odigos checks whether the charges are itemized, whether the totals reconcile, and whether a fee exceeds a verified state cap. Factory MSRP comparison and independent market valuation are different. An optional factory window sticker MSRP compares the selling price with that sticker and does not verify market value. Independent market valuation stays unverified unless a separate third-party source is configured. That sticker is not a live market price, and an unverified fee range is not a legal limit.",
@@ -1735,14 +1735,14 @@ export const STATE_FEES: Record<string, StateFeeData> = {
       "https://www.bmv.ohio.gov/doc-fees.aspx",
     ],
     specialNotes:
-      "Lesser of $398 for calendar year 2026 and 10% of the contract amount excluding tax, title, registration, and negative equity. Title fee increase of $3 effective Jan 1, 2026.",
+      "Lesser of $412 for calendar year 2027 and 10% of the contract amount excluding tax, title, registration, and negative equity. The 2026 registrar amount was $398.",
     dealerMessage:
-      "Hi — I'm interested in a vehicle at your dealership and would like to confirm the full out-the-door price before visiting. Could you please send me an itemized breakdown showing the vehicle sale price, documentation fee (Ohio caps this at the lesser of $398 for 2026 and 10% of the contract amount excluding tax, title, registration, and negative equity), all additional dealer fees, Ohio sales tax (5.75% state + your county rate — please confirm the combined rate), title fee ($18 + the $3 increase effective Jan 2026), and registration costs (including the new $8 service fee)? If I'm buying new with a trade-in, please show the deduction applied. I'd like to see the complete itemized total. Thank you.",
+      "Hi — I'm interested in a vehicle at your dealership and would like to confirm the full out-the-door price before visiting. Could you please send me an itemized breakdown showing the vehicle sale price, documentation fee (Ohio caps this at the lesser of $412 for 2027 and 10% of the contract amount excluding tax, title, registration, and negative equity), all additional dealer fees, Ohio sales tax (5.75% state + your county rate — please confirm the combined rate), title fee ($18 + the $3 increase effective Jan 2026), and registration costs (including the new $8 service fee)? If I'm buying new with a trade-in, please show the deduction applied. I'd like to see the complete itemized total. Thank you.",
     lastVerified: "2026-03",
     commonQuestions: [
       {
         q: "What is the Ohio doc fee cap?",
-        a: "Ohio Rev. Code § 4517.261 limits the documentary service charge to the lesser of the registrar's adjusted amount, which the Dealer Board sets at $398 for calendar year 2026, and 10% of the amount due under the contract, excluding tax, title, registration, and negative equity.",
+        a: "Ohio Rev. Code § 4517.261 limits the documentary service charge to the lesser of the registrar's adjusted amount, which the Dealer Board sets at $412 for calendar year 2027, and 10% of the amount due under the contract, excluding tax, title, registration, and negative equity. The 2026 amount was $398.",
       },
       {
         q: "How much does Ohio sales tax vary by county?",
@@ -1758,8 +1758,8 @@ export const STATE_FEES: Record<string, StateFeeData> = {
       },
     ],
     competitorGapSection:
-      "Most Ohio guides cite only the $398 registrar amount. Ohio Rev. Code § 4517.261 also limits the charge to 10% of the amount due under the contract, excluding tax, title, registration, and negative equity, when that figure is lower. Also commonly overlooked: the trade-in credit applies only to new vehicles in Ohio. If you're buying used with a trade-in, the full purchase price is taxed — a meaningful difference that changes the OTD math.",
-    buyerTip: "Ohio Rev. Code § 4517.261 limits the documentary service charge to the lesser of $398 for calendar year 2026 and 10% of the amount due under the contract, excluding tax, title, registration, and negative equity. On a low-priced contract, the 10% limb can be the one that binds.",
+      "Most Ohio guides cite only the registrar dollar amount. Ohio Rev. Code § 4517.261 also limits the charge to 10% of the amount due under the contract, excluding tax, title, registration, and negative equity, when that figure is lower. The 2027 registrar amount is $412. Also commonly overlooked: the trade-in credit applies only to new vehicles in Ohio. If you're buying used with a trade-in, the full purchase price is taxed — a meaningful difference that changes the OTD math.",
+    buyerTip: "Ohio Rev. Code § 4517.261 limits the documentary service charge to the lesser of $412 for calendar year 2027 and 10% of the amount due under the contract, excluding tax, title, registration, and negative equity. On a low-priced contract, the 10% limb can be the one that binds.",
   },
 
   oklahoma: {
@@ -1853,20 +1853,20 @@ export const STATE_FEES: Record<string, StateFeeData> = {
     capNote:
       "Pennsylvania's January 13, 2026 notice under 63 P.S. § 818.327 sets the documentary preparation fee at no more than $490 for an electronic transaction and $409 for a non-electronic one. A fee from $409.01 through $490 stays conditional until electronic processing is confirmed. A fee above $490 exceeds both 2026 ceilings. Unverified reports mention documentation fees around $300–$490. That range is not a market standard. Compare the itemized out-the-door price. A lower documentation fee with a higher vehicle price is not automatically a better deal.",
     salesTaxNote:
-      "Pennsylvania charges 6% state sales tax on vehicles, increasing to 6.5% October 1, 2025 and 7% October 1, 2026. Philadelphia applies an additional 2% local tax, bringing the Philadelphia rate to 8% currently (and higher in future years). Trade-in deductions are allowed.",
+      "Pennsylvania charges 6% state sales tax. Philadelphia adds 2% and Allegheny County adds 1%. The Department of Revenue rate table fetched January 1, 2027 still lists the state sales tax at 6 percent. Trade-in deductions are allowed.",
     registrationNote:
       "Pennsylvania registration ranges from $200 to $300 depending on vehicle weight. The title fee is $72.",
     introAngle:
-      "Pennsylvania buyers should be aware of two significant changes: (1) the doc fee cap increased in January 2026 to $490 electronic / $409 non-electronic, and (2) the state sales tax is scheduled to increase to 6.5% in October 2025 and 7% in October 2026. If your purchase straddles either date, confirm which rate applies. Philadelphia's 8% combined rate is substantially higher than the statewide base.",
+      "Pennsylvania's 2026 documentary-fee notice sets $490 for electronic processing and $409 otherwise. A 2027 documentary-fee notice was not on that PDF on January 1, 2027. The state sales tax on the Department of Revenue rate table is still 6%. Philadelphia's combined rate is 8%.",
     snippetAnswer:
-      "Pennsylvania's 2026 notice under 63 P.S. § 818.327 sets the documentary preparation fee at no more than $490 for an electronic transaction and $409 for a non-electronic one. Unverified reports mention documentation fees around $300–$490. That range is not a market standard. State sales tax is 6% (increasing to 6.5% Oct 2025, 7% Oct 2026).",
+      "Pennsylvania's 2026 notice under 63 P.S. § 818.327 sets the documentary preparation fee at no more than $490 for an electronic transaction and $409 for a non-electronic one. Unverified reports mention documentation fees around $300–$490. That range is not a market standard. State sales tax is 6%, plus 2% in Philadelphia and 1% in Allegheny County.",
     watchFor: [
-      "Rising state tax: Pennsylvania's sales tax increases to 6.5% in October 2025 and 7% in October 2026. Time-sensitive buyers should factor in the current applicable rate.",
+      "State tax: the Department of Revenue rate table lists Pennsylvania sales tax at 6%. Confirm the rate on the quote rather than assuming a later increase.",
       "Philadelphia 8% rate: if you're buying in Philadelphia or through a dealer in the city, the combined 8% rate applies. This is meaningfully higher than the statewide 6%.",
       "Electronic vs. non-electronic cap: confirm whether your dealer's documentation is handled electronically ($490 cap) or non-electronically ($409 cap).",
     ],
     negotiationNote:
-      "Pennsylvania's Philadelphia and Pittsburgh markets have strong dealer competition. With the doc fee capped at $490 (electronic) or $409 (non-electronic), negotiation focuses on the vehicle price and add-ons. The rising sales tax — 6% now, 6.5% in October 2025, 7% in October 2026 — creates a timing consideration: buying before the next increase saves real money. On a $35,000 vehicle, 0.5% is $175. Philadelphia buyers at the 8% combined rate pay $2,800 in tax on that vehicle — ask if the dealer can offset with a lower sale price.",
+      "Pennsylvania's Philadelphia and Pittsburgh markets have strong dealer competition. With the doc fee capped at $490 (electronic) or $409 (non-electronic), negotiation focuses on the vehicle price and add-ons. Philadelphia buyers at the 8% combined rate pay $2,800 in tax on a $35,000 vehicle — ask if the dealer can offset with a lower sale price.",
     ctaHeading: "Have a Pennsylvania dealer quote you want to review?",
     ctaBody:
       "Paste the quote and Odigos checks whether the charges are itemized, whether the totals reconcile, and whether a fee exceeds a verified state cap. Factory MSRP comparison and independent market valuation are different. An optional factory window sticker MSRP compares the selling price with that sticker and does not verify market value. Independent market valuation stays unverified unless a separate third-party source is configured. That sticker is not a live market price, and an unverified fee range is not a legal limit.",
@@ -1877,7 +1877,7 @@ export const STATE_FEES: Record<string, StateFeeData> = {
     specialNotes:
       "Cap: $490 electronic / $409 non-electronic (effective Jan 13, 2026). Adjusted annually by CPI. Up from $477/$398 in 2025.",
     dealerMessage:
-      "Hi — I'm interested in a vehicle at your dealership and would like to confirm the full out-the-door price before visiting. Could you please send me an itemized breakdown showing the vehicle sale price, documentation fee (Pennsylvania caps this at $490 electronic / $409 non-electronic per the Jan 2026 CPI update), all additional dealer fees, Pennsylvania sales tax (please confirm the current rate — I understand it may be 6%, 6.5%, or 8% in Philadelphia depending on timing and location), title fee ($72), and registration costs ($200–$300 by weight)? I'd like to see the complete itemized total. Thank you.",
+      "Hi — I'm interested in a vehicle at your dealership and would like to confirm the full out-the-door price before visiting. Could you please send me an itemized breakdown showing the vehicle sale price, documentation fee (Pennsylvania caps this at $490 electronic / $409 non-electronic per the Jan 2026 CPI update), all additional dealer fees, Pennsylvania sales tax (6% state, 8% in Philadelphia, 7% in Allegheny County), title fee ($72), and registration costs ($200–$300 by weight)? I'd like to see the complete itemized total. Thank you.",
     lastVerified: "2026-03",
     commonQuestions: [
       {
@@ -1886,11 +1886,11 @@ export const STATE_FEES: Record<string, StateFeeData> = {
       },
       {
         q: "Why is the Philadelphia sales tax rate higher?",
-        a: "Philadelphia adds a 2% local tax on top of the state rate, currently bringing the combined rate to 8%. With the state rate increasing to 6.5% in October 2025 and 7% in October 2026, the Philadelphia combined rate will eventually reach 9%. This is the highest vehicle sales tax rate in Pennsylvania.",
+        a: "Philadelphia adds a 2% local tax on top of the 6% state rate, bringing the combined rate to 8%. Allegheny County adds 1%, for 7%.",
       },
       {
         q: "Is Pennsylvania's sales tax increasing?",
-        a: "Yes. Pennsylvania's state vehicle sales tax is increasing in two steps: from 6% to 6.5% effective October 1, 2025, and from 6.5% to 7% effective October 1, 2026. On a $35,000 vehicle, the difference between 6% and 7% is $350. If you're buying near those dates, confirm which rate applies.",
+        a: "The Pennsylvania Department of Revenue rate table fetched on January 1, 2027 lists the state sales tax at 6%. Philadelphia adds 2% and Allegheny County adds 1%. Confirm the rate printed on the quote.",
       },
       {
         q: "What is the difference between electronic and non-electronic doc fees?",
@@ -1898,8 +1898,8 @@ export const STATE_FEES: Record<string, StateFeeData> = {
       },
     ],
     competitorGapSection:
-      "Most Pennsylvania guides mention the doc fee cap but miss the timing dimension. With the state sales tax increasing to 6.5% in October 2025 and 7% in October 2026, the effective date of your purchase matters. On a $40,000 vehicle, buying before vs. after the October 2026 increase saves $400. Philadelphia buyers face an even steeper jump as the local 2% stacks on top. Before negotiating, check the current applicable rate and factor timing into your decision. The $72 title fee is also notably higher than most states — make sure it's included in any OTD comparison.",
-    buyerTip: "Pennsylvania's sales tax is scheduled to increase twice: to 6.5% in October 2025 and to 7% in October 2026. If your purchase falls near either of those dates, confirm which rate the dealer is using and whether the correct rate is reflected in the quote. A purchase just before October 2026 at 6.5% vs. just after at 7% means a $175 difference in tax on a $35,000 vehicle.",
+      "Most Pennsylvania guides mention the doc fee cap but miss the local split. The state rate on the Department of Revenue table is 6%. Philadelphia adds 2% and Allegheny County adds 1%. The $72 title fee is also notably higher than most states — make sure it's included in any OTD comparison.",
+    buyerTip: "Confirm the sales-tax rate on the quote. The state rate on the Department of Revenue table is 6%, Philadelphia is 8% combined, and Allegheny County is 7% combined.",
   },
 
   "rhode-island": {
@@ -2154,13 +2154,13 @@ export const STATE_FEES: Record<string, StateFeeData> = {
     capNote:
       "Utah does not have a verified documentation-fee cap in this file. A stored note may say dealers set the fee, but that is not a legal finding that no cap exists. Unverified reports mention documentation fees around $149–$400. That range is not a market standard. Compare itemized out-the-door quotes instead of treating one line as legal or illegal.",
     salesTaxNote:
-      "Utah charges 4.7% state sales tax on vehicle purchases, with local additions up to 4%. Combined rates vary significantly — Carbon County at 6.35%, Park City at 9.05%. Trade-in deductions are allowed.",
+      "Utah's state sales and use tax rate is 4.85%. Local taxes can add to the combined rate. Motor vehicles are exempt from the resort communities tax. Trade-in deductions are allowed.",
     registrationNote:
       "Utah's total registration costs for new vehicles average approximately $1,541 — among the most expensive in the country. Registration is weight-based and includes multiple fee components. The title fee is included in registration.",
     introAngle:
       "Utah buyers face two significant costs to be aware of: the state's average new vehicle registration of approximately $1,541 is among the highest nationally, and the local sales tax variation is substantial (from 6.35% to 9.05% depending on location). Doc fees are without a verified cap on file in the moderate range.",
     snippetAnswer:
-      "Utah does not have a verified documentation-fee cap in this file. A stored note may say dealers set the fee, but that is not a legal finding that no cap exists. Unverified reports mention documentation fees around $149–$400. That range is not a market standard. The state tax is 4.7% with local additions up to 9.05% combined. Total new vehicle registration averages ~$1,541 — one of the highest in the country.",
+      "Utah does not have a verified documentation-fee cap in this file. A stored note may say dealers set the fee, but that is not a legal finding that no cap exists. Unverified reports mention documentation fees around $149–$400. That range is not a market standard. The state tax is 4.85%. Total new vehicle registration averages ~$1,541 — one of the highest in the country.",
     watchFor: [
       "Very high registration costs: Utah's average new vehicle registration of ~$1,541 should be budgeted in your OTD estimate. This is significantly above the national average.",
       "Local tax variation: rates range from 6.35% (Carbon County) to 9.05% (Park City). Know the rate for your dealer's location.",
@@ -2179,7 +2179,7 @@ export const STATE_FEES: Record<string, StateFeeData> = {
     specialNotes:
       "Title fee included in registration. Very high total registration costs.",
     dealerMessage:
-      "Hi — I'm interested in a vehicle at your dealership and would like to confirm the full out-the-door price before visiting. Could you please send me an itemized breakdown showing the vehicle sale price, documentation fee, all additional dealer fees, Utah sales tax (4.7% + local rate for your location), and total registration costs (please itemize — Utah registration includes title and can be substantial)? I'd like to see the complete total. Thank you.",
+      "Hi — I'm interested in a vehicle at your dealership and would like to confirm the full out-the-door price before visiting. Could you please send me an itemized breakdown showing the vehicle sale price, documentation fee, all additional dealer fees, Utah sales tax (4.85% state rate + local rate for your location), and total registration costs (please itemize — Utah registration includes title and can be substantial)? I'd like to see the complete total. Thank you.",
     lastVerified: "2026-03",
     buyerTip: "Utah's average new vehicle registration of approximately $1,541 is among the highest in the nation — roughly 3–5x what buyers from flat-fee states like Georgia or Tennessee are used to. This high first-year cost is often understated in dealer quotes until you get to the final paperwork. Ask specifically for the estimated first-year registration total in writing before finalizing any deal, and use the Utah DMV fee estimator to verify the amount yourself.",
   },
@@ -2303,13 +2303,13 @@ export const STATE_FEES: Record<string, StateFeeData> = {
     capNote:
       "Washington requires dealers to disclose that a documentary service fee of up to $200 may be added (RCW 46.70.180). Dealers cannot present that fee as required by law. Unverified reports mention documentation fees around $150–$200. That range is not a market standard. Compare the itemized out-the-door price. A lower documentation fee with a higher vehicle price is not automatically a better deal.",
     salesTaxNote:
-      "Washington charges 6.5% state sales tax on vehicle purchases, with local additions of up to 4.1%. Combined rates range from 7% to 10.4% depending on location. Trade-in deductions are allowed for vehicles of like kind.",
+      "Washington's general state sales tax is 6.5%. An additional 0.5% state tax applies to motor vehicle sales, so the state portion on a vehicle is 7% before local tax. Trade-in deductions are allowed for vehicles of like kind.",
     registrationNote:
       "Washington base registration is $43.25 plus weight and location adjustments. The title fee increased to $6.50 effective January 1, 2026 (from the prior $7 — note: check current fee schedule).",
     introAngle:
       "Washington State's $200 cap on documentation fees provides buyer protection, but the significant range of local sales tax rates (7% to 10.4%) makes the effective OTD cost vary substantially by location. Seattle-area buyers face rates near the high end. The cap prohibits dealers from representing the doc fee as required by law.",
     snippetAnswer:
-      "Washington requires dealers to disclose that a documentary service fee of up to $200 may be added (RCW 46.70.180). Dealers cannot present that fee as required by law. Unverified reports mention documentation fees around $150–$200. That range is not a market standard. State sales tax is 6.5% with local additions up to 10.4% combined. Trade-in credit applies for like-kind vehicles.",
+      "Washington requires dealers to disclose that a documentary service fee of up to $200 may be added (RCW 46.70.180). Dealers cannot present that fee as required by law. Unverified reports mention documentation fees around $150–$200. That range is not a market standard. The general state sales tax is 6.5%, and motor vehicle sales carry an additional 0.5% state tax. Trade-in credit applies for like-kind vehicles.",
     watchFor: [
       "Local sales tax variation: combined rates in Washington vary from 7% to 10.4%. Seattle buyers face some of the higher rates. Verify the rate for your dealer's location.",
       "Doc fee above the cap: any documentation fee above $200 is not permitted. Dealers also cannot call this fee 'required by law.' If you see a higher amount, it's above the cap.",
@@ -2328,7 +2328,7 @@ export const STATE_FEES: Record<string, StateFeeData> = {
     specialNotes:
       "Cap $200 effective July 1, 2022. Dealers cannot represent fee as required by law. Title fee increased to $6.50 effective Jan 1, 2026.",
     dealerMessage:
-      "Hi — I'm interested in a vehicle at your dealership and would like to confirm the full out-the-door price before visiting. Could you please send me an itemized breakdown showing the vehicle sale price, documentation fee (Washington caps this at $200), all additional dealer fees, Washington sales tax (6.5% + your local rate), title fee, and registration costs? I'd like to see the complete total. Thank you.",
+      "Hi — I'm interested in a vehicle at your dealership and would like to confirm the full out-the-door price before visiting. Could you please send me an itemized breakdown showing the vehicle sale price, documentation fee (Washington caps this at $200), all additional dealer fees, Washington sales tax (6.5% general state rate, plus 0.5% on motor vehicles, plus your local rate), title fee, and registration costs? I'd like to see the complete total. Thank you.",
     lastVerified: "2026-03",
     commonQuestions: [
       {
