@@ -432,6 +432,7 @@ app.get("/api/maintenance", async (req, res) => {
     if (result.tables.some(table => table.error)) return res.sendStatus(500);
     const { runDlqReplay } = await import("./warehouse/dlqReplay.js");
     await runDlqReplay();
+    await db.execute(sql`DELETE FROM public.install_confirmations WHERE confirmed_at < now() - interval '100 days'`);
     await db.execute(sql`DELETE FROM public.paperwork_attempts WHERE started_at < now() - interval '35 days'`);
     await db.execute(sql`DELETE FROM public.quote_attempts WHERE started_at < now() - interval '35 days'`);
     return res.json({ cleared: result.totalCleared });
@@ -664,6 +665,10 @@ async function ensureAppSchema(): Promise<void> {
 )`);
     await db.execute(sql`ALTER TABLE public.quote_attempts ADD COLUMN IF NOT EXISTS elapsed_ms integer`);
     await db.execute(sql`ALTER TABLE public.dealer_submissions ADD COLUMN IF NOT EXISTS commercial_opt_in_v1 boolean`);
+    await db.execute(sql`CREATE TABLE IF NOT EXISTS public.install_confirmations (
+  receipt_hash text PRIMARY KEY CHECK(length(receipt_hash)=64),
+  confirmed_at timestamptz NOT NULL DEFAULT now()
+)`);
     await db.execute(sql`CREATE TABLE IF NOT EXISTS public.paperwork_attempts (
   attempt uuid PRIMARY KEY, started_at timestamptz NOT NULL DEFAULT now(),
   home boolean NOT NULL, started boolean NOT NULL, discrepancy boolean,

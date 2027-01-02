@@ -6,6 +6,11 @@ for(const width of [390,1440]) test("Key-free project and source journeys at "+w
   await page.getByTestId("button-cookie-decline").click();
   await page.getByRole("link",{name:"Open source",exact:true}).first().click();
   await expect(page.getByRole("heading",{level:1})).toContainText("Inspect the code");
+  await expect(page.getByText("npm run confirm:install",{exact:true})).toBeVisible();
+  await page.getByText("What gets recorded?").click();
+  await expect(page.locator("#installation")).toBeVisible();
+  await page.goto("/open-source");
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
   await page.getByText("Check state sources and limitations").click();
   const field=page.getByRole("searchbox");
   await field.fill("Michigan");

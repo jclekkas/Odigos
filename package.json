@@ -4,6 +4,7 @@
   "type": "module",
   "license": "MIT",
   "scripts": {
+    "confirm:install": "node --env-file-if-exists=.env scripts/confirm-install.mjs",
     "dev": "node --env-file-if-exists=.env --import tsx server/index.ts",
     "build": "node script/coverage.mjs && tsx script/build.ts",
     "start": "NODE_ENV=production node --env-file-if-exists=.env dist/index.cjs",
