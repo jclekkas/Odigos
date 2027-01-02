@@ -77,7 +77,7 @@ export function normalizeGeneratedPunctuation(text: string): string {
   const lines = text.split("\n").map((line) =>
     line
       .replace(/[ \t]{2,}/g, " ")
-      .replace(/[ \t]+([,.;:!?])/g, "$1")
+      .replace(/[ \t]([,.;:!?])/g, "$1")
       .replace(/([.!?])\1+/g, "$1")
       .trim(),
   );

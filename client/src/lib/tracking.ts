@@ -36,7 +36,7 @@ interface TrackingMetadata {
 export function getSessionId(): string {
   let sessionId = sessionStorage.getItem("odigos_session_id");
   if (!sessionId) {
-    sessionId = `${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
+    sessionId = crypto.randomUUID();
     sessionStorage.setItem("odigos_session_id", sessionId);
   }
   return sessionId;

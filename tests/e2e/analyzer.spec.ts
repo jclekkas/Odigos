@@ -395,7 +395,8 @@ test.describe("Free/paid tier UI", () => {
 test("no unintercepted network requests to openai.com are made", async ({ page }) => {
   const openaiRequests: string[] = [];
   page.on("request", (req) => {
-    if (req.url().includes("openai.com")) openaiRequests.push(req.url());
+    const { hostname } = new URL(req.url());
+    if (hostname === "openai.com" || hostname.endsWith(".openai.com")) openaiRequests.push(req.url());
   });
   await interceptStatsRoutes(page);
   await interceptAnalyzeRoute(page, MOCK_ANALYSIS);

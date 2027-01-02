@@ -4,7 +4,7 @@
  */
 
 const AMOUNT_FINANCED =
-  /\b(?:amount\s+(?:to\s+be\s+)?financed|financed\s+amount)\b\s*[:\-]?\s*\$?\s*(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{2}))?/gi;
+  /\b(?:amount\s+(?:to\s+be\s+)?financed|financed\s+amount)\b\s*(?:[:-]\s*)?(?:\$\s*)?(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{2}))?/gi;
 
 function dollars(whole: string, fraction: string | undefined): number | null {
   const value = Number(whole.replace(/,/g, "")) + (fraction ? Number(fraction) / 100 : 0);
