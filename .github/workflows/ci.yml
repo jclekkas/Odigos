@@ -101,6 +101,8 @@ jobs:
 
       - name: Run schema migration
         run: npm run db:push -- --force
+      - name: Verify schema installation
+        run: node -e "const db=new (require('pg').Client)(process.env.DATABASE_URL); db.connect().then(()=>db.query('SELECT id FROM public.dealer_submissions LIMIT 0')).then(()=>db.end())"
 
       - name: Start production server
         run: npm start &
