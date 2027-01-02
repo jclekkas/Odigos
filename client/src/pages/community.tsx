@@ -32,6 +32,13 @@ export function OpenSource(){
       <p>Install Node.js 24 and Git. The worksheet works without a key or database. Full analysis requires a model provider and may incur charges.</p>
       <pre className="rounded-lg bg-muted p-4 text-sm whitespace-pre-wrap break-all"><code>{"git clone "+repo+".git\ncd Odigos\nnpm ci\nnpm run dev"}</code></pre>
       <p>Open localhost:5000/buyers-order-checker. For configuration, see the <a className={link} href={repo+"#self-hosting"}>installation guide</a>.</p>
+      <section className="rounded-xl border p-5 space-y-3">
+        <h2 className="text-xl font-semibold">Did you run Odigos locally?</h2>
+        <p>Independent users can help us count working installations. With your local server running, open a second terminal in the repository.</p>
+        <code className="block rounded-md bg-muted p-3 break-all text-sm">npm run confirm:install</code>
+        <p>Type CONFIRM only if you want to share a random receipt. Nothing is sent automatically. Keep the receipt file to avoid duplicate reports.</p>
+        <Link className={link} href="/privacy#installation">What gets recorded?</Link>
+      </section>
       <h2 className="text-2xl font-semibold">Contribute a correction</h2>
       <p>Choose a <a className={link} href={repo+"/blob/main/ROADMAP.md"}>first task</a>, cite a government source or add a fictional test. Follow the <a className={link} href={repo+"/blob/main/CONTRIBUTING.md"}>contribution guide</a>. Never post real paperwork.</p>
       <a className={link} href={repo}>View Odigos on GitHub ↗</a>

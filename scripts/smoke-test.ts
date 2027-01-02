@@ -224,8 +224,8 @@ async function run(): Promise<void> {
 
   await checkEndpoint("/", {
     bodyAssert: (body) => {
-      if (!body.includes("Odigos \u2014 Dealer Quote Analyzer")) {
-        return `Homepage HTML missing expected app title "Odigos \u2014 Dealer Quote Analyzer"`;
+      if (!body.includes("Check your dealer quote before you sign.") || !body.includes("compare-paperwork")) {
+        return `Homepage missing quote editor heading or comparison link`;
       }
       return null;
     },
@@ -240,6 +240,9 @@ async function run(): Promise<void> {
     },
   });
 
+  await checkEndpoint("/open-source", {bodyAssert: body=>body.includes("npm run confirm:install")?null:"Missing installation instructions"});
+  await checkEndpoint("/transparency", {bodyAssert: body=>body.includes("What we could verify")?null:"Missing source coverage"});
+  await checkEndpoint("/buyers-order-checker", {bodyAssert: body=>body.includes("Load fictional example")?null:"Missing worksheet"});
   await checkEndpoint("/about");
 
   await checkEndpoint("/how-odigos-works");
@@ -268,6 +271,7 @@ async function run(): Promise<void> {
       "/car-dealer-fees-texas",
       "/dealer-doc-fee",
       "/glossary",
+      "/open-source", "/transparency", "/buyers-order-checker",
       "/about",
       "/legal",
     ];

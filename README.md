@@ -19,6 +19,10 @@ npm run dev
 
 Open [the local worksheet](http://127.0.0.1:5000/buyers-order-checker). Set PORT in .env if port 5000 is occupied.
 
+### Optional installation confirmation
+
+After testing a working independent installation, run `npm run confirm:install` in another terminal in the checkout. The command checks your local server, then asks before contacting Odigos. Only typing CONFIRM sends a random receipt and your declaration. The hosted service keeps a hash and timestamp for 100 days plus cleanup. Normal infrastructure logs may contain IP addresses. Keep the ignored .odigos-install file to deduplicate retries. Do not report development, CI or maintainer checks. No telemetry runs as part of installation.
+
 ### Try a reproducible example
 
 Open the [buyer’s order checker](https://odigosauto.com/buyers-order-checker) and select **Load fictional example**.

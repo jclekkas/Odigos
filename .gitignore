@@ -13,3 +13,5 @@ backups/
 attached_assets/
 test-results/
 playwright-report/
+
+.odigos-install

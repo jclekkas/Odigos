@@ -48,6 +48,8 @@ export default function Privacy() {
             </section>
 
             <section>
+              <h2 id="installation" className="scroll-mt-24 text-xl font-semibold mb-3 text-foreground">Optional installation confirmation</h2>
+              <p className="text-muted-foreground mb-5">The command checks your local server first. Only after you type CONFIRM does it send a random receipt and your independent-install declaration to Odigos. It sends no quote, email, hostname or device details in the payload. Hosting logs may include your IP. We store a receipt hash and confirmation time for 100 days plus the daily cleanup interval. The random receipt stays in .odigos-install in your checkout. The checker works without reporting.</p>
               <h2 className="text-xl font-semibold mb-3 text-foreground">Message handling</h2>
               <p className="text-muted-foreground">
                 Older submissions may contain a redacted message. Our retention limit for those copies is 90 days. We cleared previously overdue copies. Redaction is imperfect. Do not include personal details in a quote.
