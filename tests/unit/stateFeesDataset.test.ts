@@ -18,7 +18,7 @@ describe("state fee dataset", () => {
     expect(getStateFeeData("IL")?.docFeeCapAmount).toBe(378);
     expect(getStateFeeData("TX")?.docFeeCap).toBe(false);
     expect(getStateFeeData("TX")?.docFeeCapAmount).toBeNull();
-    expect(getStateFeeData("OH")?.docFeeCapAmount).toBe(398);
+    expect(getStateFeeData("OH")?.docFeeCapAmount).toBe(412);
     expect(getStateFeeData("LA")?.docFeeCapAmount).toBe(436);
     expect(getStateFeeData("IA")?.stateSalesTaxRate).toBe(0.06);
     expect(getStateFeeData("AL")?.docFeeCap).toBe(false);
@@ -44,7 +44,7 @@ describe("state fee dataset", () => {
   });
 
   it("records the caps that were checked against a fetched page", () => {
-    expect(dataset.states.WA.source_status).toBe("partial");
+    expect(dataset.states.WA.source_status).toBe("verified");
     expect(dataset.states.WA.citations[0].url).toContain("46.70.180");
     expect(dataset.states.IA.source_status).toBe("verified");
     expect(dataset.states.IA.stateSalesTaxRate).toBe(0.06);
@@ -54,8 +54,8 @@ describe("state fee dataset", () => {
     expect(dataset.states.GA.source_status).toBe("verified");
     expect(dataset.states.CA.source_status).toBe("verified");
     expect(dataset.states.TX.docFeeCap).toBe(false);
-    expect(dataset.states.TX.source_status).toBe("partial");
-    expect(dataset.states.NY.source_status).toBe("partial");
+    expect(dataset.states.TX.source_status).toBe("verified");
+    expect(dataset.states.NY.source_status).toBe("verified");
     expect(dataset.states.NY.docFeeCapAmount).toBe(175);
     expect(dataset.states.NY.citations[0].url).toContain("dmv.ny.gov");
     expect(dataset.states.AR.docFeeCapAmount).toBe(129);
@@ -64,10 +64,13 @@ describe("state fee dataset", () => {
     expect(dataset.states.MI.citations[0].url).toContain("michigan.gov");
     expect(dataset.states.OR.docFeeConditions[0].maxAmount).toBe(250);
     expect(dataset.states.OR.docFeeConditions[1].maxAmount).toBe(200);
-    expect(dataset.states.IL.source_status).toBe("needs_source");
-    expect(dataset.states.IL.citations).toEqual([]);
-    expect(dataset.states.WV.source_status).toBe("needs_source");
-    expect(dataset.states.WV.citations).toEqual([]);
+    expect(dataset.states.IL.source_status).toBe("partial");
+    expect(dataset.states.IL.citations.length).toBeGreaterThan(0);
+    expect(dataset.states.IL.unverified_fields).toContain("docFeeCapAmount");
+    expect(dataset.states.WV.source_status).toBe("partial");
+    expect(dataset.states.WV.citations.length).toBeGreaterThan(0);
+    expect(dataset.states.WV.unverified_fields).toContain("docFeeCapAmount");
     expect(dataset.states.WV.docFeeCapAmount).toBe(575);
+    expect(dataset.states.UT.stateSalesTaxRate).toBe(0.0485);
   });
 });

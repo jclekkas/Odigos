@@ -17,8 +17,16 @@ Do not add a citation you have not opened. If you cannot find a primary source, 
 
 ## Bug reports
 
-Include the state, the dealer text with personal details removed, and what you expected the verdict to be. Do not paste a quote that still contains a name, phone number, email address, or street address.
+Include the state, a fictional example and what you expected the verdict to be. Do not paste a quote that still contains a name, phone number, email address, or street address.
 
 ## Conduct
 
 This project uses the [Contributor Covenant](CODE_OF_CONDUCT.md).
+
+## First change
+
+Choose a [roadmap task](ROADMAP.md). Fork, create a branch, install Node 24 and run npm ci. Start with npm run dev and the fictional worksheet. No model key, mail, paid service or database is needed for this path.
+
+For source changes, update the structured record, narrative guide and fee-review exceptions together. Run node script/coverage.mjs and regenerate the CSV. Include a boundary test and primary URL. Please use fictional data exclusively.
+
+Run npm run lint, npm run check, npm test and npm run build. For browser tests start the app on port 5000, install Chromium with npx playwright install chromium and run npm run test:e2e. Include desktop and narrow-screen evidence for UI work. The maintainer reviews changes and releases the tested commit.

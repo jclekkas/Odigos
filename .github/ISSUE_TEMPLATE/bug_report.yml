@@ -1,13 +1,13 @@
 name: Bug report
 description: Something in the analyzer, the site, or a self-hosted install is wrong.
 title: ""
-labels: []
+labels: ["bug"]
 body:
   - type: textarea
     id: what-happened
     attributes:
       label: What happened
-      description: Remove names, phone numbers, email addresses, and street addresses from any dealer text you paste.
+      description: Use fictional examples only. Never post a real quote, identifying information, or secrets.
     validations:
       required: true
   - type: textarea

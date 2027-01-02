@@ -2290,7 +2290,7 @@ export default function Home({landing=false,children}: {landing?:boolean;childre
       <main id="main-content" className="max-w-6xl mx-auto px-4 sm:px-7">
         {landing && <PendingOutcome/>}
         <div className="pt-3 pb-1 sm:pt-8 sm:pb-5">
-          <p className="text-sm text-muted-foreground mb-2">Free for car buyers · <a className="underline underline-offset-4" href="https://github.com/jclekkas/Odigos">Open source</a></p>
+          <p className="text-sm text-muted-foreground mb-2">Free for car buyers · <Link className="underline underline-offset-4" href="/open-source">Open source</Link></p>
           <h1 className="text-[2rem] leading-[1.07] sm:text-5xl font-semibold tracking-[-0.04em] text-balance" data-testid={landing?"text-hero-headline":"text-analyzer-heading"}>Check your dealer quote before you sign.</h1>
           <p className="mt-2 text-base sm:text-lg text-muted-foreground">Check fees and math. Get a reply you can edit.</p>
           <Link href={landing ? "/buyers-order-checker?from=home" : "/buyers-order-checker"} onClick={()=>{if(landing) track("cta_click",{ctaId:"home_paperwork",page:"/"});}} data-testid="compare-paperwork" className="mt-2 flex w-fit min-h-11 items-center rounded-lg border border-primary/40 bg-primary/5 px-3 text-sm font-semibold text-primary hover:underline">

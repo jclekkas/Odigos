@@ -1,7 +1,7 @@
 name: State dataset correction
 description: A doc-fee cap, tax rate, or title fee in data/state_fees.json looks wrong.
 title: "State fees: "
-labels: []
+labels: ["data verification"]
 body:
   - type: input
     id: state

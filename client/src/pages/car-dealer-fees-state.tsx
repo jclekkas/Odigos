@@ -10,6 +10,7 @@ import ArticleCta from "@/components/ArticleCta";
 import NotFound from "@/pages/not-found";
 import { checks } from "@/data/feeChecks";
 import { STATE_FEES } from "@/data/stateFees";
+import {SourceStatus} from "./community";
 import SourceCitation from "@/components/SourceCitation";
 
 export default function CarDealerFeesState() {
@@ -82,6 +83,7 @@ export default function CarDealerFeesState() {
         {h1Text}
       </h1>
 
+      <SourceStatus code={data.abbreviation}/>
       <div className="rounded-lg border border-border bg-muted/30 p-5 mb-8" data-testid={`block-snippet-${data.slug}`}>
         <p className="text-sm font-semibold text-foreground mb-2">Quick answer</p>
         <p className="text-sm text-muted-foreground">{data.snippetAnswer} <SourceCitation sources={data.sources} lastVerified={data.lastVerified} /></p>

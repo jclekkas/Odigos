@@ -41,6 +41,7 @@ import AdminProdDashboard from "@/pages/admin-prod-dashboard";
 import Privacy from "@/pages/privacy";
 import Terms from "@/pages/terms";
 import Legal from "@/pages/legal";
+import {OpenSource, Transparency} from "@/pages/community";
 import About from "@/pages/about";
 import CookieConsentBanner from "@/components/CookieConsentBanner";
 import DealerPricingProblems from "@/pages/dealer-pricing-problems";
@@ -117,6 +118,8 @@ function Router() {
       <Route path="/admin/users" component={AdminUsers} />
       <Route path="/admin/seo" component={AdminSeo} />
       <Route path="/admin/prod" component={AdminProdDashboard} />
+      <Route path="/open-source" component={OpenSource} />
+      <Route path="/transparency" component={Transparency} />
       <Route path="/about" component={About} />
       <Route path="/privacy" component={Privacy} />
       <Route path="/terms" component={Terms} />

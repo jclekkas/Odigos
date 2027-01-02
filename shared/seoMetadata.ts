@@ -88,6 +88,8 @@ const SEO_MAP: Record<string, PageSeoMeta> = {
   },
 
   // ── Other content pages ──────────────────────────────────────
+  "/open-source": {title:"Open-source car buying tools | Odigos",description:"Run the MIT-licensed quote checker, inspect the rules and help verify dealer fees."},
+  "/transparency": {title:"Dealer fee sources by state | Odigos",description:"Check source coverage, review dates and limitations for dealer fees in 50 states and DC."},
   "/about": {
     title: "About Odigos — Independent Dealer Quote Analyzer",
     description:

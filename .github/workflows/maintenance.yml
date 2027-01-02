@@ -1,0 +1,36 @@
+name: Monthly maintenance
+on:
+  schedule:
+    - cron: '15 12 2 * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+  issues: read
+  pull-requests: read
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: node script/coverage.mjs --check
+      - name: Collect read-only maintenance report
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo '## Monthly project review'
+            gh api repos/$GITHUB_REPOSITORY --jq '{stars:.stargazers_count,forks:.forks_count,open:.open_issues_count}'
+            gh run list --workflow ci.yml --limit 5 --json conclusion,createdAt || echo 'Check Actions history manually'
+            gh api repos/$GITHUB_REPOSITORY/pulls --jq 'length'
+            npm audit --audit-level=high || echo 'Review dependency report'
+            curl -fsS https://odigosauto.com/api/health || echo 'Check availability'
+            node script/review.mjs
+            echo 'Owner checks: verify retention, privacy changes, infrastructure cost and security alerts privately. See MAINTENANCE.md.'
+          } >> "$GITHUB_STEP_SUMMARY"

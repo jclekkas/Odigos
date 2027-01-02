@@ -25,6 +25,8 @@ export const STATIC_ROUTES: string[] = [
   "/buyers-order-checker",
   "/guides",
   "/admin/metrics",
+  "/open-source",
+  "/transparency",
   "/about",
   "/privacy",
   "/terms",

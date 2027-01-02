@@ -300,6 +300,22 @@ function classifyDocFeeCore(
     );
   }
 
+  // Never roll a prior annual bulletin forward as a verified current cap.
+  if (charged != null && ["LA","MO","MI"].includes(state.abbreviation ?? "") &&
+      utcDateOnly(quote?.asOf ?? new Date()) >= "2027-01-01") {
+    // Michigan's percentage rule survives the biennial dollar adjustment.
+    const price = positiveAmount(quote?.vehicleCashPrice);
+    if (state.abbreviation === "MI" && price != null && exceeds(charged, roundMoney(price*0.05))) {
+      const limit = roundMoney(price*0.05);
+      return {
+        ...needsSource("The "+moneyLabel(charged)+" fee exceeds 5% of the vehicle cash price ("+moneyLabel(limit)+"). The adjusted dollar limit has not been confirmed.",jurisdiction,charged),
+        classification:"illegal", hardCeiling:limit, exceedsStoredCap:true, condition:"5% of the vehicle cash price",
+        statutoryReference:"MCL 492.113(2)(a)", officialSource:MI_SOURCE, lastVerificationDate:MI_VERIFIED
+      };
+    }
+    return needsSource("Current documentation fee ceiling unconfirmed. Ask the dealer for the applicable notice.", jurisdiction, charged);
+  }
+
   if (state.abbreviation === "CA") {
     return classifyCalifornia(charged, privateIndustryPartner);
   }

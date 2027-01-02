@@ -877,11 +877,12 @@ if (!process.env.VERCEL) {
     httpServer.listen(
       {
         port,
-        host: "0.0.0.0",
-        reusePort: true,
+        host: process.env.HOST || (process.env.NODE_ENV === "production" ? "0.0.0.0" : "127.0.0.1"),
+        reusePort: process.platform === "linux",
       },
       async () => {
         logger.info("server started", { port });
+        if (!process.env.DATABASE_URL) return;
 
         try {
           const { startDailyScheduler } = await import("./warehouse/scheduler.js");

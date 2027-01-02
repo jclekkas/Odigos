@@ -10,6 +10,8 @@ export default function SiteFooter() {
         <nav className="flex flex-wrap justify-center gap-4 text-xs text-muted-foreground">
           <a className="underline" href="https://github.com/jclekkas/Odigos">Open source · MIT</a>
           <Link href="/buyers-order-checker">Buyer’s order checker</Link>
+          <Link href="/open-source">Open source guide</Link>
+          <Link href="/transparency">Accuracy and sources</Link>
           <Link href="/about" className="transition-colors hover:text-foreground" data-testid="link-footer-about">
             About
           </Link>

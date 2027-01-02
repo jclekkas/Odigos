@@ -10,3 +10,6 @@ vite.config.ts.*
 coverage
 attached_assets/Pasted-*.txt
 backups/
+attached_assets/
+test-results/
+playwright-report/

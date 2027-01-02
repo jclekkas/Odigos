@@ -27,7 +27,7 @@ export const emailablePayloadSchema = z.object({
   missingInfo: z
     .array(z.object({ field: z.string().max(120), question: z.string().max(400) }))
     .optional(),
-  detectedFields: z.record(z.unknown()).optional(),
+  detectedFields: z.record(z.string(),z.unknown()).optional(),
   summary: z.string().max(2000).optional(),
 });
 

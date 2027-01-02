@@ -1,84 +1,54 @@
 name: CI
-
-# Run on every pull request and every push to main.
 on:
   pull_request:
   push:
     branches: [main]
-
+  merge_group:
+  workflow_dispatch:
+permissions:
+  contents: read
 jobs:
   ci:
-    name: Install → Typecheck → Test → Build
-    runs-on: ubuntu-latest
-
+    name: Release checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set up Node.js
-        # Node version read from .nvmrc (value: 20).
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version-file: ".nvmrc"
-          cache: "npm"
-
-      # ── 1. Install ──────────────────────────────────────────────────────────
-      - name: Install dependencies
-        run: npm ci
-
-      # ── 2. Lint ───────────────────────────────────────────────────────────────
-      # Runs ESLint and fails CI on any error-level lint violations.
-      # Warnings (no-console, no-explicit-any) are reported but do not block CI
-      # to avoid surfacing pre-existing issues unrelated to this hardening task.
-      - name: Lint
-        run: npm run lint
-
-      # ── 3. Typecheck ─────────────────────────────────────────────────────────
-      - name: Typecheck
-        run: npm run check
-
-      # ── 4. Tests (unit + api + components) ──────────────────────────────────
-      # Runs all three Vitest projects in one command.
-      #
-      # No PostgreSQL service container is needed: all database and external API
-      # calls (OpenAI, Stripe, pg) are fully mocked via vi.mock() in each test
-      # file. vitest.config.ts sets DATABASE_URL to a dummy value so no real
-      # connection is attempted.
-      #
-      # Playwright E2E tests are intentionally excluded from required CI:
-      #   - They require a fully running dev server on port 5000.
-      #   - Playwright browser installation adds significant runtime to every PR.
-      #   - All external API calls are intercepted via page.route(), but server
-      #     startup and Chromium setup still make E2E slow and flaky in CI.
-      #   - E2E can be added as a separate optional or scheduled workflow later.
-      - name: Run tests
-        run: npx vitest run --coverage
-
-      # ── 4. Build ─────────────────────────────────────────────────────────────
-      # The CI=true env var (set automatically by GitHub Actions) causes
-      # script/build.ts to skip the prerender step, which requires a Nix-specific
-      # Chromium binary unavailable on GitHub-hosted runners.
-      #
-      # Required env vars for build:
-      #   DATABASE_URL     — required by server/db.ts at module load time.
-      #                      No real DB connection is made during a build; any
-      #                      valid-looking URL is sufficient.
-      #   VITE_POSTHOG_KEY / VITE_POSTHOG_HOST / VITE_SITE_URL — Vite embeds
-      #                      VITE_-prefixed vars at build time. Empty strings are
-      #                      fine; PostHog is analytics-only and not required to
-      #                      compile.
-      #
-      # No GitHub Secrets are required for this workflow. All sensitive runtime
-      # credentials (OPENAI_API_KEY, STRIPE_SECRET_KEY, SESSION_SECRET) are only
-      # read at server startup, not at build time.
-      - name: Build
-        run: npm run build
-        env:
-          DATABASE_URL: "postgresql://ci:ci@localhost:5432/ci"
-          VITE_POSTHOG_KEY: ""
-          VITE_POSTHOG_HOST: ""
-          VITE_SITE_URL: ""
-
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: node script/coverage.mjs --check
+      - run: npm run lint
+      - run: npm run check
+      - run: npm run test:coverage -- --maxWorkers=2 --testTimeout=20000
+      - run: npm run build
+      - run: npm audit --audit-level=critical
+  docker:
+    name: Docker smoke
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start without a key or database
+        run: |
+          docker compose up --build -d app
+          curl --retry 15 --retry-connrefused --retry-delay 2 -fsS http://localhost:5000/api/health
+          curl -fsS http://localhost:5000/open-source | grep -F 'Inspect the code' >/dev/null
+          docker compose stop app
+      - name: Initialize an empty local database and test both tools
+        run: |
+          docker compose --profile with-db up --wait db
+          docker compose --profile with-db --profile setup run --build --rm schema
+          export DATABASE_URL=postgresql://odigos:odigos@db:5432/odigos
+          docker compose --profile with-db up -d app
+          curl --retry 15 --retry-connrefused --retry-delay 2 -fsS http://localhost:5000/api/health
+          curl -fsS http://localhost:5000/transparency | grep -F 'What we could verify' >/dev/null
+          curl -fsS http://localhost:5000/buyers-order-checker | grep -F 'Load fictional example' >/dev/null
+          docker compose exec -T db psql -U odigos -c 'SELECT count(*) FROM dealer_submissions'
+      - if: failure()
+        run: docker compose --profile with-db logs --tail 60
   e2e:
     name: E2E Tests (Playwright)
     # ubuntu-latest is 26.04, which Playwright 1.58 cannot install Chromium on.

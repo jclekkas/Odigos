@@ -1,35 +1,13 @@
-# Security Policy
+# Security policy
 
-## Branch Protection
+Use [GitHub private vulnerability reporting](https://github.com/jclekkas/Odigos/security/advisories/new). Include the affected version, expected behavior, impact and a minimal fictional example. Never attach a real quote, personal information, credentials or database dumps. Keep security details out of public issues.
 
-Branch protection rules applied to `main` via GitHub REST API (`PUT /repos/jclekkas/Odigos/branches/main/protection`):
+The maintainer reviews reports privately, reproduces issues in isolation and publishes fixes for the latest 1.x release. There is no guaranteed response time. Upgrade to the latest patch before reporting.
 
-```json
-{
-  "required_status_checks": {
-    "strict": true,
-    "contexts": ["test", "test:api", "test:components", "test:unit"]
-  },
-  "enforce_admins": true,
-  "required_pull_request_reviews": {
-    "dismiss_stale_reviews": true,
-    "required_approving_review_count": 1
-  },
-  "restrictions": null,
-  "allow_force_pushes": false,
-  "allow_deletions": false
-}
-```
+## Release safeguards
 
-## Audit Log
+Run the Release checks, Docker smoke and E2E Tests (Playwright) jobs before merging. View the [actual CI definition](.github/workflows/ci.yml) and [latest runs](https://github.com/jclekkas/Odigos/actions). Enable private reporting, secret scanning, push protection and dependency alerts on any fork that supports them. Check branch rules separately on forks.
 
-Security-relevant events are written to the `audit_log` table. Raw IP addresses and user-agent strings are never persisted — only their SHA-256 hashes are stored.
+## Hosting
 
-| Event type | When |
-|---|---|
-| `analyze` | Every deal analysis attempt (success and failure) |
-| `payment` | Stripe webhook events (after signature verification) |
-| `admin_action` | Admin API access |
-| `rate_limit_breach` | When a rate limit is exceeded |
-
-Admin endpoint: `GET /api/admin/audit-log` — requires `x-admin-key` header.
+Keep secrets outside Git. Bind development services to loopback. Replace local database credentials before exposing a service. Configure your own retention, backups and access controls. Do not enable email, analytics, payment credentials or scheduled jobs unless you operate those services. Rotate exposed credentials immediately, even if a later commit removed the file.

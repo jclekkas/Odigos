@@ -95,6 +95,8 @@ export const INDEXABLE_ROUTES: string[] = [
 
   "/how-odigos-works",
   "/example-analysis",
+  "/open-source",
+  "/transparency",
   "/about",
   "/privacy",
   "/terms",

@@ -1,0 +1,549 @@
+[
+  {
+    "code": "AL",
+    "name": "Alabama",
+    "status": "partial",
+    "reviewed": "2026-11-20",
+    "note": "No dollar ceiling listed here. This does not establish that any fee is permitted.",
+    "links": [
+      "https://www.revenue.alabama.gov/sales-use/state-sales-use-tax-rates/"
+    ]
+  },
+  {
+    "code": "AK",
+    "name": "Alaska",
+    "status": "partial",
+    "reviewed": "2027-01-01",
+    "note": "No dollar ceiling listed here. This does not establish that any fee is permitted.",
+    "links": [
+      "https://www.commerce.alaska.gov/web/dcra/OfficeoftheStateAssessor/AlaskaSalesTaxInformation.aspx"
+    ]
+  },
+  {
+    "code": "AZ",
+    "name": "Arizona",
+    "status": "partial",
+    "reviewed": "2026-12-01",
+    "note": "No dollar ceiling listed here. This does not establish that any fee is permitted.",
+    "links": [
+      "https://azdor.gov/sites/default/files/document/TPT_RATETABLE_08012026.pdf"
+    ]
+  },
+  {
+    "code": "AR",
+    "name": "Arkansas",
+    "status": "partial",
+    "reviewed": "2027-01-02",
+    "note": "Fee rule reviewed. Conditions may apply.",
+    "links": [
+      "https://codeofarrules.arkansas.gov/Rules/Rule?chapterID=202&levelType=section&partID=908&sectionID=41369&subChapterID=248&subPartID=6343&titleID=23",
+      "https://www.dfa.arkansas.gov/office/taxes/excise-tax-administration/sales-use-tax/sales-use-tax-rates/state-sales-use-tax-rates/"
+    ]
+  },
+  {
+    "code": "CA",
+    "name": "California",
+    "status": "verified",
+    "reviewed": "2027-01-02",
+    "note": "Fee rule reviewed. Conditions may apply.",
+    "links": [
+      "https://www.dmv.ca.gov/portal/handbook/vehicle-industry-registration-procedures-manual-2/collection-and-payment-of-fees-and-penalties/dealers-document-preparation-and-electronic-filing-service-fee/",
+      "https://california.public.law/codes/vehicle_code_section_4456.5",
+      "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=VEH&sectionNum=4456.5",
+      "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=VEH&sectionNum=1685",
+      "https://cdtfa.ca.gov/taxes-and-fees/sales-use-tax-rates.htm"
+    ]
+  },
+  {
+    "code": "CO",
+    "name": "Colorado",
+    "status": "partial",
+    "reviewed": "2026-12-01",
+    "note": "No dollar ceiling listed here. This does not establish that any fee is permitted.",
+    "links": [
+      "https://tax.colorado.gov/sites/default/files/documents/Sales_Tax_Guide_May_2026.pdf"
+    ]
+  },
+  {
+    "code": "CT",
+    "name": "Connecticut",
+    "status": "partial",
+    "reviewed": "2026-11-20",
+    "note": "No dollar ceiling listed here. This does not establish that any fee is permitted.",
+    "links": [
+      "https://portal.ct.gov/drs/sales-tax/tax-information"
+    ]
+  },
+  {
+    "code": "DE",
+    "name": "Delaware",
+    "status": "partial",
+    "reviewed": "2026-12-01",
+    "note": "No dollar ceiling listed here. This does not establish that any fee is permitted.",
+    "links": [
+      "https://revenue.delaware.gov/business-tax-forms/doing-business-in-delaware/",
+      "https://news.delaware.gov/2025/09/30/dmv-fees-increase-in-october-2025/"
+    ]
+  },
+  {
+    "code": "FL",
+    "name": "Florida",
+    "status": "partial",
+    "reviewed": "2026-11-20",
+    "note": "No dollar ceiling listed here. This does not establish that any fee is permitted.",
+    "links": [
+      "https://floridarevenue.com/taxes/taxesfees/Pages/sales_tax.aspx"
+    ]
+  },
+  {
+    "code": "GA",
+    "name": "Georgia",
+    "status": "verified",
+    "reviewed": "2027-01-01",
+    "note": "No dollar ceiling listed here. This does not establish that any fee is permitted.",
+    "links": [
+      "https://consumered.georgia.gov/ask-ed/2019-10-30/what-maximum-amount-car-dealer-can-charge-doc-fees",
+      "https://dor.georgia.gov/motor-vehicles/vehicle-registration-license-plates/vehicle-taxes-title-ad-valorem-tax-tavt-and"
+    ]
+  },
+  {
+    "code": "HI",
+    "name": "Hawaii",
+    "status": "partial",
+    "reviewed": "2027-01-01",
+    "note": "No dollar ceiling listed here. This does not establish that any fee is permitted.",
+    "links": [
+      "https://tax.hawaii.gov/get/faq/"
+    ]
+  },
+  {
+    "code": "ID",
+    "name": "Idaho",
+    "status": "partial",
+    "reviewed": "2026-12-01",
+    "note": "No dollar ceiling listed here. This does not establish that any fee is permitted.",
+    "links": [
+      "https://tax.idaho.gov/taxes/sales-use/online-guide/"
+    ]
+  },
+  {
+    "code": "IL",
+    "name": "Illinois",
+    "status": "partial",
+    "reviewed": "2027-01-02",
+    "note": "The law adjusts the amount annually. Current dollar amount unconfirmed.",
+    "links": [
+      "https://www.ilga.gov/Documents/legislation/ilcs/documents/081503750K11.1.htm",
+      "https://www.ilga.gov/legislation/ilcs/fulltext.asp?DocName=081503750K11.1",
+      "https://tax.illinois.gov/localgovernments/use.html"
+    ]
+  },
+  {
+    "code": "IN",
+    "name": "Indiana",
+    "status": "verified",
+    "reviewed": "2027-01-02",
+    "note": "Fee rule reviewed. Conditions may apply.",
+    "links": [
+      "https://www.in.gov/sos/dealer/files/Doc-Fees-in-2026.pdf",
+      "https://www.in.gov/dor/business-tax/sales-tax/"
+    ]
+  },
+  {
+    "code": "IA",
+    "name": "Iowa",
+    "status": "verified",
+    "reviewed": "2027-01-02",
+    "note": "Fee rule reviewed. Conditions may apply.",
+    "links": [
+      "https://www.legis.iowa.gov/docs/code/2026/322.19A.pdf",
+      "https://www.legis.iowa.gov/docs/code/322.19A.pdf",
+      "https://revenue.iowa.gov/taxes/tax-guidance/sales-use-excise-tax/sales-use-tax-guide"
+    ]
+  },
+  {
+    "code": "KS",
+    "name": "Kansas",
+    "status": "partial",
+    "reviewed": "2027-01-01",
+    "note": "No dollar ceiling listed here. This does not establish that any fee is permitted.",
+    "links": [
+      "https://www.ksrevenue.gov/faqs-taxsales.html"
+    ]
+  },
+  {
+    "code": "KY",
+    "name": "Kentucky",
+    "status": "partial",
+    "reviewed": "2026-12-01",
+    "note": "No dollar ceiling listed here. This does not establish that any fee is permitted.",
+    "links": [
+      "https://revenue.ky.gov/Business/Sales-Use-Tax/pages/default.aspx"
+    ]
+  },
+  {
+    "code": "LA",
+    "name": "Louisiana",
+    "status": "verified",
+    "reviewed": "2027-01-02",
+    "note": "The bulletin covers 2026 only. Awaiting a 2027 notice.",
+    "links": [
+      "https://www.lmvc.la.gov/wp-content/uploads/2026/01/Bulletin-2026-001-Maximum-Documentary-Fee-for-2026-Calendar-Year.pdf",
+      "https://www.revenue.la.gov/tax-education-and-faqs/faqs/sales-tax-reform/what-is-the-state-sales-tax-rate"
+    ]
+  },
+  {
+    "code": "ME",
+    "name": "Maine",
+    "status": "partial",
+    "reviewed": "2026-12-01",
+    "note": "No dollar ceiling listed here. This does not establish that any fee is permitted.",
+    "links": [
+      "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/Business%20Guide%20for%20December%202025%20FINAL.pdf"
+    ]
+  },
+  {
+    "code": "MD",
+    "name": "Maryland",
+    "status": "verified",
+    "reviewed": "2027-01-02",
+    "note": "Fee rule reviewed. Conditions may apply.",
+    "links": [
+      "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtr&section=15-311.1&enactments=false",
+      "https://mva.maryland.gov/title-registration/fees-payment-options/excise-tax"
+    ]
+  },
+  {
+    "code": "MA",
+    "name": "Massachusetts",
+    "status": "partial",
+    "reviewed": "2026-12-01",
+    "note": "No dollar ceiling listed here. This does not establish that any fee is permitted.",
+    "links": [
+      "https://www.mass.gov/guides/motor-vehicle-and-trailer-sales-and-use-tax"
+    ]
+  },
+  {
+    "code": "MI",
+    "name": "Michigan",
+    "status": "verified",
+    "reviewed": "2027-01-02",
+    "note": "The last bulletin we found is from 2025. Check for a 2027 update.",
+    "links": [
+      "https://www.michigan.gov/difs/-/media/Project/Websites/difs/Bulletins/2025/Bulletin_2025-03-CF.pdf",
+      "https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-492-113",
+      "https://www.michigan.gov/difs/legal/bulletins/2026-bulletins",
+      "https://www.michigan.gov/taxes/business-taxes/sales-use-tax"
+    ]
+  },
+  {
+    "code": "MN",
+    "name": "Minnesota",
+    "status": "verified",
+    "reviewed": "2027-01-02",
+    "note": "Fee rule reviewed. Conditions may apply.",
+    "links": [
+      "https://www.revisor.mn.gov/statutes/cite/168.27",
+      "https://www.revenue.state.mn.us/guide/motor-vehicle-sales"
+    ]
+  },
+  {
+    "code": "MS",
+    "name": "Mississippi",
+    "status": "partial",
+    "reviewed": "2026-12-01",
+    "note": "No dollar ceiling listed here. This does not establish that any fee is permitted.",
+    "links": [
+      "https://www.dor.ms.gov/business/sales-use-tax/sales-tax-rates"
+    ]
+  },
+  {
+    "code": "MO",
+    "name": "Missouri",
+    "status": "verified",
+    "reviewed": "2027-01-02",
+    "note": "The latest amount on this page covers 2026. Check for an update.",
+    "links": [
+      "https://dor.mo.gov/motor-vehicle/dealers-lienholders/",
+      "https://dor.mo.gov/taxation/business/tax-types/sales-use/"
+    ]
+  },
+  {
+    "code": "MT",
+    "name": "Montana",
+    "status": "partial",
+    "reviewed": "2027-01-01",
+    "note": "No dollar ceiling listed here. This does not establish that any fee is permitted.",
+    "links": [
+      "https://revenue.mt.gov/taxes/general-sales-tax"
+    ]
+  },
+  {
+    "code": "NE",
+    "name": "Nebraska",
+    "status": "partial",
+    "reviewed": "2027-01-01",
+    "note": "No dollar ceiling listed here. This does not establish that any fee is permitted.",
+    "links": [
+      "https://revenue.nebraska.gov/businesses/sales-and-use-tax"
+    ]
+  },
+  {
+    "code": "NV",
+    "name": "Nevada",
+    "status": "partial",
+    "reviewed": "2026-11-20",
+    "note": "No dollar ceiling listed here. This does not establish that any fee is permitted.",
+    "links": [
+      "https://tax.nv.gov/news-publications/sales-use-tax-publications/"
+    ]
+  },
+  {
+    "code": "NH",
+    "name": "New Hampshire",
+    "status": "partial",
+    "reviewed": "2027-01-01",
+    "note": "No dollar ceiling listed here. This does not establish that any fee is permitted.",
+    "links": [
+      "https://gc.nh.gov/rsa/html/V/78-D/78-D-1.htm"
+    ]
+  },
+  {
+    "code": "NJ",
+    "name": "New Jersey",
+    "status": "partial",
+    "reviewed": "2026-12-01",
+    "note": "No dollar ceiling listed here. This does not establish that any fee is permitted.",
+    "links": [
+      "https://www.nj.gov/treasury/taxation/emailfaqs.shtml?os=svergi"
+    ]
+  },
+  {
+    "code": "NM",
+    "name": "New Mexico",
+    "status": "partial",
+    "reviewed": "2026-12-01",
+    "note": "No dollar ceiling listed here. This does not establish that any fee is permitted.",
+    "links": [
+      "https://www.tax.newmexico.gov/governments/2020/10/22/motor-vehicle-excise-tax/"
+    ]
+  },
+  {
+    "code": "NY",
+    "name": "New York",
+    "status": "verified",
+    "reviewed": "2027-01-02",
+    "note": "Fee rule reviewed. Conditions may apply.",
+    "links": [
+      "https://dmv.ny.gov/forms/cr78.pdf",
+      "https://dmv.ny.gov/buy-sell-or-transfer-vehicle-ownership",
+      "https://www.tax.ny.gov/bus/st/rates.htm"
+    ]
+  },
+  {
+    "code": "NC",
+    "name": "North Carolina",
+    "status": "partial",
+    "reviewed": "2026-12-01",
+    "note": "No dollar ceiling listed here. This does not establish that any fee is permitted.",
+    "links": [
+      "https://www.ncdor.gov/taxes-forms/sales-and-use-tax/marketplace-facilitators-and-marketplace-sellers/marketplace-facilitators-and-marketplace-sellers-frequently-asked-questions"
+    ]
+  },
+  {
+    "code": "ND",
+    "name": "North Dakota",
+    "status": "partial",
+    "reviewed": "2026-11-20",
+    "note": "No dollar ceiling listed here. This does not establish that any fee is permitted.",
+    "links": [
+      "https://www.tax.nd.gov/sales-and-use-tax"
+    ]
+  },
+  {
+    "code": "OH",
+    "name": "Ohio",
+    "status": "verified",
+    "reviewed": "2027-01-02",
+    "note": "Fee rule reviewed. Conditions may apply.",
+    "links": [
+      "https://autodealers.ohio.gov/resources-for-dealers/resources/documentary-service-charge",
+      "https://codes.ohio.gov/ohio-revised-code/section-4517.261",
+      "https://tax.ohio.gov/help-center/faqs/sales-and-use-general-information/"
+    ]
+  },
+  {
+    "code": "OK",
+    "name": "Oklahoma",
+    "status": "partial",
+    "reviewed": "2026-11-20",
+    "note": "No dollar ceiling listed here. This does not establish that any fee is permitted.",
+    "links": [
+      "https://oklahoma.gov/tax/businesses/sales-use-tax.html"
+    ]
+  },
+  {
+    "code": "OR",
+    "name": "Oregon",
+    "status": "verified",
+    "reviewed": "2027-01-02",
+    "note": "Fee rule reviewed. Conditions may apply.",
+    "links": [
+      "https://www.oregon.gov/odot/dmv/docs/Chapter_R.pdf",
+      "https://www.oregonlegislature.gov/bills_laws/ors/ors822.html",
+      "https://www.oregon.gov/odot/dmv/pages/vehicle/evr.aspx",
+      "https://www.oregon.gov/dor/programs/businesses/pages/sales-tax.aspx"
+    ]
+  },
+  {
+    "code": "PA",
+    "name": "Pennsylvania",
+    "status": "partial",
+    "reviewed": "2027-01-02",
+    "note": "The published table ends in 2026. Check for a new notice.",
+    "links": [
+      "https://www.pa.gov/content/dam/copapwp-pagov/en/dos/department-and-offices/bpoa/vehicle/Annual%20Fee.pdf",
+      "https://www.pa.gov/agencies/revenue/resources/tax-rates"
+    ]
+  },
+  {
+    "code": "RI",
+    "name": "Rhode Island",
+    "status": "verified",
+    "reviewed": "2027-01-02",
+    "note": "Fee rule reviewed. Conditions may apply.",
+    "links": [
+      "https://rules.sos.ri.gov/regulations/part/280-30-20-1",
+      "https://tax.ri.gov/tax-sections/sales-excise-taxes/sales-use-tax"
+    ]
+  },
+  {
+    "code": "SC",
+    "name": "South Carolina",
+    "status": "partial",
+    "reviewed": "2026-11-20",
+    "note": "No dollar ceiling listed here. This does not establish that any fee is permitted.",
+    "links": [
+      "https://dor.sc.gov/sales-use-tax-index/sales-tax"
+    ]
+  },
+  {
+    "code": "SD",
+    "name": "South Dakota",
+    "status": "partial",
+    "reviewed": "2026-11-20",
+    "note": "No dollar ceiling listed here. This does not establish that any fee is permitted.",
+    "links": [
+      "https://dor.sd.gov/businesses/taxes/sales-use-tax/"
+    ]
+  },
+  {
+    "code": "TN",
+    "name": "Tennessee",
+    "status": "partial",
+    "reviewed": "2027-01-01",
+    "note": "No dollar ceiling listed here. This does not establish that any fee is permitted.",
+    "links": [
+      "https://www.tn.gov/revenue/taxes/sales-and-use-tax.html"
+    ]
+  },
+  {
+    "code": "TX",
+    "name": "Texas",
+    "status": "verified",
+    "reviewed": "2027-01-01",
+    "note": "No dollar ceiling listed here. This does not establish that any fee is permitted.",
+    "links": [
+      "https://statutes.capitol.texas.gov/Docs/FI/htm/FI.348.htm",
+      "https://occc.texas.gov/wp-content/uploads/2025/11/b16-5-mvsf-doc-fee-filing-instructions-7-2-24_0.pdf",
+      "https://comptroller.texas.gov/taxes/sales/"
+    ]
+  },
+  {
+    "code": "UT",
+    "name": "Utah",
+    "status": "partial",
+    "reviewed": "2027-01-01",
+    "note": "No dollar ceiling listed here. This does not establish that any fee is permitted.",
+    "links": [
+      "https://files.tax.utah.gov/tax/train/webinars/2026-10-22-presentation.pdf",
+      "https://files.tax.utah.gov/tax/esu/history/history.pdf"
+    ]
+  },
+  {
+    "code": "VT",
+    "name": "Vermont",
+    "status": "partial",
+    "reviewed": "2026-11-20",
+    "note": "No dollar ceiling listed here. This does not establish that any fee is permitted.",
+    "links": [
+      "https://dmv.vermont.gov/faq/are-dealer-documentation-fees-taxable"
+    ]
+  },
+  {
+    "code": "VA",
+    "name": "Virginia",
+    "status": "partial",
+    "reviewed": "2027-01-01",
+    "note": "No dollar ceiling listed here. This does not establish that any fee is permitted.",
+    "links": [
+      "https://www.dmv.virginia.gov/vehicles/taxes-fees/sut"
+    ]
+  },
+  {
+    "code": "WA",
+    "name": "Washington",
+    "status": "verified",
+    "reviewed": "2027-01-02",
+    "note": "Fee rule reviewed. Conditions may apply.",
+    "links": [
+      "https://dor.wa.gov/education/industry-guides/auto-dealers/miscellaneous",
+      "https://app.leg.wa.gov/RCW/default.aspx?cite=46.70.180",
+      "https://dor.wa.gov/taxes-rates/retail-sales-tax",
+      "https://dor.wa.gov/about/statistics-reports/tax-manuals/sales-tax"
+    ]
+  },
+  {
+    "code": "WV",
+    "name": "West Virginia",
+    "status": "partial",
+    "reviewed": "2027-01-02",
+    "note": "The code describes oversight. Current dollar amount unconfirmed.",
+    "links": [
+      "https://code.wvlegislature.gov/17A-6-18A/",
+      "https://webapps.transportation.wv.gov/TWS/WVDOTDocumentStorageMigration/PDF/Transportation/DMV/DMVFormSearch/DMV-1-TR_Certificate-for-Title-of-Motor-Vehicle-wf.pdf",
+      "https://code.wvlegislature.gov/17A-6-18a/"
+    ]
+  },
+  {
+    "code": "WI",
+    "name": "Wisconsin",
+    "status": "partial",
+    "reviewed": "2026-11-20",
+    "note": "No dollar ceiling listed here. This does not establish that any fee is permitted.",
+    "links": [
+      "https://www.revenue.wi.gov/Pages/FAQS/pcs-taxrates.aspx"
+    ]
+  },
+  {
+    "code": "WY",
+    "name": "Wyoming",
+    "status": "partial",
+    "reviewed": "2027-01-01",
+    "note": "No dollar ceiling listed here. This does not establish that any fee is permitted.",
+    "links": [
+      "https://wyoleg.gov/statutes/compress/title39.pdf"
+    ]
+  },
+  {
+    "code": "DC",
+    "name": "District of Columbia",
+    "status": "partial",
+    "reviewed": "2027-01-01",
+    "note": "No dollar ceiling listed here. This does not establish that any fee is permitted.",
+    "links": [
+      "https://dmv.dc.gov/book/dmv-fees/dmv-fees-0",
+      "https://code.dccouncil.gov/us/dc/council/code/sections/47-2002"
+    ]
+  }
+]

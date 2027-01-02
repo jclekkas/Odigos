@@ -4,6 +4,21 @@
 
 Odigos helps U.S. car buyers check the numbers before signing. The hosted tool is free. The calculator and buyer’s order worksheet run in your browser without a model call.
 
+[Open-source guide](https://odigosauto.com/open-source) · [State sources](https://odigosauto.com/transparency) · [Roadmap](ROADMAP.md) · [Release notes](CHANGELOG.md) · [Support](SUPPORT.md) · [Architecture](ARCHITECTURE.md)
+
+### Run without a key
+
+Use Node 24. No account or database is needed for this example.
+
+```bash
+git clone https://github.com/jclekkas/Odigos.git
+cd Odigos
+npm ci
+npm run dev
+```
+
+Open [the local worksheet](http://127.0.0.1:5000/buyers-order-checker). Set PORT in .env if port 5000 is occupied.
+
 ### Try a reproducible example
 
 Open the [buyer’s order checker](https://odigosauto.com/buyers-order-checker) and select **Load fictional example**.
@@ -17,6 +32,10 @@ Open the [buyer’s order checker](https://odigosauto.com/buyers-order-checker) 
 | **Total** | **$33,735** | **$35,230** |
 
 Both totals reconcile. The added package explains the $1,495 change. This example demonstrates a calculation, not a customer saving.
+
+![Two fictional totals with a changed add-on](docs/images/1440buyers-order-checker.jpg)
+
+[Mobile example](docs/images/390buyers-order-checker.jpg) · [Source dashboard](docs/images/1440transparency.jpg)
 
 For a different example, run `npm run test:unit -- tests/unit/quoteRevisions.test.ts` after installing dependencies. It checks the parsing of two fictional quotes without a model key. See the [rules](server/ruleEngine.ts), [state sources](data/README.md) and [contributing guide](CONTRIBUTING.md). Use fictional data in tests and issues. Never post real documents, personal details or keys.
 
@@ -33,7 +52,7 @@ These are what the current code does:
 - **Paste, upload, or link.** Text, a screenshot, a photo, a PDF, or a public URL that can be turned into text.
 - **GO / NO-GO verdict.** GREEN, YELLOW, or RED, with GO, NO-GO, or NEED-MORE-INFO.
 - **Red flags.** Missing out-the-door price, payment-only quotes, market adjustments, expensive add-ons, and vague fees.
-- **Doc fees over a state cap.** Where `data/state_fees.json` records a cap, a higher doc fee is a NO-GO. The statute string from that file is shown with the result.
+- **Doc fees over a state cap.** Applicable verified limits can trigger a NO-GO. A stored number alone is insufficient. The statute string from that file is shown with the result.
 - **Missing-info checklist and a draft reply.** Questions the quote did not answer, and text you can copy to the dealer.
 - **State context.** Sales-tax rate, trade-in tax credit, and the typical doc-fee range from the state file are given to the model as context. They do not by themselves change the verdict color.
 - **Lease checks.** When the quote looks like a lease, the rules look at money factor, residual, mileage, and acquisition fee.
@@ -51,7 +70,7 @@ A configured database stores first-party usage events. Hosted analysis may cost 
 
 ## Self-hosting
 
-You bring your own model key. If `OPENAI_API_KEY` is unset, analysis does not run. The repository does not contain a fallback key.
+You bring your own model key. If `OPENAI_API_KEY` is unset, written quote analysis does not run. The repository does not contain a fallback key.
 
 ### Docker
 
@@ -64,14 +83,17 @@ docker compose up --build
 Open `http://localhost:5000`. Postgres is not required. To store data, start the optional database and point `DATABASE_URL` at it:
 
 ```bash
-docker compose --profile with-db up --build
+docker compose --profile with-db up --wait db
+# Only initialize an empty local development database
+docker compose --profile with-db --profile setup run --build --rm schema
+DATABASE_URL=postgresql://odigos:odigos@db:5432/odigos docker compose --profile with-db up --build app
 ```
 
 Use `DATABASE_URL=postgresql://odigos:odigos@db:5432/odigos` in that mode. The `db` hostname works on the compose network.
 
 ### Local setup
 
-Requirements: Node.js 20.
+Use Node.js 24 LTS and npm. The application reads .env automatically. Without a key or database the worksheet and calculator still work.
 
 ```bash
 npm ci
@@ -129,4 +151,4 @@ Community expectations are in [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md). A short 
 
 ## License
 
-[MIT](LICENSE). Copyright 2025-2026 jclekkas.
+[MIT](LICENSE). Copyright 2025-2026 jclekkas. See the [data and brand policy](data/POLICY.md). The hosted service retains structured quote data. Commercial aggregation requires a separate affirmative choice per quote.

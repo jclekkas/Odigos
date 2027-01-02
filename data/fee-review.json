@@ -1,0 +1,30 @@
+{
+  "reviewed": "2027-01-02",
+  "sources": {
+    "AR": "https://codeofarrules.arkansas.gov/Rules/Rule?chapterID=202&levelType=section&partID=908&sectionID=41369&subChapterID=248&subPartID=6343&titleID=23",
+    "CA": "https://www.dmv.ca.gov/portal/handbook/vehicle-industry-registration-procedures-manual-2/collection-and-payment-of-fees-and-penalties/dealers-document-preparation-and-electronic-filing-service-fee/",
+    "IL": "https://www.ilga.gov/Documents/legislation/ilcs/documents/081503750K11.1.htm",
+    "IN": "https://www.in.gov/sos/dealer/files/Doc-Fees-in-2026.pdf",
+    "IA": "https://www.legis.iowa.gov/docs/code/2026/322.19A.pdf",
+    "LA": "https://www.lmvc.la.gov/wp-content/uploads/2026/01/Bulletin-2026-001-Maximum-Documentary-Fee-for-2026-Calendar-Year.pdf",
+    "MD": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtr&section=15-311.1&enactments=false",
+    "MI": "https://www.michigan.gov/difs/-/media/Project/Websites/difs/Bulletins/2025/Bulletin_2025-03-CF.pdf",
+    "MN": "https://www.revisor.mn.gov/statutes/cite/168.27",
+    "MO": "https://dor.mo.gov/motor-vehicle/dealers-lienholders/",
+    "NY": "https://dmv.ny.gov/forms/cr78.pdf",
+    "OH": "https://autodealers.ohio.gov/resources-for-dealers/resources/documentary-service-charge",
+    "OR": "https://www.oregon.gov/odot/dmv/docs/Chapter_R.pdf",
+    "PA": "https://www.pa.gov/content/dam/copapwp-pagov/en/dos/department-and-offices/bpoa/vehicle/Annual%20Fee.pdf",
+    "RI": "https://rules.sos.ri.gov/regulations/part/280-30-20-1",
+    "WA": "https://dor.wa.gov/education/industry-guides/auto-dealers/miscellaneous",
+    "WV": "https://code.wvlegislature.gov/17A-6-18A/"
+  },
+  "unresolved": {
+    "IL": "The law adjusts the amount annually. Current dollar amount unconfirmed.",
+    "WV": "The code describes oversight. Current dollar amount unconfirmed.",
+    "LA": "The bulletin covers 2026 only. Awaiting a 2027 notice.",
+    "MO": "The latest amount on this page covers 2026. Check for an update.",
+    "PA": "The published table ends in 2026. Check for a new notice.",
+    "MI": "The last bulletin we found is from 2025. Check for a 2027 update."
+  }
+}

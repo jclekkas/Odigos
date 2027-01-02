@@ -116,8 +116,8 @@ describe("caps checked against a fetched government page", () => {
     expect(classifyDocFee([{ name: "doc fee", amount: 175.01 }], ny).classification).toBe("illegal");
     expect(classifyDocFee([{ name: "doc fee", amount: 129 }], ar).classification).toBe("permissible");
     expect(classifyDocFee([{ name: "doc fee", amount: 130 }], ar).classification).toBe("illegal");
-    expect(classifyDocFee([{ name: "documentary preparation fee", amount: 280 }], mi).classification).toBe("permissible");
-    expect(classifyDocFee([{ name: "doc fee", amount: 281 }], mi).classification).toBe("illegal");
+    expect(classifyDocFee([{ name: "documentary preparation fee", amount: 280 }], mi, null, null, {asOf:"2026-11-27"}).classification).toBe("permissible");
+    expect(classifyDocFee([{ name: "doc fee", amount: 281 }], mi, null, null, {asOf:"2026-11-27"}).classification).toBe("illegal");
   });
 
   it("never labels a still-unverified cap illegal", () => {
@@ -168,6 +168,10 @@ const llmFixture = {
   reasoning: "fixture",
 } as AnalysisResponse;
 
+it.each(["MI","LA","MO","PA","IL","WV"])("does not carry unverified amounts into 2027 for %s", code=>{
+  const result=classifyDocFee([{ name:"doc fee", amount:999 }],getStateFeeData(code),null,null,{asOf:"2027-01-02"});
+  expect(result.classification).toBe("needs_source");
+});
 describe("Michigan 5% cash-price ceiling", () => {
   const mi = getStateFeeData("MI")!;
 
@@ -209,17 +213,17 @@ describe("Michigan 5% cash-price ceiling", () => {
   });
 
   it("falls back to the $280 ceiling when the cash price is unknown and notes the 5% rule", () => {
-    const under = classifyDocFee([{ name: "doc fee", amount: 250 }], mi);
+    const under = classifyDocFee([{ name: "doc fee", amount: 250 }], mi, null, null, {asOf:"2026-11-27"});
     expect(under.classification).toBe("permissible");
     expect(under.hardCeiling).toBe(280);
     expect(under.summary).toMatch(/5%/);
     expect(under.summary).toMatch(/not on the quote|was not applied/i);
-    expect(classifyDocFee([{ name: "doc fee", amount: 281 }], mi).classification).toBe("illegal");
+    expect(classifyDocFee([{ name: "doc fee", amount: 281 }], mi, null, null, {asOf:"2026-11-27"}).classification).toBe("illegal");
   });
 
   it("keeps a $280 fee permissible when 5% of the cash price is higher", () => {
     const result = classifyDocFee([{ name: "documentary preparation fee", amount: 280 }], mi, null, null, {
-      vehicleCashPrice: 10000,
+      asOf:"2026-11-27", vehicleCashPrice: 10000,
     });
     expect(result.classification).toBe("permissible");
     expect(result.hardCeiling).toBe(280);
