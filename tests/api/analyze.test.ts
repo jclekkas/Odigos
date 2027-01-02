@@ -699,7 +699,7 @@ describe("buyer-reported inputs and NHTSA VIN", () => {
   function stubVpic(body: unknown, fail = false) {
     const fetchMock = vi.fn(async (url: string) => {
       const href = String(url);
-      if (!href.includes("vpic.nhtsa.dot.gov")) {
+      if (new URL(href, "http://localhost").hostname !== "vpic.nhtsa.dot.gov") {
         return { ok: true, status: 200, text: async () => "{}" };
       }
       expect(href).toContain(`https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValues/${vin}?format=json`);

@@ -98,6 +98,9 @@ function bytes(n: number): Uint8Array {
   return new Uint8Array(n);
 }
 
+beforeAll(() => { vi.stubEnv("BLOB_READ_WRITE_TOKEN", "vercel_blob_rw_MockSite_test"); });
+afterAll(() => { vi.unstubAllEnvs(); });
+
 const VALID_BLOB_URL = "https://mocksite.public.blob.vercel-storage.com/dealer-quotes/test-abc123.png";
 
 // ─── Test harness ───────────────────────────────────────────────────────────
@@ -299,4 +302,15 @@ describe("POST /api/blob/upload-token", () => {
     expect(res.body._debugOptions.addRandomSuffix).toBe(true);
     expect(typeof res.body._debugOptions.validUntil).toBe("number");
   });
+});
+
+it("rejects files outside the configured store before fetching or deleting", async () => {
+  const spy = vi.spyOn(globalThis, "fetch");
+  try {
+    for (const blobUrl of [VALID_BLOB_URL.replace("mocksite", "other"), VALID_BLOB_URL.replace("dealer-quotes", "other")]) {
+      await request(app).post("/api/extract-text-from-blob").send({ blobUrl, contentType: "image/png" }).expect(400);
+    }
+    expect(spy).not.toHaveBeenCalled();
+    expect(del).not.toHaveBeenCalled();
+  } finally { spy.mockRestore(); }
 });

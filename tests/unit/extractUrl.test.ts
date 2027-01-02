@@ -1,21 +1,13 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { extractTextFromUrl } from "../../server/extractText.js";
 
-// extractTextFromUrl imports dns dynamically. The ESM namespace is not
-// spy-able, so the mock has to be installed before that import. The default
-// implementation is the real resolver; one test overrides a single call.
-const { lookupMock } = vi.hoisted(() => ({ lookupMock: vi.fn() }));
-
-vi.mock("node:dns/promises", async () => {
-  const actual = await vi.importActual<typeof import("node:dns/promises")>("node:dns/promises");
-  lookupMock.mockImplementation((hostname: string, options?: object) =>
-    actual.lookup(hostname, options as never),
-  );
-  return {
-    ...actual,
-    lookup: (hostname: string, options?: object) => lookupMock(hostname, options),
-  };
-});
+const { lookupMock } = vi.hoisted(() => ({
+  lookupMock: vi.fn(async () => [{ address: "93.184.216.34", family: 4 }]),
+}));
+vi.mock("node:dns/promises", () => ({ lookup: lookupMock }));
+vi.mock("../../server/publicRequest.js", () => ({
+  publicRequest: (url: URL, address: string) => fetch(url.href, { headers: { "X-Test-Address": address } }),
+}));
 
 describe("extractTextFromUrl — URL validation", () => {
   it("rejects invalid URL format", async () => {
@@ -338,7 +330,7 @@ describe("extractTextFromUrl — successful extraction", () => {
     );
   });
 
-  it("sets a descriptive User-Agent header on outbound fetch", async () => {
+  it("uses the vetted DNS result for the connection", async () => {
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,
       status: 200,
@@ -352,6 +344,14 @@ describe("extractTextFromUrl — successful extraction", () => {
     const callArgs = fetchMock.mock.calls[0];
     expect(callArgs[0]).toBe("https://example.com/listing");
     const init = callArgs[1] as { headers: Record<string, string> };
-    expect(init.headers["User-Agent"]).toMatch(/Odigos/);
+    expect(init.headers["X-Test-Address"]).toBe("93.184.216.34");
   });
+});
+
+it("fails closed for mixed or failed DNS results and custom ports", async () => {
+  lookupMock.mockResolvedValueOnce([{ address: "93.184.216.34", family: 4 }, { address: "::1", family: 6 }]);
+  await expect(extractTextFromUrl("https://listing.example")).rejects.toThrow("Internal");
+  lookupMock.mockRejectedValueOnce(new Error("DNS unavailable"));
+  await expect(extractTextFromUrl("https://listing.example")).rejects.toThrow("DNS unavailable");
+  await expect(extractTextFromUrl("https://listing.example:8080")).rejects.toThrow("Internal");
 });

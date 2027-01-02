@@ -1,3 +1,4 @@
+import rateLimit from "express-rate-limit";
 import { type Express } from "express";
 import { createServer as createViteServer, createLogger } from "vite";
 import { type Server } from "http";
@@ -33,7 +34,7 @@ export async function setupVite(server: Server, app: Express) {
 
   app.use(vite.middlewares);
 
-  app.use("*", async (req, res, next) => {
+  app.use("*", rateLimit({ windowMs: 60_000, max: 180 }), async (req, res, next) => {
     const url = req.originalUrl;
 
     try {

@@ -423,7 +423,7 @@ export interface LeaseOfferSlice {
 export function splitLeaseOffers(text: string): LeaseOfferSlice[] {
   const lines = (text ?? "").split(/\r?\n/);
   const headers: { label: string; line: number }[] = [];
-  const header = /^(?:offer|quote)\s+#?\s*([a-z0-9]{1,3})\b/i;
+  const header = /^(?:offer|quote)\s+(?:#\s*)?([a-z0-9]{1,3})\b/i;
   lines.forEach((line, index) => {
     const match = line.trim().match(header);
     if (!match || lineIsInstruction(line)) return;

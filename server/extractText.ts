@@ -1,3 +1,5 @@
+import { publicRequest } from "./publicRequest.js";
+import { isIP } from "node:net";
 import { openai } from "./openaiClient.js";
 import { AI_PRIMARY_MODEL } from "./config/aiModel.js";
 import { logger } from "./logger.js";
@@ -167,11 +169,11 @@ export function isBlockedAddress(address: string): boolean {
  * redirects itself, so any external page could bounce the server to
  * http://169.254.169.254/ and read back the response.
  */
-async function assertUrlIsFetchable(target: URL): Promise<void> {
+async function resolvePublicAddress(target: URL): Promise<string> {
   if (target.protocol !== "https:" && target.protocol !== "http:") {
     throw new Error("Only HTTP and HTTPS URLs are supported");
   }
-  if (target.username || target.password) {
+  if (target.port || target.username || target.password) {
     throw new Error("Internal URLs are not allowed");
   }
 
@@ -190,23 +192,20 @@ async function assertUrlIsFetchable(target: URL): Promise<void> {
     throw new Error("Internal URLs are not allowed");
   }
 
-  // If the name is not already an IP literal, resolve it and check every
-  // address it points at. A DNS failure is left alone: the fetch that follows
-  // uses the same resolver and will fail too, so there is nothing to reach.
-  if (parseIpv4(hostname) || hostname.includes(":")) return;
-
   const { lookup } = await import("node:dns/promises");
-  let resolved: Array<{ address: string }>;
-  try {
-    resolved = await lookup(hostname, { all: true });
-  } catch {
-    return;
-  }
-  for (const entry of resolved) {
-    if (isBlockedAddress(entry.address)) {
-      throw new Error("Internal URLs are not allowed");
+  const resolved = await lookup(hostname, { all: true });
+  if (!resolved.length || resolved.some(({ address }) => {
+    const family = isIP(address);
+    if (!family || isBlockedAddress(address)) return true;
+    if (family === 6) {
+      // Global unicast only. Exclude transition and special-purpose networks.
+      const normalized = new URL(`http://[${address}]/`).hostname.slice(1, -1);
+      return !/^[23][a-f0-9]{3}:/.test(normalized) ||
+        /^(?:2002:|2001:(?:[a-f0-9]{0,2}|1[a-f0-9]{2}|db8):|3fff:)/.test(normalized);
     }
-  }
+    return /^(?:198\.(?:18|19)\.|198\.51\.100\.|203\.0\.113\.|192\.88\.99\.)/.test(address);
+  })) throw new Error("Internal URLs are not allowed");
+  return (resolved.find(entry => entry.family === 4) ?? resolved[0]).address;
 }
 
 export async function extractTextFromUrl(url: string): Promise<string> {
@@ -216,7 +215,7 @@ export async function extractTextFromUrl(url: string): Promise<string> {
   } catch {
     throw new Error("Invalid URL format");
   }
-  await assertUrlIsFetchable(parsed);
+
 
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), URL_FETCH_TIMEOUT_MS);
@@ -224,18 +223,13 @@ export async function extractTextFromUrl(url: string): Promise<string> {
   try {
     // Follow redirects by hand so each hop gets the same guard as the
     // original URL.
-    let currentUrl = url;
+    let currentUrl = parsed;
     let response!: Awaited<ReturnType<typeof fetch>>;
 
     for (let hop = 0; ; hop++) {
-      response = await fetch(currentUrl, {
-        signal: controller.signal,
-        headers: {
-          "User-Agent": "Mozilla/5.0 (compatible; Odigos/1.0; +https://odigosauto.com)",
-          "Accept": "text/html,application/xhtml+xml,*/*",
-        },
-        redirect: "manual",
-      });
+      const address = await resolvePublicAddress(currentUrl);
+      controller.signal.throwIfAborted();
+      response = await publicRequest(currentUrl, address, controller.signal, URL_MAX_CONTENT_LENGTH);
 
       const location = response.status >= 300 && response.status < 400
         ? response.headers.get("location")
@@ -246,8 +240,7 @@ export async function extractTextFromUrl(url: string): Promise<string> {
         throw new Error("Too many redirects");
       }
       const next = new URL(location, currentUrl);
-      await assertUrlIsFetchable(next);
-      currentUrl = next.toString();
+      currentUrl = next;
     }
 
     if (!response.ok) {

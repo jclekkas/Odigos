@@ -474,11 +474,17 @@ export function registerAnalyzeRoutes(app: Express): void {
       trackEvent("file_processing", { fileSuccess: false, fileFailReason: "invalid_blob_url" });
       return res.status(400).json({ message: "Invalid blob URL." });
     }
-    if (parsedUrl.protocol !== "https:" || !parsedUrl.hostname.endsWith(BLOB_HOST_SUFFIX)) {
+    // Match the store ID used by the Vercel SDK when issuing upload tokens.
+    const store = process.env.BLOB_READ_WRITE_TOKEN?.split("_")[3]?.toLowerCase();
+    const origin = `https://${store}${BLOB_HOST_SUFFIX}`;
+    if (!store || !/^[a-z0-9-]+$/.test(store) || parsedUrl.origin !== origin ||
+        parsedUrl.username || parsedUrl.password || parsedUrl.search || parsedUrl.hash ||
+        !/^\/dealer-quotes\/[^/]+$/.test(parsedUrl.pathname) || /%2f|%5c/i.test(parsedUrl.pathname)) {
       trackEvent("file_processing", { fileSuccess: false, fileFailReason: "blob_host_rejected" });
       return res.status(400).json({ message: "Invalid blob URL." });
     }
 
+    const storedUrl = origin + parsedUrl.pathname;
     const perTypeCap = contentType === "application/pdf" ? PDF_BLOB_CAP : IMAGE_BLOB_CAP;
 
     try {
@@ -490,7 +496,7 @@ export function registerAnalyzeRoutes(app: Express): void {
 
       let buffer: Buffer;
       try {
-        const response = await fetch(blobUrl, { signal: controller.signal });
+        const response = await fetch(storedUrl, { redirect: "error", signal: controller.signal });
         if (!response.ok) {
           trackEvent("file_processing", { fileSuccess: false, fileFailReason: "blob_fetch_failed" });
           return res.status(502).json({ message: "Unable to retrieve uploaded file." });
@@ -572,7 +578,7 @@ export function registerAnalyzeRoutes(app: Express): void {
       return res.status(500).json({ message: "Something went wrong. Please try again." });
     } finally {
       // Always clean up — runs on success, extraction error, and timeout.
-      del(blobUrl).catch((err) => console.error("[blob] del failed:", err));
+      del(storedUrl).catch((err) => console.error("[blob] del failed:", err));
     }
   });
 

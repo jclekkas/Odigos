@@ -87,33 +87,26 @@ app.use((_req, res, next) => {
   next();
 });
 
-// Use Helmet for non-CSP security headers; CSP is set manually below so we
-// can include the per-request nonce.
 app.use(
   helmet({
-    contentSecurityPolicy: false,
+    contentSecurityPolicy: {
+      directives: {
+        scriptSrc: ["'self'", "https://js.stripe.com", (_req, res) => `'nonce-${(res as Response).locals.cspNonce}'`],
+        connectSrc: ["'self'", "https://*.stripe.com", "https://*.sentry.io", "https://app.posthog.com", "https://us.posthog.com", "https://*.blob.vercel-storage.com"],
+        frameSrc: ["'self'", "https://*.stripe.com"],
+        childSrc: ["'self'", "https://*.stripe.com"],
+        frameAncestors: ["'none'"],
+        imgSrc: ["'self'", "data:", "https:"],
+        styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
+        fontSrc: ["'self'", "data:", "https://fonts.gstatic.com"],
+        upgradeInsecureRequests: process.env.NODE_ENV === "production" ? [] : null,
+      },
+    },
     frameguard: { action: "deny" },
     referrerPolicy: { policy: "strict-origin-when-cross-origin" },
     hsts: { maxAge: 31536000, includeSubDomains: true, preload: true },
   })
 );
-
-// Manual CSP header with per-request nonce (replaces 'unsafe-inline' for scripts).
-app.use((_req, res, next) => {
-  const nonce = res.locals.cspNonce as string;
-  const directives = [
-    "default-src 'self'",
-    `script-src 'self' https://js.stripe.com 'nonce-${nonce}'`,
-    "connect-src 'self' https://*.stripe.com https://*.sentry.io https://app.posthog.com https://us.posthog.com",
-    "frame-src 'self' https://*.stripe.com",
-    "child-src 'self' https://*.stripe.com",
-    "img-src 'self' data: https:",
-    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-    "font-src 'self' data: https://fonts.gstatic.com",
-  ];
-  res.setHeader("Content-Security-Policy", directives.join("; "));
-  next();
-});
 
 // ── CORS ─────────────────────────────────────────────────────────────────────
 // Exclude /api/stripe-webhook and /api/health from CORS enforcement
@@ -127,9 +120,17 @@ const corsMiddleware = cors({
   credentials: true,
 });
 
+function redirectCanonical(req: Request, res: Response) {
+  const path = req.originalUrl;
+  if (!path.startsWith("/") || path.startsWith("//") || path.includes("\\")) {
+    return res.sendStatus(400);
+  }
+  return res.redirect(301, "https://odigosauto.com/" + path.slice(1));
+}
+
 app.use((req, res, next) => {
   if (req.hostname === "www.odigosauto.com") {
-    return res.redirect(301, `https://odigosauto.com${req.originalUrl}`);
+    return redirectCanonical(req, res);
   }
   return next();
 });
@@ -138,7 +139,7 @@ app.use((req, res, next) => {
   if (req.hostname && req.hostname.endsWith(".replit.app")) {
     res.setHeader("X-Robots-Tag", "noindex, nofollow");
     if (process.env.CANONICAL_DOMAIN_ACTIVE === "true") {
-      return res.redirect(301, `https://odigosauto.com${req.originalUrl}`);
+      return redirectCanonical(req, res);
     }
   }
   return next();

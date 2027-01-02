@@ -27,7 +27,7 @@ describe("buildCanonical", () => {
 
   it("always starts with https://odigosauto.com", () => {
     const url = buildCanonical("/how-much-should-you-pay-for-a-car");
-    expect(url.startsWith("https://odigosauto.com")).toBe(true);
+    expect(new URL(url).origin).toBe("https://odigosauto.com");
   });
 });
 
@@ -90,7 +90,7 @@ describe("sitemap.xml content", () => {
   it("all locs use odigosauto.com domain", () => {
     const locs = getSitemapLocs();
     for (const loc of locs) {
-      expect(loc.startsWith("https://odigosauto.com")).toBe(true);
+      expect(new URL(loc).origin).toBe("https://odigosauto.com");
     }
   });
 });

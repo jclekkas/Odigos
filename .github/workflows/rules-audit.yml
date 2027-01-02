@@ -9,6 +9,9 @@ on:
         default: "6"
         required: true
 
+permissions:
+  contents: read
+
 jobs:
   audit:
     name: Golden quotes and stale state rows
@@ -30,4 +33,6 @@ jobs:
         run: npx vitest run tests/unit/goldenQuotes.test.ts tests/unit/ruleEngine.test.ts tests/unit/leaseMathEngine.test.ts tests/unit/stateFeesDataset.test.ts tests/unit/stateFeeLookup.test.ts
 
       - name: Flag stale state rows
-        run: npx tsx scripts/check-state-review-age.ts --months=${{ inputs.max_age_months }}
+        env:
+          MONTHS: ${{ inputs.max_age_months }}
+        run: npx tsx scripts/check-state-review-age.ts --months="$MONTHS"

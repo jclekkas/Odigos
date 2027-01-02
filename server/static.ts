@@ -1,3 +1,4 @@
+import rateLimit from "express-rate-limit";
 import express, { type Express, type Response } from "express";
 import fs from "fs";
 import path from "path";
@@ -53,7 +54,7 @@ export function serveStatic(app: Express) {
   const prerenderedRoutes = new Set([...discoverPrerenderedRoutes(distPath), ...Object.keys(pages)]);
   console.log(`Discovered ${prerenderedRoutes.size} prerendered routes`);
 
-  app.use((req, res, next) => {
+  app.use(rateLimit({ windowMs: 60_000, max: 600 }), (req, res, next) => {
     const rawPath = req.path;
 
     if (rawPath === "/pricing") {
@@ -132,10 +133,11 @@ export function serveStatic(app: Express) {
     ? path.resolve(distPath, "_shell.html")
     : path.resolve(distPath, "index.html");
 
+  const shell = fs.readFileSync(shellPath, "utf-8");
   app.use("*", (req, res) => {
     const pathname = req.originalUrl.split("?")[0];
     const status = isKnownRoute(pathname) ? 200 : 404;
-    let html = fs.readFileSync(shellPath, "utf-8");
+    let html = shell;
     html = injectSeoMeta(html, pathname);
     res.status(status).type("html").send(injectNonce(html, res));
   });
